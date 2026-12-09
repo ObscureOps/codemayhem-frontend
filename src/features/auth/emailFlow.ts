@@ -112,7 +112,7 @@ function changeEmailErrorMessage(status: number): string {
 
 export function useEmailFlow() {
   const [state, dispatch] = useReducer(reducer, initialState)
-  const { user } = useAuth()
+  const { user, updateEmail } = useAuth()
 
   // Proves the caller still controls their CURRENT inbox — sent to the
   // session email, never a typed field.
@@ -179,7 +179,8 @@ export function useEmailFlow() {
 
       // Contract says 204 No Content on success; also accepting 200
       // defensively in case the live deployment differs from schema.
-      if (response.status === 204 || response.status === 200) {
+      if (response.status === 204) {
+        await updateEmail(fields.email)
         dispatch({ type: 'submit_success' })
         return true
       }

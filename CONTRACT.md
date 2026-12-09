@@ -394,3 +394,64 @@ Authentication contract corrected to match the current backend API:
 
 This change fixes the documentation mismatch that previously described the
 frontend against the wrong `/signup` contract.
+# Freestyle compiler contract — 2026-11-20
+
+This addendum documents the live compiler service separately from the Problems submission contract. The Freestyle service is owned by the compiler microservice at `https://compilerms.dcism.org`.
+
+## Compiler discovery
+
+`GET /` returns the compiler identifiers and toolchain versions:
+
+```ts
+interface FreestyleLanguagesResponse {
+  versions: Record<string, Record<string, string>>
+}
+```
+
+The frontend treats the keys of `versions` as the available compiler identifiers. Do not hardcode the available language list; refresh it from this endpoint.
+
+## Batch execution
+
+`POST /{language}` accepts:
+
+```ts
+interface FreestyleRequest {
+  files: Record<string, string>
+  input: string
+}
+```
+
+It returns:
+
+```ts
+interface FreestyleResponse {
+  versions: Record<string, string>
+  name: string
+  output: string
+  status: number
+}
+```
+
+`status` is the process exit status. Batch input is supplied before execution.
+
+## Interactive execution (WebSocket)
+
+Connect to `wss://compilerms.dcism.org/{language}`.
+
+1. On connection, send one `MessageText` JSON object: `{ "files": Record<string,string> }`.
+2. Send stdin as one or more `MessageBinary` messages. The browser client encodes each entered input chunk as UTF-8 bytes.
+3. The backend streams process output as `MessageBinary` messages. The documented protocol does not identify separate stdout and stderr channels, so the frontend presents one ordered output stream.
+4. Send the single byte `0x04` (`Ctrl+D`) as a binary message to signal EOF. This closes stdin but does not close the WebSocket; continue receiving output.
+5. On process completion, the backend sends a final `MessageText` JSON response matching `FreestyleResponse` (including toolchain versions, process name, and exit status).
+
+The frontend must not close the WebSocket when sending EOF. It may close the socket when the user disconnects or after receiving the final response.
+
+**Cancellation caveat:** The confirmed contract documents EOF, but does not guarantee that closing the WebSocket cancels/kills the server process. The UI therefore labels this action “Disconnect,” not “Cancel process.” Confirm cancellation semantics with the compiler service owner before promising process termination.
+
+## File paths and language support
+
+Compiler identifiers are discovered dynamically. Source extensions are selected from the identifier where known (`.c`, `.java`, `.sql`); the backend's accepted file-path patterns remain authoritative. The currently confirmed C entry file is `src/main.c`. C projects may use `src/*.c` and `include/*.h` paths according to the compiler configuration. Do not assume Java or SQL are deployed merely because editor language support is installed.
+
+## Frontend ownership
+
+All Freestyle HTTP and WebSocket calls live in `src/api/freestyleClient.ts`; page components call this typed client rather than invoking `fetch` or `WebSocket` directly. Existing `ApiClient` authentication, Problems, and profile methods are not changed by this milestone.

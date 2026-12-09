@@ -2,7 +2,10 @@ import { Routes, Route } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import ProtectedRoute from './components/auth/ProtectedRoute'
 import AuthLayout from './components/auth/AuthLayout'
+import PublicExperienceLayout from './components/layout/PublicExperienceLayout'
 import AppShell from './components/layout/AppShell'
+import FreestylePage from './pages/FreestylePage'
+
 import LoginPage from './pages/LoginPage'
 import SignupPage from './pages/SignupPage'
 import DashboardPage from './pages/DashboardPage'
@@ -19,11 +22,16 @@ export default function App() {
   return (
     <AuthProvider>
       <Routes>
-        <Route element={<AuthLayout />}>
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/signup" element={<SignupPage />} />
+        {/* Public routes share one transition surface. */}
+        <Route element={<PublicExperienceLayout />}>
+          <Route element={<AuthLayout />}>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/signup" element={<SignupPage />} />
+          </Route>
+          <Route path="/freestyle" element={<FreestylePage />} />
         </Route>
 
+        {/* Protected routes */}
         <Route element={<ProtectedRoute />}>
           <Route element={<AppShell />}>
             <Route path="/" element={<DashboardPage />} />

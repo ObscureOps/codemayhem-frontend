@@ -535,6 +535,16 @@ async function clearStoredSession(): Promise<void> {
   sessionStorage.removeItem(SESSION_STORAGE_KEY)
 }
 
+// The email endpoint updates the authenticated user record but does not issue
+// a replacement token. Keep the client-side session identity in sync while
+// preserving the user's Remember me storage choice.
+async function updateStoredSessionEmail(email: string): Promise<void> {
+  const persist = localStorage.getItem(SESSION_STORAGE_KEY) !== null
+  const session = await getStoredSession()
+  if (!session) throw new Error('Your session expired. Please sign in again.')
+  await storeSession({ ...session, email: normalizeEmail(email) }, persist)
+}
+
 export const apiClient: ApiClient = {
   auth: {
     requestOtp: (req) => requestOtp(req),
@@ -548,6 +558,7 @@ export const apiClient: ApiClient = {
     getSession: () => getStoredSession(),
     setSession: (session, persist) => storeSession(session, persist),
     clearSession: () => clearStoredSession(),
+    updateSessionEmail: (email) => updateStoredSessionEmail(email),
   },
 
   problems: {

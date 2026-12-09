@@ -1,5 +1,5 @@
 # CISCODE Frontend — Progress
-Last updated: 2026-09-08
+Last updated: 2026-11-22
 
 ## Done
 
@@ -65,3 +65,67 @@ Last updated: 2026-09-08
 - Problems result shape remains provisional until backend confirmation; the richer general `CodeResult.tests[]` shape must not be silently assumed for Problems.
 - Tailwind v4.3.3 is installed.
 - **Next concrete step:** run the 4a–4c manual test pass, then resolve the Problems result-shape decision before implementing 4d.
+# CodeMayhem frontend — Freestyle milestone update
+
+Last updated: 2026-11-20
+
+## Implemented in this change set
+
+- Extended the typed Freestyle compiler client with a live WebSocket session adapter while retaining compiler discovery and batch `POST /{language}` execution.
+- Live sessions send the initial `{ files }` JSON text frame, stream UTF-8 stdin as binary messages, and decode binary process output.
+- Ctrl+D sends binary byte `0x04` to close stdin without closing the WebSocket; the client continues listening for output and the final JSON response.
+- Final process metadata, toolchain versions, and exit status are surfaced from the final JSON response.
+- Freestyle supports Interactive and Batch modes with a shared output/execution area.
+- Added a multi-file explorer with add-file validation and active-file switching.
+- Added language-aware CodeMirror extensions for C, Java, and SQL where the compiler identifier indicates those languages.
+- Kept compiler discovery dynamic; the compiler endpoint remains the authority for which compilers are available.
+- Preserved the existing standalone `freestyleClient` API and did not replace `src/api/client.ts` or remove any authentication, Problems, or profile methods.
+
+## Protocol and product boundaries
+
+- The binary stream is rendered as one output stream because the confirmed protocol does not provide a stdout/stderr channel discriminator.
+- The UI's Stop-equivalent action is named Disconnect. The backend has confirmed EOF behavior, but server-side process cancellation on socket close is not confirmed.
+- C's confirmed entry path is `src/main.c`; the current C configuration accepts source/header patterns under `src/` and `include/`.
+- Compiler identifiers and deployed language availability are discovered at runtime. Java and SQL support in the editor does not imply those compiler runtimes are deployed.
+
+## Verification still required
+
+This generated change set has not been run inside the user's local repository. After applying it, run the project's existing typecheck/build and manually verify:
+
+1. `GET /` discovers the live compiler list.
+2. C batch execution still runs using `src/main.c`.
+3. A program that reads multiple values accepts multiple separate Enter submissions.
+4. Ctrl+D closes stdin, while output continues arriving and the final JSON response is received.
+5. A non-zero process exit status is displayed.
+6. Batch mode continues to pass its input in the existing request shape.
+7. Disconnect and route unmount clean up the browser WebSocket.
+8. Existing login, Problems, and profile flows remain unaffected.
+
+## Next concrete step
+
+Apply the files, run the repository's typecheck/build, then test a C program that performs two separate reads before EOF. Confirm WebSocket-close cancellation semantics with the compiler service owner before changing the UI label from Disconnect to Stop.
+
+
+## Freestyle — Milestone 1: workspace and file management
+
+- Added `src/features/freestyle/FreestyleWorkspace.tsx` for workspace file listing, adding, importing files/folders, drag-and-drop, renaming, deletion with confirmation, and per-file downloads.
+- Updated `src/pages/FreestylePage.tsx` to delegate explorer UI to the workspace component and maintain file rename/delete/import actions in the existing reducer.
+- Import uses browser File APIs only; no backend endpoints or new dependencies. Files over 2 MB are skipped; same-path imports replace the existing file.
+- Existing compiler discovery, batch execution, WebSocket protocol, and editor client remain unchanged.
+
+## In progress
+
+- Milestone 1 implementation is prepared; TypeScript build and browser interaction checks have not yet been run in the user's repository.
+
+## Next up (in order)
+
+1. Apply the two Freestyle source files and run `npm run build`; fix any TypeScript issues revealed by the local toolchain.
+2. Manually verify importing nested folders, drag-and-drop, rename, delete, and download; verify renamed active files remain editable and execute correctly.
+3. Continue with workspace folders/tree operations and editor tabs/settings as the next Freestyle milestone.
+
+## Decisions / notes
+
+- Workspace files remain a flat `{ name, content }[]` model with relative paths; the explorer presents nested paths without introducing a second filesystem model.
+- Importing a file with an existing path replaces its content.
+- Compiler-specific filename validation remains in the existing API helper and is still enforced before execution.
+- This milestone does not claim Java or SQL runtime availability; compiler discovery remains authoritative.
