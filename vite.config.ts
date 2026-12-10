@@ -26,7 +26,7 @@ export default defineConfig({
         target: 'https://compilerms.dcism.org',
         changeOrigin: true,
         secure: true,
-        rewrite: (path) => path.replace(/^\\/compiler/, ''),
+        rewrite: (path) => path.replace(/^\/compiler/, ''),
       },
     },
   },
