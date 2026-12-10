@@ -25,7 +25,12 @@ import type {
   UpdateProblemMetaInput,
 } from './types/problems'
 
-const API_ORIGIN = 'https://codemayhem-api.dcism.org'\n// Local Vite requests use same-origin proxy paths to avoid browser CORS preflight\n// failures during development. Production can override the API origin at build time.\nconst BASE_URL = import.meta.env.DEV\n  ? ''\n  : (import.meta.env.VITE_API_BASE_URL || API_ORIGIN).replace(/\\/+$/, '')
+const API_ORIGIN = 'https://codemayhem-api.dcism.org'
+// Local Vite requests use same-origin proxy paths to avoid browser CORS preflight
+// failures during development. Production can override the API origin at build time.
+const BASE_URL = import.meta.env.DEV
+  ? ''
+  : (import.meta.env.VITE_API_BASE_URL || API_ORIGIN).replace(/\/+$/, '')
 // SurrealDB's native auth endpoints (signin) are served at the bare host.
 // Custom `DEFINE API` endpoints (otp, signup, profile, password, email,
 // problem) are served under /api/:namespace/:database/:endpoint.
