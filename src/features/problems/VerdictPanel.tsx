@@ -3,7 +3,7 @@ import type { ProblemLanguage, RunResult } from '../../api/types/problems';
 import { diffLines } from './diff';
 import { DiffView } from './DiffView';
 import type { SubmissionState } from './useProblemSubmissionFlow';
-import { CAUSE_TEXT, VERDICT_LABEL } from './verdict';
+import { VERDICT_LABEL } from './verdict';
 
 interface VerdictPanelProps {
   state: SubmissionState;
