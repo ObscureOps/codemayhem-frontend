@@ -82,19 +82,19 @@ async function listRecords<T extends PbRecord>(collection: string, filter = ''):
   const perPage = 200
   const records: T[] = []
   let page = 1
-  let totalPages = 1
+  let hasMore = true
 
   // PocketBase paginates collection records. Keep fetching until every page
   // has been read so problem lists and a user's attempts/solves do not silently
   // disappear once a collection grows beyond the first 200 records.
-  do {
+  while (hasMore && page <= 1000) {
     const query = new URLSearchParams({ page: String(page), perPage: String(perPage), sort: '-created' })
     if (filter) query.set('filter', filter)
     const result = await request<PbList<T>>(`/collections/${collection}/records?${query}`)
     records.push(...result.items)
-    totalPages = result.totalPages ?? 1
+    hasMore = page < (result.totalPages ?? page)
     page += 1
-  } while (page <= totalPages && page <= 1000)
+  }
 
   return records
 }
