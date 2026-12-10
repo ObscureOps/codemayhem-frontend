@@ -215,7 +215,9 @@ export default function FreestylePage() {
     [state.files, state.activeFile],
   )
 
-  const activeFileName = activeFile?.name
+  const activeFileName =
+    state.files.find((file) => file.name === state.activeFile)?.name ??
+    state.files[0]?.name
   const activeFileContent = activeFile?.content
 
   const isBusy = state.phase === 'connecting'
