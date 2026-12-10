@@ -7,6 +7,7 @@ import AppShell from './components/layout/AppShell'
 import FreestylePage from './pages/FreestylePage'
 
 import LoginPage from './pages/LoginPage'
+import OAuthCallbackPage from './pages/OAuthCallbackPage'
 import SignupPage from './pages/SignupPage'
 import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import DashboardPage from './pages/DashboardPage'
@@ -29,6 +30,7 @@ export default function App() {
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           </Route>
           <Route path="/freestyle" element={<FreestylePage />} />
+          <Route path="/auth/callback" element={<OAuthCallbackPage />} />
         </Route>
 
         {/* Protected routes */}

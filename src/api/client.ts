@@ -221,3 +221,51 @@ export const apiClient: ApiClient = {
 }
 
 export const pocketBaseConfig = { apiOrigin: API_ORIGIN, collections: COLLECTIONS }
+
+
+const OAUTH_SESSION_KEY = 'codemayhem.pb.oauth'
+type OAuthProviderInfo = { name: string; state: string; codeVerifier: string; authUrl: string }
+type OAuthMethodsResponse = { oauth2?: { providers?: OAuthProviderInfo[] } }
+
+export async function beginGoogleOAuth(): Promise<void> {
+  const redirectURL = window.location.origin + '/auth/callback'
+  const methods = await request<OAuthMethodsResponse>(
+    '/collections/users/auth-methods?redirectUrl=' + encodeURIComponent(redirectURL),
+    {},
+    false,
+  )
+  const provider = methods.oauth2?.providers?.find((item) => item.name === 'google')
+  if (!provider?.authUrl || !provider.state || !provider.codeVerifier) {
+    throw new Error('Google OAuth is not enabled or is missing provider configuration.')
+  }
+  sessionStorage.setItem(OAUTH_SESSION_KEY, JSON.stringify({
+    state: provider.state,
+    codeVerifier: provider.codeVerifier,
+    redirectURL,
+  }))
+  window.location.assign(provider.authUrl)
+}
+
+export async function completeGoogleOAuth(search: string): Promise<AuthSession> {
+  const params = new URLSearchParams(search)
+  const code = params.get('code')
+  const returnedState = params.get('state')
+  const raw = sessionStorage.getItem(OAUTH_SESSION_KEY)
+  sessionStorage.removeItem(OAUTH_SESSION_KEY)
+  if (!code || !returnedState || !raw) throw new Error('Google did not return a complete authorization response.')
+  let oauth: { state: string; codeVerifier: string; redirectURL: string }
+  try { oauth = JSON.parse(raw) as typeof oauth } catch { throw new Error('The sign-in session expired. Please try again.') }
+  if (oauth.state !== returnedState) throw new Error('The sign-in state did not match. Please try again.')
+  const form = new FormData()
+  form.set('provider', 'google')
+  form.set('code', code)
+  form.set('codeVerifier', oauth.codeVerifier)
+  form.set('redirectURL', oauth.redirectURL)
+  const result = await request<PocketBaseAuthResponse>('/collections/users/auth-with-oauth2', {
+    method: 'POST',
+    body: form,
+  }, false)
+  const session: AuthSession = { token: result.token, email: result.record.email || '', record: result.record }
+  saveSession(session, true)
+  return session
+}
