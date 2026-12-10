@@ -5,8 +5,10 @@ import type {
   FreestyleResponse,
 } from './types/freestyle'
 
-const COMPILER_ORIGIN = 'https://compilerms.dcism.org'\nconst COMPILER_URL = import.meta.env.DEV\n  ? '/compiler'\n  : (import.meta.env.VITE_COMPILER_URL || COMPILER_ORIGIN).replace(/\\/+$/, '')
-
+const COMPILER_ORIGIN = 'https://compilerms.dcism.org'
+const COMPILER_URL = import.meta.env.DEV
+  ? '/compiler'
+  : (import.meta.env.VITE_COMPILER_URL || COMPILER_ORIGIN).replace(/\/+$/, '')
 async function readError(response: Response): Promise<string> {
   const body = await response.text()
   return body.trim() || `Compiler service returned HTTP ${response.status}.`
