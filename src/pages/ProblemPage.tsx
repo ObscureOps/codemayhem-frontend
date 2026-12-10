@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Bookmark, Heart, Pencil } from 'lucide-react';
 import { apiClient } from '../api/client';
+import { PROBLEM_JUDGING_AVAILABLE } from '../api/capabilities';
 import { EDITOR_LANGUAGE, type Difficulty, type Problem } from '../api/types/problems';
 import { CodeEditor } from '../features/problems/CodeEditor';
 import { CommunityPanel } from '../features/problems/CommunityPanel';
@@ -177,7 +178,7 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
   );
 
   const handleSubmit = useCallback(() => {
-    if (isSubmitting) return;
+    if (!PROBLEM_JUDGING_AVAILABLE || isSubmitting) return;
     // Best effort: remember this attempt on the server for other devices.
     apiClient.problems.saveAttempt(problem.id, code).catch(() => {});
     void submit(code);
@@ -185,7 +186,7 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      if (PROBLEM_JUDGING_AVAILABLE && (e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         e.preventDefault();
         handleSubmit();
       }
@@ -196,7 +197,7 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
 
   const resetSolved = useCallback(
     async (thenSubmit: boolean) => {
-      if (resetBusy || isSubmitting) return;
+      if (resetBusy || isSubmitting || (thenSubmit && !PROBLEM_JUDGING_AVAILABLE)) return;
       if (!window.confirm(RESET_CONFIRM)) return;
 
       setResetBusy(true);
@@ -436,14 +437,20 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
             />
             <button
               onClick={handleSubmit}
-              disabled={isSubmitting}
-              title="Ctrl/Cmd + Enter"
+              disabled={!PROBLEM_JUDGING_AVAILABLE || isSubmitting}
+              title={PROBLEM_JUDGING_AVAILABLE ? 'Ctrl/Cmd + Enter' : 'Problem judging is temporarily unavailable'}
               className="border border-signal px-4 py-1.5 font-mono text-sm text-signal transition-colors hover:bg-signal hover:text-ink disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
             >
               {isSubmitting ? `[ judging ${(elapsed / 1000).toFixed(1)}s ]` : '[ submit ]'}
             </button>
           </div>
         </div>
+
+        {!PROBLEM_JUDGING_AVAILABLE && (
+          <p role="status" className="border-b border-[#b58b38]/40 bg-[#b58b38]/5 px-3 py-2 font-mono text-xs text-[#d6b46a]">
+            Submissions are temporarily disabled: the backend problem API calls compiler routes and request fields that are not provided by the current compiler service. The backend integration must be corrected before judging can work.
+          </p>
+        )}
 
         {shareError && (
           <p className="break-words border-b border-graphite px-3 py-1.5 font-mono text-xs text-fail">
