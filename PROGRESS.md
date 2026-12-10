@@ -29,7 +29,7 @@ Last updated: 2026-12-10
 - Removed difficulty editing/filtering from the active problem flows because the confirmed deployed `problems` schema has no `difficulty` field. The list now shows an em dash for records without the optional field; adding difficulty requires a backend schema migration.
 - Removed like/bookmark toggles, bookmarked filtering, public-solution sharing, and the Community tab from active problem pages because the confirmed schema has no corresponding collections/fields or public-solutions endpoint. Dashboard/tutorial now avoid presenting bookmarks as a working feature, and problem data hooks no longer make no-op marks requests. These features must return only after the required backend schema/API migration is deployed.
 - Preserved a locally stored auth session when PocketBase is temporarily unreachable; a confirmed 401 still clears the session.
-- Restricted judge fields in the frontend problem model to the record author so non-author UI does not mistake globally readable judge fields for author access. This is only a UI guard; the backend confidentiality defect remains unresolved.
+- Restricted judge fields in the frontend problem model to the record author so non-author UI does not mistake globally readable judge fields for author access. The model now explicitly documents this as a UI projection, not field-level authorization; the backend confidentiality defect remains unresolved.
 - Updated auth session types for PocketBase record/token data.
 - Updated Vite API/compiler proxy configuration for PocketBase and the compiler service.
 - Removed the obsolete `repomix-backend-api.md` reference.

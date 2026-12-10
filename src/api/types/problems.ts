@@ -16,7 +16,7 @@ export const EDITOR_LANGUAGE: Record<ProblemLanguage, Language> = {
 };
 
 export interface ProblemSummary {
-  id: string; // bare UUID, safe for URLs
+  id: string; // PocketBase record id, URL-encoded by the API adapter
   title: string;
   difficulty: Difficulty | null;
   language: ProblemLanguage;
@@ -29,7 +29,9 @@ export interface Problem extends ProblemSummary {
   body: string;
   boilerplate: string;
   updatedAt: string;
-  // Present only when the viewer is the author (field-level permissions).
+  // The adapter currently projects these fields only into the author's UI.
+  // This is not field-level authorization: the deployed collection rule exposes
+  // them to all authenticated readers until the backend separates judge data.
   harness?: string;
   solution?: string;
 }
