@@ -32,10 +32,7 @@ export default function LoginPage() {
   }, [state.status, navigate])
 
   useEffect(() => {
-    if (!submitting) {
-      setDotCount(0)
-      return
-    }
+    if (!submitting) return
     const id = window.setInterval(() => setDotCount((d) => (d + 1) % 4), 350)
     return () => window.clearInterval(id)
   }, [submitting])
@@ -43,6 +40,7 @@ export default function LoginPage() {
   function handleSubmit(e: FormEvent) {
     e.preventDefault()
     if (!isReady || submitting) return
+    setDotCount(0)
     submit({ email, pass: password, rememberMe })
   }
 
