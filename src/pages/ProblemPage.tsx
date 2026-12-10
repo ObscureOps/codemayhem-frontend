@@ -1,30 +1,21 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Bookmark, Heart, Pencil } from 'lucide-react';
+import { Pencil } from 'lucide-react';
 import { apiClient } from '../api/client';
 import { PROBLEM_JUDGING_AVAILABLE } from '../api/capabilities';
-import { EDITOR_LANGUAGE, type Difficulty, type Problem } from '../api/types/problems';
+import { EDITOR_LANGUAGE, type Problem } from '../api/types/problems';
 import { CodeEditor } from '../features/problems/CodeEditor';
-import { CommunityPanel } from '../features/problems/CommunityPanel';
 import { EditorSettingsPopover } from '../features/problems/EditorSettingsPopover';
 import type { EditorFontName, EditorThemeName } from '../features/problems/editorTheme';
 import { ResizableDivider } from '../features/problems/ResizableDivider';
-import { useCommunity } from '../features/problems/useCommunity';
-import { useMark } from '../features/problems/useMark';
 import { useProblem, useUsernames, type ProblemDetailData } from '../features/problems/useProblemData';
 import { useProblemSubmissionFlow } from '../features/problems/useProblemSubmissionFlow';
 import { useContainerSize, useSplitPane } from '../features/problems/useSplitPane';
 import { VERDICT_LABEL } from '../features/problems/verdict';
 import { VerdictPanel } from '../features/problems/VerdictPanel';
 
-const difficultyColor: Record<Difficulty, string> = {
-  Easy: 'text-pass',
-  Medium: 'text-graphite',
-  Hard: 'text-fail',
-};
-
 const RESET_CONFIRM =
-  'Reset your solved status for this problem?\n\nYour solved record and any publicly shared solution will be removed. You will count as unsolved until a new submission is accepted.';
+  'Reset your solved status for this problem?\n\nYour solved record will be removed. You will count as unsolved until a new submission is accepted.';
 
 const draftKey = (id: string) => `ciscode.draft.${id}`;
 
@@ -107,7 +98,7 @@ function ProblemLoader({ id }: { id: string }) {
   return <Workbench problem={load.data.problem} initial={load.data} />;
 }
 
-type LeftTab = 'description' | 'submissions' | 'community';
+type LeftTab = 'description' | 'submissions';
 
 function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDetailData }) {
   // Starting code: local draft first, then the last submitted attempt saved
@@ -121,9 +112,6 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
   const [wordWrap, setWordWrap] = useState(false);
   const [theme, setTheme] = useState<EditorThemeName>('ink');
   const [leftTab, setLeftTab] = useState<LeftTab>('description');
-  const [shared, setShared] = useState(initial.solved?.isPublic ?? false);
-  const [shareBusy, setShareBusy] = useState(false);
-  const [shareError, setShareError] = useState<string | null>(null);
 
   // Solved-state reset: `cleared` ignores the solved record read at page load,
   // and `boundary` ignores session history from before the reset.
@@ -133,8 +121,6 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
   const [resetError, setResetError] = useState<string | null>(null);
 
   const { state, elapsed, history, submit, isSubmitting } = useProblemSubmissionFlow(problem.id);
-  const like = useMark('liked', problem.id, initial.liked);
-  const bookmark = useMark('bookmarked', problem.id, initial.bookmarked);
 
   const [horizontalElement, setHorizontalElement] = useState<HTMLDivElement | null>(null);
   const [verticalElement, setVerticalElement] = useState<HTMLDivElement | null>(null);
@@ -168,10 +154,6 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
       ? 'The server still reports this problem as solved, so the reset did not take effect. The solved table may not allow deleting your own record. Ask the backend team to check its delete permission.'
       : null);
 
-  const community = useCommunity(problem.id, leftTab === 'community');
-  const usernames = useUsernames(
-    community.status === 'ready' ? community.data.map((entry) => entry.userId) : [],
-  );
 
   const handleChange = useCallback(
     (value: string) => {
@@ -217,7 +199,6 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
 
       setCleared(true);
       setBoundary(history[0]?.id ?? 0);
-      setShared(false);
       setResetBusy(false);
 
       if (thenSubmit) {
@@ -234,21 +215,6 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
     setDocVersion((v) => v + 1);
   };
 
-  const toggleShare = async () => {
-    if (shareBusy) return;
-    const next = !shared;
-    setShareBusy(true);
-    setShareError(null);
-    try {
-      await apiClient.problems.setPublic(problem.id, next);
-      setShared(next);
-    } catch (e) {
-      setShareError((e as Error).message);
-    } finally {
-      setShareBusy(false);
-    }
-  };
-
   return (
     <div ref={setHorizontalElement} className="flex h-[calc(100vh-4rem)] min-h-[560px] md:h-full">
       {/* Left: problem, submissions, community */}
@@ -257,7 +223,7 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
         className="flex shrink-0 flex-col overflow-hidden bg-chalk text-ink"
       >
         <div className="flex items-center border-b border-graphite" role="tablist" aria-label="Problem panel">
-          {(['description', 'submissions', 'community'] as const).map((tab) => (
+          {(['description', 'submissions'] as const).map((tab) => (
             <button
               key={tab}
               role="tab"
@@ -281,23 +247,12 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
               </Link>
               <h1 className="mt-2 font-display text-2xl">{problem.title}</h1>
               <p className="mt-1 flex flex-wrap gap-x-3 font-mono text-sm">
-                <span className={difficultyColor[problem.difficulty]}>{problem.difficulty}</span>
+                <span className="text-graphite">difficulty not configured</span>
                 <span className="text-graphite">{problem.language}</span>
                 {isAuthor && <span className="text-graphite">you are the author</span>}
               </p>
 
               <div className="mt-4 flex flex-wrap gap-2">
-                <Chip active={like.on} busy={like.busy} onClick={() => void like.toggle()} icon={<Heart size={13} />}>
-                  {like.on ? 'liked' : 'like'}
-                </Chip>
-                <Chip
-                  active={bookmark.on}
-                  busy={bookmark.busy}
-                  onClick={() => void bookmark.toggle()}
-                  icon={<Bookmark size={13} />}
-                >
-                  {bookmark.on ? 'bookmarked' : 'bookmark'}
-                </Chip>
                 {isAuthor && (
                   <Link
                     to={`/problems/${problem.id}/edit`}
@@ -308,10 +263,6 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
                   </Link>
                 )}
               </div>
-              {(like.error || bookmark.error) && (
-                <p className="mt-2 break-words font-mono text-xs text-fail">{like.error ?? bookmark.error}</p>
-              )}
-
               <div className="mt-6 whitespace-pre-wrap font-body leading-relaxed">{problem.body}</div>
 
               <details className="mt-8 border border-graphite p-3">
@@ -361,15 +312,6 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
               </ul>
             ))}
 
-          {leftTab === 'community' && (
-            <CommunityPanel
-              state={community}
-              usernames={usernames}
-              problemHash={problem.problemHash}
-              canView={hasSolvedRecord}
-              onUse={replaceCode}
-            />
-          )}
         </div>
       </section>
 
@@ -389,17 +331,6 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
               <span className="text-graphite" title="The author changed this problem after you solved it.">
                 solved on an older version
               </span>
-            )}
-            {hasSolvedRecord && (
-              <button
-                onClick={() => void toggleShare()}
-                disabled={shareBusy}
-                aria-pressed={shared}
-                title="Shared solutions appear in the Community tab for everyone."
-                className="text-graphite underline hover:text-chalk disabled:opacity-60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-signal"
-              >
-                {shared ? 'solution shared publicly (click to hide)' : 'share my solution'}
-              </button>
             )}
             {hasSolvedRecord && (
               <button

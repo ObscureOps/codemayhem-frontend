@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bookmark, Heart, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import type { ProblemLanguage, ProblemSummary, SolvedInfo } from '../api/types/problems';
 import { useProblemList, useUsernames } from '../features/problems/useProblemData';
 
@@ -15,12 +15,9 @@ export default function ProblemsPage() {
   const list = useProblemList();
   const [query, setQuery] = useState('');
   const [language, setLanguage] = useState<ProblemLanguage | 'all'>('all');
-  const [onlyBookmarked, setOnlyBookmarked] = useState(false);
 
   const all = list.status === 'ready' ? list.data.problems : NO_PROBLEMS;
   const solved = list.status === 'ready' ? list.data.solved : NO_SOLVED;
-  const liked = list.status === 'ready' ? list.data.liked : null;
-  const bookmarked = list.status === 'ready' ? list.data.bookmarked : null;
   const usernames = useUsernames(all.map((p) => p.authorId));
 
   const filtered = useMemo(
@@ -28,10 +25,9 @@ export default function ProblemsPage() {
       all.filter(
         (p) =>
           (language === 'all' || p.language === language) &&
-          (!onlyBookmarked || bookmarked?.has(p.id)) &&
           p.title.toLowerCase().includes(query.trim().toLowerCase()),
       ),
-    [all, bookmarked, language, onlyBookmarked, query],
+    [all, language, query],
   );
 
   return (
@@ -67,14 +63,6 @@ export default function ProblemsPage() {
           <option value="SQLite">SQLite</option>
         </select>
         <span className="border border-graphite px-3 py-2 font-mono text-xs text-graphite" title="Difficulty is not part of the deployed PocketBase schema">difficulty unavailable</span>
-        <button
-          onClick={() => setOnlyBookmarked((v) => !v)}
-          aria-pressed={onlyBookmarked}
-          className={`${fieldClass} flex items-center gap-1.5 ${onlyBookmarked ? 'border-signal text-signal' : ''}`}
-        >
-          <Bookmark size={14} />
-          bookmarked
-        </button>
       </div>
 
       {list.status === 'loading' && <p className="font-mono text-sm text-graphite">loading problems...</p>}
@@ -114,8 +102,6 @@ export default function ProblemsPage() {
                         {status}
                       </span>
                       <span className="flex gap-1">
-                        {liked?.has(p.id) && <Heart size={13} className="text-fail" aria-label="liked" />}
-                        {bookmarked?.has(p.id) && <Bookmark size={13} className="text-signal" aria-label="bookmarked" />}
                       </span>
                     </Link>
                   </li>
