@@ -35,9 +35,6 @@ const steps = [
     link: '/problems',
     action: 'VIEW YOUR PROBLEMS',
   },
-  {
-    number: '05',
-  },
 ]
 
 export default function TutorialPage() {
