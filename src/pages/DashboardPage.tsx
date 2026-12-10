@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Bookmark, CheckCircle2, Code2, RefreshCw } from 'lucide-react'
+import { ArrowRight, CheckCircle2, Code2, RefreshCw } from 'lucide-react'
 import { Heading, Body, Mono } from '../design/typography'
 import { apiClient } from '../api/client'
-import type { Marks, ProblemSummary, SolvedInfo } from '../api/types/problems'
+import type { ProblemSummary, SolvedInfo } from '../api/types/problems'
 
 type DashboardData = {
   problems: ProblemSummary[]
   solved: Record<string, SolvedInfo>
-  marks: Marks
 }
 
 export default function DashboardPage() {
@@ -21,10 +20,9 @@ export default function DashboardPage() {
     Promise.all([
       apiClient.problems.list(),
       apiClient.problems.solved(),
-      apiClient.problems.marks(),
     ])
-      .then(([problems, solved, marks]) => {
-        if (active) setData({ problems, solved, marks })
+      .then(([problems, solved]) => {
+        if (active) setData({ problems, solved })
       })
       .catch((cause: unknown) => {
         if (active) setError(cause instanceof Error ? cause.message : 'Unable to load dashboard data.')
@@ -44,7 +42,6 @@ export default function DashboardPage() {
   )
 
   const solvedCount = data ? Object.keys(data.solved).length : 0
-  const bookmarkedCount = data?.marks.bookmarked.length ?? 0
   const totalProblems = data?.problems.length ?? 0
 
   return (
@@ -69,10 +66,9 @@ export default function DashboardPage() {
         </div>
       )}
 
-      <section className="grid gap-3 sm:grid-cols-3" aria-label="Account statistics">
+      <section className="grid gap-3 sm:grid-cols-2" aria-label="Account statistics">
         <StatCard icon={<Code2 size={16} />} label="AVAILABLE PROBLEMS" value={loading ? '—' : totalProblems} />
         <StatCard icon={<CheckCircle2 size={16} />} label="VISIBLE SOLVES" value={loading ? '—' : solvedCount} note="Only solves readable under your current visibility permissions." />
-        <StatCard icon={<Bookmark size={16} />} label="BOOKMARKED" value={loading ? '—' : bookmarkedCount} />
       </section>
 
       <section className="space-y-4">
@@ -89,7 +85,7 @@ export default function DashboardPage() {
               <Link key={problem.id} to={`/problems/${problem.id}`} className="group flex flex-wrap items-center justify-between gap-3 py-4 transition-colors hover:bg-white/[0.02]">
                 <div className="min-w-0">
                   <p className="truncate text-sm text-chalk group-hover:text-signal">{problem.title}</p>
-                  <p className="mt-1 font-mono text-[10px] text-graphite">{problem.language} // {problem.difficulty}</p>
+                  <p className="mt-1 font-mono text-[10px] text-graphite">{problem.language} // {problem.difficulty ?? 'difficulty unavailable'}</p>
                 </div>
                 <ArrowRight size={14} className="shrink-0 text-graphite group-hover:text-signal" />
               </Link>

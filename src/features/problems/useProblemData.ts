@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { apiClient } from '../../api/client';
-import type { Marks, Problem, ProblemSummary, SolvedInfo } from '../../api/types/problems';
+import type { Problem, ProblemSummary, SolvedInfo } from '../../api/types/problems';
 
 export type Load<T> =
   | { status: 'loading' }
@@ -10,21 +10,15 @@ export type Load<T> =
 export interface ProblemListData {
   problems: ProblemSummary[];
   solved: Record<string, SolvedInfo>;
-  liked: Set<string>;
-  bookmarked: Set<string>;
 }
 
 export interface ProblemDetailData {
   problem: Problem | null;
   solved: SolvedInfo | null;
-  liked: boolean;
-  bookmarked: boolean;
   attempt: string | null;
 }
 
-const NO_MARKS: Marks = { liked: [], bookmarked: [] };
-
-// Solved, marks and attempts are best effort: a failure in any of them must
+// Solved records and attempts are best effort: a failure in either must
 // not stop the problem itself from loading.
 export function useProblemList(): Load<ProblemListData> {
   const [state, setState] = useState<Load<ProblemListData>>({ status: 'loading' });
@@ -34,17 +28,14 @@ export function useProblemList(): Load<ProblemListData> {
     Promise.all([
       apiClient.problems.list(),
       apiClient.problems.solved().catch((): Record<string, SolvedInfo> => ({})),
-      apiClient.problems.marks().catch((): Marks => NO_MARKS),
     ])
-      .then(([problems, solved, marks]) => {
+      .then(([problems, solved]) => {
         if (cancelled) return;
         setState({
           status: 'ready',
           data: {
             problems,
             solved,
-            liked: new Set(marks.liked),
-            bookmarked: new Set(marks.bookmarked),
           },
         });
       })
@@ -69,18 +60,15 @@ export function useProblem(id: string): Load<ProblemDetailData> {
     Promise.all([
       apiClient.problems.get(id),
       apiClient.problems.solved().catch((): Record<string, SolvedInfo> => ({})),
-      apiClient.problems.marks().catch((): Marks => NO_MARKS),
       apiClient.problems.getAttempt(id).catch((): string | null => null),
     ])
-      .then(([problem, solved, marks, attempt]) => {
+      .then(([problem, solved, attempt]) => {
         if (cancelled) return;
         setState({
           status: 'ready',
           data: {
             problem,
             solved: solved[id] ?? null,
-            liked: marks.liked.includes(id),
-            bookmarked: marks.bookmarked.includes(id),
             attempt,
           },
         });

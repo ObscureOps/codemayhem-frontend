@@ -27,7 +27,7 @@ Last updated: 2026-12-10
 - Added complete frontend Google OAuth start/callback exchange handling, with callback replay protection. The flow is implemented but still needs live deployment verification.
 - Made record listing follow PocketBase pagination instead of silently stopping at the first 200 records.
 - Removed difficulty editing/filtering from the active problem flows because the confirmed deployed `problems` schema has no `difficulty` field. The list now shows an em dash for records without the optional field; adding difficulty requires a backend schema migration.
-- Removed like/bookmark toggles, bookmarked filtering, public-solution sharing, and the Community tab from active problem pages because the confirmed schema has no corresponding collections/fields or public-solutions endpoint. These features must return only after the required backend schema/API migration is deployed.
+- Removed like/bookmark toggles, bookmarked filtering, public-solution sharing, and the Community tab from active problem pages because the confirmed schema has no corresponding collections/fields or public-solutions endpoint. Dashboard/tutorial now avoid presenting bookmarks as a working feature, and problem data hooks no longer make no-op marks requests. These features must return only after the required backend schema/API migration is deployed.
 - Preserved a locally stored auth session when PocketBase is temporarily unreachable; a confirmed 401 still clears the session.
 - Restricted judge fields in the frontend problem model to the record author so non-author UI does not mistake globally readable judge fields for author access. This is only a UI guard; the backend confidentiality defect remains unresolved.
 - Updated auth session types for PocketBase record/token data.
@@ -36,6 +36,8 @@ Last updated: 2026-12-10
 - Replaced `CONTRACT.md` with the PocketBase frontend contract.
 - Added `POCKETBASE.md` documenting supplied collections/rules, field mapping, compiler-hook behavior, unsupported schema features, and backend security blockers.
 - Changed the legacy email/password login flow so it no longer calls the unsupported old authentication endpoint.
+
+- Removed the dashboard's fake bookmark count and updated the getting-started guide to describe attempt saving rather than unsupported bookmarks.
 
 ### Not complete / must not be represented as working
 

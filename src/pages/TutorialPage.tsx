@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Bookmark, Code2, Play, Send } from 'lucide-react'
+import { ArrowRight, CheckCircle2, Code2, Play, Send } from 'lucide-react'
 import { Heading, Body, Mono } from '../design/typography'
 
 const steps = [
@@ -7,7 +7,7 @@ const steps = [
     number: '01',
     icon: Code2,
     title: 'Explore the problem set',
-    description: 'Open Problems to browse challenges. Each problem shows its language and difficulty. Open a challenge to read the statement and starter code.',
+    description: 'Open Problems to browse challenges. Each problem shows its language; difficulty metadata is not part of the deployed schema. Open a challenge to read the statement and starter code.',
     link: '/problems',
     action: 'BROWSE PROBLEMS',
   },
@@ -29,9 +29,9 @@ const steps = [
   },
   {
     number: '04',
-    icon: Bookmark,
-    title: 'Keep track of problems',
-    description: 'Bookmark challenges to return to them later. Your latest editor attempt is saved separately from the judge result.',
+    icon: CheckCircle2,
+    title: 'Save your work in progress',
+    description: 'Your latest editor attempt is saved to your account separately from the solved record. Likes, bookmarks and public solutions are not currently available in the deployed backend.',
     link: '/problems',
     action: 'VIEW YOUR PROBLEMS',
   },
