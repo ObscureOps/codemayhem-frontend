@@ -51,19 +51,25 @@ async function request<T>(path: string, init: RequestInit = {}, authenticated = 
 function mapProblem(row: PbRecord): Problem {
   const language = String(row.language ?? 'C') as ProblemSummary['language']
   const createdAt = String(row.created ?? '')
+  const authorId = typeof row.author === 'string' ? row.author : null
+  const isAuthor = !!authorId && authorId === readSession()?.record.id
   return {
     id: row.id,
     title: String(row.title ?? ''),
     language,
     difficulty: (row.difficulty ?? 'Medium') as ProblemSummary['difficulty'],
-    authorId: typeof row.author === 'string' ? row.author : null,
+    authorId,
     problemHash: String(row.problem_hash ?? row.updated ?? createdAt),
     createdAt,
     updatedAt: String(row.updated ?? createdAt),
     body: String(row.description ?? ''),
     boilerplate: String(row.boilerplate ?? ''),
-    ...(typeof row.harness === 'string' ? { harness: row.harness } : {}),
-    ...(typeof row.solution === 'string' ? { solution: row.solution } : {}),
+    // PocketBase's supplied view rule exposes these fields to every signed-in
+    // user. Only surface them to author-only UI. This is a UI guard, NOT a
+    // security boundary: the backend must move judge data behind protected
+    // access before this application can safely publish private test data.
+    ...(isAuthor && typeof row.harness === 'string' ? { harness: row.harness } : {}),
+    ...(isAuthor && typeof row.solution === 'string' ? { solution: row.solution } : {}),
   }
 }
 
