@@ -48,12 +48,6 @@ async function request<T>(path: string, init: RequestInit = {}, authenticated = 
   return data as T
 }
 
-function authHeaders() {
-  const session = readSession()
-  if (!session) throw new Error('Your session has expired. Please sign in again.')
-  return { Authorization: session.token }
-}
-
 function mapProblem(row: PbRecord): Problem {
   const language = String(row.language ?? 'C') as ProblemSummary['language']
   const createdAt = String(row.created ?? '')
@@ -129,7 +123,7 @@ async function createProblem(input: CreateProblemInput, signal?: AbortSignal): P
 
 async function updateProblem(id: string, input: UpdateProblemInput, signal?: AbortSignal): Promise<ProblemSubmitResponse> {
   try {
-    const record = await request<PbRecord>(`/problems/records/${encodeURIComponent(id)}`, {
+    const record = await request<PbRecord>(`/collections/problems/records/${encodeURIComponent(id)}`, {
       method: 'PATCH', signal, body: JSON.stringify(input),
     })
     return { status: 200, body: mapProblem(record) }
@@ -189,7 +183,7 @@ export const apiClient: ApiClient = {
       const session = readSession()
       if (!session) return null
       try {
-        const record = await request<AuthSession['record']>('/users/records/' + session.record.id)
+        const record = await request<AuthSession['record']>('/collections/users/records/' + session.record.id)
         const refreshed = { ...session, record, email: session.email }
         saveSession(refreshed, localStorage.getItem(SESSION_KEY) !== null)
         return refreshed
