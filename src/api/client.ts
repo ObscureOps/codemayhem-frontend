@@ -92,7 +92,8 @@ async function listRecords<T extends PbRecord>(collection: string, filter = ''):
     if (filter) query.set('filter', filter)
     const result = await request<PbList<T>>(`/collections/${collection}/records?${query}`)
     records.push(...result.items)
-    hasMore = page < (result.totalPages ?? page)
+    const totalPages = result.totalPages ?? Math.ceil(result.totalItems / perPage)
+    hasMore = page < totalPages
     page += 1
   }
 
