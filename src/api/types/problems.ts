@@ -116,3 +116,9 @@ export interface Profile {
   username: string;
   createdAt: string;
 }
+
+export interface LeaderboardEntry {
+  userId: string
+  username: string
+  publicSolves: number
+}
