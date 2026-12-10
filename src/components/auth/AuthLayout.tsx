@@ -1378,8 +1378,9 @@ export default function AuthLayout() {
       ? 'signup'
       : 'login'
 
-  const [reducedMotion, setReducedMotion] =
-    useState(false)
+  const [reducedMotion] = useState(() =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
 
   const [pulseTrigger, setPulseTrigger] =
     useState(0)
@@ -1400,13 +1401,6 @@ export default function AuthLayout() {
       'forward' | 'backward'
     >('forward')
 
-  useEffect(() => {
-    setReducedMotion(
-      window.matchMedia(
-        '(prefers-reduced-motion: reduce)',
-      ).matches,
-    )
-  }, [])
 
   useEffect(() => {
     if (
@@ -1416,6 +1410,8 @@ export default function AuthLayout() {
       return
     }
 
+    // This is an intentional route-transition state machine.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setPulseTrigger((n) => n + 1)
 
     setDirection(
