@@ -16,6 +16,13 @@ Last updated: 2026-12-10
 
 ### Implemented on `fix/backend-frontend-alignment`
 
+- Added a Google OAuth start/exchange flow using PocketBase `auth-methods` and `auth-with-oauth2`, with a dedicated `/auth/callback` route and persisted PocketBase auth session.
+- Replaced login/signup UI with Google-only sign-in; signup is now provider-driven.
+- Replaced password recovery and account password/email/MFA screens with accurate Google-managed account guidance.
+- Added a one-shot guard to prevent the OAuth callback from exchanging the same authorization code twice during React rerenders.
+
+**OAuth verification remains outstanding:** provider configuration, redirect URL registration, callback response and session restoration have not been tested against the live PocketBase deployment.
+
 - Replaced the legacy SurrealDB-oriented `src/api/client.ts` foundation with PocketBase REST operations for problems, attempted drafts, solved records, and user profiles.
 - Updated auth session types for PocketBase record/token data.
 - Updated Vite API/compiler proxy configuration for PocketBase and the compiler service.
