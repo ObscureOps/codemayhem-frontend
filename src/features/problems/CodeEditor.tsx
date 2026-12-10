@@ -195,16 +195,11 @@ export function CodeEditor({
     createCFunctionCompletionSource(workspaceFiles)
   )
 
-  onChangeRef.current = onChange
-
-  completionSourceRef.current =
-    createEditorCompletionSource(
-      language,
-      workspaceFiles
-    )
-
-  functionCompletionSourceRef.current =
-    createCFunctionCompletionSource(workspaceFiles)
+  useEffect(() => {
+    onChangeRef.current = onChange
+    completionSourceRef.current = createEditorCompletionSource(language, workspaceFiles)
+    functionCompletionSourceRef.current = createCFunctionCompletionSource(workspaceFiles)
+  }, [onChange, language, workspaceFiles])
 
   useEffect(() => {
     if (!hostRef.current) return
