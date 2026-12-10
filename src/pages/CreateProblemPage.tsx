@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { apiClient } from '../api/client';
+import { PROBLEM_JUDGING_AVAILABLE } from '../api/capabilities';
 import {
   DIFFICULTIES,
   EDITOR_LANGUAGE,
@@ -76,7 +77,7 @@ export default function CreateProblemPage() {
   const submitting = phase.kind === 'submitting';
 
   const handleCreate = async () => {
-    if (inFlight.current) return;
+    if (!PROBLEM_JUDGING_AVAILABLE || inFlight.current) return;
     setFormError(null);
 
     const complete =
@@ -207,11 +208,17 @@ export default function CreateProblemPage() {
         </p>
       )}
 
+      {!PROBLEM_JUDGING_AVAILABLE && (
+        <p role="status" className="border border-[#b58b38]/40 bg-[#b58b38]/5 px-4 py-3 font-mono text-xs leading-5 text-[#d6b46a]">
+          Publishing is temporarily disabled. The backend problem API invokes compiler endpoints and sends request fields that the current compiler service does not expose. The backend integration must be corrected before a problem can be validated and published.
+        </p>
+      )}
+
       {phase.kind === 'done' && <AuthoringNotice result={phase.result} okMessage="Published. Opening the problem..." />}
 
       <button
         onClick={() => void handleCreate()}
-        disabled={submitting}
+        disabled={!PROBLEM_JUDGING_AVAILABLE || submitting}
         className="border border-signal px-5 py-2 font-mono text-sm text-signal transition-colors hover:bg-signal hover:text-ink disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
       >
         {submitting ? `[ checking solution ${(elapsed / 1000).toFixed(1)}s ]` : '[ publish problem ]'}
