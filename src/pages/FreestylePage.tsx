@@ -256,7 +256,7 @@ export default function FreestylePage() {
   }, [])
 
   useEffect(() => {
-    if (!editorHost.current || !activeFile) return
+    if (!editorHost.current || !activeFileName) return
 
     const languageId = state.language.toLowerCase()
 
