@@ -11,31 +11,39 @@ migrate((app) => {
     updateRule: null,
     deleteRule: null,
     fields: [
-      { name: "problem", type: "relation", required: true, maxSelect: 1, collectionId: problems.id, cascadeDelete: true },
-      { name: "author", type: "relation", required: true, maxSelect: 1, collectionId: users.id, cascadeDelete: true },
-      { name: "harness", type: "text", required: true },
-      { name: "solution", type: "text", required: true }
+      new RelationField({ name: "problem", required: true, maxSelect: 1, collectionId: problems.id, cascadeDelete: true }),
+      new RelationField({ name: "author", required: true, maxSelect: 1, collectionId: users.id, cascadeDelete: true }),
+      new TextField({ name: "harness", required: true }),
+      new TextField({ name: "solution", required: true })
     ],
     indexes: ["CREATE UNIQUE INDEX idx_problem_judges_problem ON problem_judges (problem)"]
   });
   app.save(privateCollection);
 
-  // Move existing secrets before removing the exposed fields from problems.
-  const rows = app.findRecordsByFilter("problems", "", "created", 500, 0);
-  for (const problem of rows) {
-    const harness = problem.getString("harness");
-    const solution = problem.getString("solution");
-    if (!harness || !solution) continue;
-    const judge = new Record(privateCollection);
-    judge.set("problem", problem.id);
-    judge.set("author", problem.getString("author"));
-    judge.set("harness", harness);
-    judge.set("solution", solution);
-    app.save(judge);
+  // Copy all existing judge records before removing the publicly readable fields.
+  // Page in bounded batches so installations with more than 500 problems are safe.
+  let offset = 0;
+  const batchSize = 500;
+  while (true) {
+    const rows = app.findRecordsByFilter("problems", "", "created", batchSize, offset);
+    for (const problem of rows) {
+      const harness = problem.getString("harness");
+      const solution = problem.getString("solution");
+      if (!harness || !solution) continue;
+      const judge = new Record(privateCollection);
+      judge.set("problem", problem.id);
+      judge.set("author", problem.getString("author"));
+      judge.set("harness", harness);
+      judge.set("solution", solution);
+      app.save(judge);
+    }
+    if (rows.length < batchSize) break;
+    offset += rows.length;
   }
 
-  problems.fields = problems.fields.filter((field) => field.name !== "harness" && field.name !== "solution");
-  // Disable direct collection reads/writes; all problem access goes through the
+  problems.fields.removeByName("harness");
+  problems.fields.removeByName("solution");
+  // Disable direct collection access; all problem access goes through the
   // authenticated, field-whitelisting routes in pb_hooks/codemayhem.pb.js.
   problems.listRule = null;
   problems.viewRule = null;
