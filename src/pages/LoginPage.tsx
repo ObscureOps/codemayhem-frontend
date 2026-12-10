@@ -119,7 +119,12 @@ export default function LoginPage() {
         </label>
       </div>
 
-      <div className="flex justify-end">\n        <Link to="/forgot-password" className="font-mono text-xs text-graphite underline underline-offset-4 hover:text-chalk">forgot password?</Link>\n      </div>\n\n      <button\n        type="submit"
+      <div className="flex justify-end">
+        <Link to="/forgot-password" className="font-mono text-xs text-graphite underline underline-offset-4 hover:text-chalk">forgot password?</Link>
+      </div>
+
+      <button
+        type="submit"
         disabled={!isReady || submitting}
         className={`mt-1 w-full py-2.5 font-mono text-sm transition-colors ${
           isReady ? 'cursor-pointer border border-signal bg-signal text-ink' : 'cursor-not-allowed border border-graphite bg-transparent text-graphite'
