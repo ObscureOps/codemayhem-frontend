@@ -115,7 +115,7 @@ export default function ProblemsPage() {
             <ul>
               {filtered.map((p) => {
                 const info = solved[p.id];
-                const status = !info ? '' : info.hash === p.problemHash ? 'solved' : 'older version';
+                const status = !info ? '' : !info.hash || info.hash === p.problemHash ? 'solved' : 'older version';
                 return (
                   <li key={p.id} className="border-b border-graphite/60">
                     <Link

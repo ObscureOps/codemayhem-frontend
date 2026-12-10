@@ -151,9 +151,9 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
     (entry) => entry.id > boundary && (entry.verdict.kind === 'accepted' || entry.verdict.kind === 'already_solved'),
   );
   const status =
-    solvedThisSession || (solvedHash !== null && solvedHash === problem.problemHash)
+    solvedThisSession || (solvedHash !== null && (!solvedHash || solvedHash === problem.problemHash))
       ? 'solved'
-      : solvedHash !== null
+      : solvedHash !== null && solvedHash !== ''
         ? 'older'
         : 'unsolved';
   const hasSolvedRecord = status !== 'unsolved';
