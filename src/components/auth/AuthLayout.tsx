@@ -1411,10 +1411,9 @@ export default function AuthLayout() {
     }
 
     // This is an intentional route-transition state machine.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setPulseTrigger((n) => n + 1)
 
-    // This is part of the intentional route-transition state machine.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setDirection(
       displayLocation.pathname === '/login'
         ? 'forward'
