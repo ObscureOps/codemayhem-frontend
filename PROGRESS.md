@@ -24,6 +24,10 @@ Last updated: 2026-12-10
 **OAuth verification remains outstanding:** provider configuration, redirect URL registration, callback response and session restoration have not been tested against the live PocketBase deployment.
 
 - Replaced the legacy SurrealDB-oriented `src/api/client.ts` foundation with PocketBase REST operations for problems, attempted drafts, solved records, and user profiles.
+- Added complete frontend Google OAuth start/callback exchange handling, with callback replay protection. The flow is implemented but still needs live deployment verification.
+- Made record listing follow PocketBase pagination instead of silently stopping at the first 200 records.
+- Preserved a locally stored auth session when PocketBase is temporarily unreachable; a confirmed 401 still clears the session.
+- Restricted judge fields in the frontend problem model to the record author so non-author UI does not mistake globally readable judge fields for author access. This is only a UI guard; the backend confidentiality defect remains unresolved.
 - Updated auth session types for PocketBase record/token data.
 - Updated Vite API/compiler proxy configuration for PocketBase and the compiler service.
 - Removed the obsolete `repomix-backend-api.md` reference.
@@ -33,9 +37,9 @@ Last updated: 2026-12-10
 
 ### Not complete / must not be represented as working
 
-- Google OAuth has not yet been fully wired through the login/signup UI and persisted AuthContext lifecycle.
+- Google OAuth is wired through login/signup, callback, and AuthContext session persistence, but has not been verified against the deployed provider configuration.
 - Old OTP/password/recovery UI and assumptions still need an audit and removal or replacement.
-- The API client and all callers still need a full type/path audit against the current branch.
+- The API client and all callers still need a full type/path audit against the current branch; this remains in progress.
 - Existing Problems UI still has assumptions from the prior schema. Missing fields/collections (difficulty, problem hash/version, likes, bookmarks, public solutions) are documented as proposals only; they are not deployed.
 - The supplied `validateSolved` hook checks process exit status but does not compare candidate output to the reference solution. A successful write is therefore not proof of a correct answer.
 - The supplied C allowed-file patterns and hook-generated file layout do not match. Bash requires the harness to explicitly invoke/source the candidate file.
@@ -57,10 +61,10 @@ Last updated: 2026-12-10
 
 ## Next steps
 
-1. Audit the current branch's API client, auth context, login/signup screens, and all API callers for stale SurrealDB/OTP/password assumptions and PocketBase path/type mismatches.
-2. Complete Google OAuth-only authentication and session restoration using the PocketBase SDK/client contract.
-3. Remove or disable unsupported account-management and schema-dependent UI without breaking the mock/demo path.
-4. Keep semantic judging disabled until the hook compares candidate output with the reference and C file generation is corrected.
+1. Finish the API client and caller audit, including unsupported difficulty/hash/marks/community assumptions.
+2. Align schema-dependent UI with the confirmed PocketBase fields and clearly label anything that requires a schema migration.
+3. Keep semantic judging disabled until the hook compares candidate output with the reference and C file generation is corrected.
+4. Resolve the judge-data confidentiality defect in the backend before real problem content is published.
 5. Run build/lint and live integration checks in a local environment; record actual results here.
 
 ## Design and implementation constraints
