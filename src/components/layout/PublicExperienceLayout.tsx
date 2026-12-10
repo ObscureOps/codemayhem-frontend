@@ -35,6 +35,8 @@ export default function PublicExperienceLayout() {
     // Login ↔ signup keeps using AuthLayout's existing transition.
     if (wasFreestyle === isFreestyle) return
 
+    // Route transitions intentionally update their animation state here.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setDirection(isFreestyle ? 'to-freestyle' : 'to-auth')
 
     if (reducedMotion) {
