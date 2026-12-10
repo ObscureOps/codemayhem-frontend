@@ -3,10 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { apiClient } from '../api/client';
 import { PROBLEM_JUDGING_AVAILABLE } from '../api/capabilities';
 import {
-  DIFFICULTIES,
   EDITOR_LANGUAGE,
   PROBLEM_LANGUAGES,
-  type Difficulty,
   type ProblemLanguage,
 } from '../api/types/problems';
 import { AuthoringNotice } from '../features/problems/AuthoringNotice';
@@ -33,7 +31,6 @@ const sameAsTemplate = (code: ProblemTemplate, template: ProblemTemplate) =>
 export default function CreateProblemPage() {
   const navigate = useNavigate();
   const [language, setLanguage] = useState<ProblemLanguage>('C');
-  const [difficulty, setDifficulty] = useState<Difficulty>('Easy');
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [code, setCode] = useState<ProblemTemplate>(TEMPLATES.C);
@@ -105,7 +102,6 @@ export default function CreateProblemPage() {
     try {
       const res = await apiClient.problems.create({
         title: title.trim(),
-        difficulty,
         language,
         body,
         boilerplate: code.boilerplate,
@@ -164,15 +160,7 @@ export default function CreateProblemPage() {
         </label>
         <label className="block">
           <span className="mb-1 block font-mono text-xs text-graphite">difficulty</span>
-          <select
-            value={difficulty}
-            onChange={(e) => setDifficulty(e.target.value as Difficulty)}
-            className={`${fieldClass} bg-[#070a0f]`}
-          >
-            {DIFFICULTIES.map((d) => (
-              <option key={d} value={d}>{d}</option>
-            ))}
-          </select>
+          <p className="py-2 font-mono text-xs text-graphite">Not available in the deployed schema yet.</p>
         </label>
       </div>
 

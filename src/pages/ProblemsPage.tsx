@@ -1,14 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bookmark, Heart, Plus } from 'lucide-react';
-import type { Difficulty, ProblemLanguage, ProblemSummary, SolvedInfo } from '../api/types/problems';
+import type { ProblemLanguage, ProblemSummary, SolvedInfo } from '../api/types/problems';
 import { useProblemList, useUsernames } from '../features/problems/useProblemData';
-
-const difficultyColor: Record<Difficulty, string> = {
-  Easy: 'text-pass',
-  Medium: 'text-chalk',
-  Hard: 'text-fail',
-};
 
 const fieldClass =
   'border border-graphite bg-transparent px-3 py-2 font-mono text-sm text-chalk placeholder:text-graphite focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-signal';
@@ -20,7 +14,6 @@ const COLUMNS = 'grid-cols-[1fr_7rem_4rem_5rem_7rem_3rem]';
 export default function ProblemsPage() {
   const list = useProblemList();
   const [query, setQuery] = useState('');
-  const [difficulty, setDifficulty] = useState<Difficulty | 'all'>('all');
   const [language, setLanguage] = useState<ProblemLanguage | 'all'>('all');
   const [onlyBookmarked, setOnlyBookmarked] = useState(false);
 
@@ -34,12 +27,11 @@ export default function ProblemsPage() {
     () =>
       all.filter(
         (p) =>
-          (difficulty === 'all' || p.difficulty === difficulty) &&
           (language === 'all' || p.language === language) &&
           (!onlyBookmarked || bookmarked?.has(p.id)) &&
           p.title.toLowerCase().includes(query.trim().toLowerCase()),
       ),
-    [all, bookmarked, difficulty, language, onlyBookmarked, query],
+    [all, bookmarked, language, onlyBookmarked, query],
   );
 
   return (
@@ -74,17 +66,7 @@ export default function ProblemsPage() {
           <option value="Java">Java</option>
           <option value="SQLite">SQLite</option>
         </select>
-        <select
-          value={difficulty}
-          onChange={(e) => setDifficulty(e.target.value as Difficulty | 'all')}
-          aria-label="Filter by difficulty"
-          className={`${fieldClass} bg-[#070a0f]`}
-        >
-          <option value="all">all difficulties</option>
-          <option value="Easy">Easy</option>
-          <option value="Medium">Medium</option>
-          <option value="Hard">Hard</option>
-        </select>
+        <span className="border border-graphite px-3 py-2 font-mono text-xs text-graphite" title="Difficulty is not part of the deployed PocketBase schema">difficulty unavailable</span>
         <button
           onClick={() => setOnlyBookmarked((v) => !v)}
           aria-pressed={onlyBookmarked}
@@ -127,7 +109,7 @@ export default function ProblemsPage() {
                         {p.authorId ? (usernames[p.authorId] ?? '') : ''}
                       </span>
                       <span className="font-mono text-sm text-graphite">{p.language}</span>
-                      <span className={`font-mono text-sm ${difficultyColor[p.difficulty]}`}>{p.difficulty}</span>
+                      <span className="font-mono text-xs text-graphite">not set</span>
                       <span className={`font-mono text-xs ${status === 'solved' ? 'text-pass' : 'text-graphite'}`}>
                         {status}
                       </span>

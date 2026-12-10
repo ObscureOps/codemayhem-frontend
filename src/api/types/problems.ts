@@ -57,7 +57,6 @@ export interface ProblemSubmitResponse {
 
 export interface CreateProblemInput {
   title: string;
-  difficulty: Difficulty;
   language: ProblemLanguage;
   body: string;
   boilerplate: string;
@@ -75,7 +74,6 @@ export interface UpdateProblemInput {
 // feed problem_hash, so editing them never marks earlier solves as outdated.
 export interface UpdateProblemMetaInput {
   title: string;
-  difficulty: Difficulty;
   body: string;
   boilerplate: string;
 }
