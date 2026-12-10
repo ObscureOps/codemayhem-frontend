@@ -140,4 +140,5 @@ Apply the files, run the repository's typecheck/build, then test a C program tha
 - Added narrow, documented lint suppressions for intentional route-transition state synchronization and the colocated `useAuth` export.
 - `npm run lint` and `npm run build` still need to be run in a local checkout; this connector cannot execute project npm scripts.
 
+- Follow-up: derive `activeFileName` directly from workspace state rather than aliasing `activeFile?.name`, so the editor initialization effect depends on the primitive filename without triggering the exhaustive-deps alias warning.
 - Follow-up lint pass: changed the Freestyle editor initialization guard to use the already-declared `activeFileName` dependency instead of reading `activeFile` directly; this addresses the remaining `react-hooks/exhaustive-deps` warning reported at line 309. Local lint/build verification is still pending.
