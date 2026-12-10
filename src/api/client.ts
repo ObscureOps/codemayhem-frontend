@@ -116,6 +116,26 @@ async function realChangePassword(req: {
   return { status: res.status, body: await res.text() }
 }
 
+// POST /api/main/main/password is the unauthenticated password-recovery path.
+// The API verifies the OTP against the supplied email and returns 204 on success.
+async function realResetPassword(req: {
+  email: string
+  otp: string
+  pass: string
+}): Promise<ChangePasswordResponse> {
+  const res = await fetch(`${CUSTOM_API_BASE}/password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      email: normalizeEmail(req.email),
+      otp: req.otp.trim(),
+      pass: req.pass,
+    }),
+  })
+
+  return { status: res.status, body: await res.text() }
+}
+
 // PATCH /api/main/main/email: two-OTP endpoint. `otpOld` is checked against
 // $auth.email, `otpNew` against the new `email`. 409 if the new address
 // already belongs to another user.
@@ -551,6 +571,7 @@ export const apiClient: ApiClient = {
     signup: (req) => realSignup(req),
     signin: (req) => realSignin(req),
     changePassword: (req) => realChangePassword(req),
+    resetPassword: (req) => realResetPassword(req),
     changeEmail: (req) => realChangeEmail(req),
 
     logout: async () => ({ success: true }),
