@@ -5,7 +5,7 @@ import type {
   FreestyleResponse,
 } from './types/freestyle'
 
-const COMPILER_URL = 'https://compilerms.dcism.org'
+const COMPILER_ORIGIN = 'https://compilerms.dcism.org'\nconst COMPILER_URL = import.meta.env.DEV\n  ? '/compiler'\n  : (import.meta.env.VITE_COMPILER_URL || COMPILER_ORIGIN).replace(/\\/+$/, '')
 
 async function readError(response: Response): Promise<string> {
   const body = await response.text()
