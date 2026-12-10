@@ -101,8 +101,6 @@ export default function ProblemsPage() {
                       <span className={`font-mono text-xs ${status === 'solved' ? 'text-pass' : 'text-graphite'}`}>
                         {status}
                       </span>
-                      <span className="flex gap-1">
-                      </span>
                     </Link>
                   </li>
                 );

@@ -27,6 +27,7 @@ Last updated: 2026-12-10
 - Added complete frontend Google OAuth start/callback exchange handling, with callback replay protection. The flow is implemented but still needs live deployment verification.
 - Made record listing follow PocketBase pagination instead of silently stopping at the first 200 records.
 - Removed difficulty editing/filtering from the active problem flows because the confirmed deployed `problems` schema has no `difficulty` field. The list now labels difficulty as unavailable instead of silently showing a fabricated default; adding difficulty requires a backend schema migration.
+- Removed like/bookmark toggles, bookmarked filtering, public-solution sharing, and the Community tab from active problem pages because the confirmed schema has no corresponding collections/fields or public-solutions endpoint. These features must return only after the required backend schema/API migration is deployed.
 - Preserved a locally stored auth session when PocketBase is temporarily unreachable; a confirmed 401 still clears the session.
 - Restricted judge fields in the frontend problem model to the record author so non-author UI does not mistake globally readable judge fields for author access. This is only a UI guard; the backend confidentiality defect remains unresolved.
 - Updated auth session types for PocketBase record/token data.
