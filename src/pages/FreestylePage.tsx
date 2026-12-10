@@ -58,7 +58,14 @@ type Action =
   | { type: 'result'; value: FreestyleResponse }
   | { type: 'clear' }
 
-const C_STARTER = `#include <stdio.h>\n\nint main(void) {\n    printf("Hello, CodeMayhem!\\n");\n    return 0;\n}\n`\nconst BASH_STARTER = `#!/usr/bin/env bash\necho "Hello, CodeMayhem!"\n`\n\nfunction starterFor(language: string): FileEntry {\n  return language.toLowerCase().includes('bash')\n    ? { name: 'main.sh', content: BASH_STARTER }\n    : { name: 'src/main.c', content: C_STARTER }\n}\n
+const C_STARTER = `#include <stdio.h>\n\nint main(void) {\n    printf("Hello, CodeMayhem!\\n");\n    return 0;\n}\n`
+const BASH_STARTER = `#!/usr/bin/env bash\necho "Hello, CodeMayhem!"\n`
+
+function starterFor(language: string): FileEntry {
+  return language.toLowerCase().includes('bash')
+    ? { name: 'main.sh', content: BASH_STARTER }
+    : { name: 'src/main.c', content: C_STARTER }
+}
 const initial: WorkspaceState = {
   files: [{ name: 'src/main.c', content: C_STARTER }],
   activeFile: 'src/main.c',
