@@ -13,7 +13,7 @@ import { useCommunity } from '../features/problems/useCommunity';
 import { useMark } from '../features/problems/useMark';
 import { useProblem, useUsernames, type ProblemDetailData } from '../features/problems/useProblemData';
 import { useProblemSubmissionFlow } from '../features/problems/useProblemSubmissionFlow';
-import { useSplitPane } from '../features/problems/useSplitPane';
+import { useSplitPane, useSplitPaneContainer } from '../features/problems/useSplitPane';
 import { VERDICT_LABEL } from '../features/problems/verdict';
 import { VerdictPanel } from '../features/problems/VerdictPanel';
 
@@ -136,8 +136,10 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
   const like = useMark('liked', problem.id, initial.liked);
   const bookmark = useMark('bookmarked', problem.id, initial.bookmarked);
 
-  const horizontal = useSplitPane({ axis: 'x', side: 'start', defaultSize: 380, min: 280, max: 560, reserve: 420 });
-  const vertical = useSplitPane({ axis: 'y', side: 'end', defaultSize: 260, min: 120, max: 560, reserve: 200 });
+  const horizontalContainer = useSplitPaneContainer('x');
+  const verticalContainer = useSplitPaneContainer('y');
+  const horizontal = useSplitPane({ axis: 'x', side: 'start', defaultSize: 380, min: 280, max: 560, reserve: 420 }, horizontalContainer.containerSize);
+  const vertical = useSplitPane({ axis: 'y', side: 'end', defaultSize: 260, min: 120, max: 560, reserve: 200 }, verticalContainer.containerSize);
 
   const isAuthor = problem.harness !== undefined;
   const solvedHash = cleared ? null : (initial.solved?.hash ?? null);
@@ -246,7 +248,7 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
   };
 
   return (
-    <div ref={horizontal.containerRef} className="flex h-[calc(100vh-4rem)] min-h-[560px] md:h-full">
+    <div ref={horizontalContainer.containerRef} className="flex h-[calc(100vh-4rem)] min-h-[560px] md:h-full">
       {/* Left: problem, submissions, community */}
       <section
         style={{ width: horizontal.size }}
@@ -458,7 +460,7 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
           </p>
         )}
 
-        <div ref={vertical.containerRef} className="flex min-h-0 flex-1 flex-col">
+        <div ref={verticalContainer.containerRef} className="flex min-h-0 flex-1 flex-col">
           <div className="min-h-0 flex-1">
             <CodeEditor
               language={EDITOR_LANGUAGE[problem.language]}
