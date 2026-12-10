@@ -73,10 +73,24 @@ function mapSolved(row: PbRecord): { problem: string; info: SolvedInfo } {
 }
 
 async function listRecords<T extends PbRecord>(collection: string, filter = ''): Promise<T[]> {
-  const query = new URLSearchParams({ perPage: '200', sort: '-created' })
-  if (filter) query.set('filter', filter)
-  const result = await request<PbList<T>>(`/collections/${collection}/records?${query}`)
-  return result.items
+  const perPage = 200
+  const records: T[] = []
+  let page = 1
+  let totalPages = 1
+
+  // PocketBase paginates collection records. Keep fetching until every page
+  // has been read so problem lists and a user's attempts/solves do not silently
+  // disappear once a collection grows beyond the first 200 records.
+  do {
+    const query = new URLSearchParams({ page: String(page), perPage: String(perPage), sort: '-created' })
+    if (filter) query.set('filter', filter)
+    const result = await request<PbList<T>>(`/collections/${collection}/records?${query}`)
+    records.push(...result.items)
+    totalPages = result.totalPages ?? 1
+    page += 1
+  } while (page <= totalPages && page <= 1000)
+
+  return records
 }
 
 async function getProblem(id: string): Promise<Problem | null> {
