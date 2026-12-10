@@ -57,6 +57,8 @@ Last updated: 2026-12-10
 - Problem workspace milestones 4a–4c were implemented: three-pane resizable layout, left-panel content, multi-file editor tabs, editor theme/settings, and multi-file submission request shape. Manual verification was outstanding.
 - Freestyle has a compiler client with batch and WebSocket execution, multi-file editor support, and workspace file import/management. Compiler discovery remains authoritative for deployed language availability.
 
+- Added a GitHub Actions workflow to run `npm ci`, the TypeScript/Vite production build, and ESLint on pull requests to `main` and pushes to the working branch. The first workflow run is pending; this is automation setup, not a passing test result.
+
 ## Verification status
 
 - No local checkout/build environment was available during this GitHub-only change session.
