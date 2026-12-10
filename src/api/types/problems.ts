@@ -38,24 +38,12 @@ export interface Problem extends ProblemSummary {
 export interface RunResult {
   output: string;
   status: number;
-  reason?: 'compiler error' | 'program error';
 }
-
-export type RuntimeCause =
-  | 'blocked_syscall'
-  | 'cpu_time'
-  | 'killed'
-  | 'timeout'
-  | 'segfault'
-  | 'abort'
-  | 'file_size'
-  | 'exit_code';
 
 export type Verdict =
   | { kind: 'accepted'; solvedId: string }
   | { kind: 'wrong_answer'; expected: RunResult; got: RunResult; truncated: boolean }
-  | { kind: 'compile_error'; got: RunResult }
-  | { kind: 'runtime_error'; got: RunResult; cause: RuntimeCause }
+  | { kind: 'execution_error'; got: RunResult }
   | { kind: 'already_solved' }
   | { kind: 'invalid' }
   | { kind: 'unauthorized' }
@@ -115,10 +103,4 @@ export interface Marks {
 export interface Profile {
   username: string;
   createdAt: string;
-}
-
-export interface LeaderboardEntry {
-  userId: string
-  username: string
-  publicSolves: number
 }
