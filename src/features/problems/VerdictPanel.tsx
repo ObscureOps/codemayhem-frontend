@@ -161,21 +161,13 @@ export function VerdictPanel({ state, elapsed, language, onSolveAgain, solveAgai
         />
       )}
 
-      {verdict.kind === 'compile_error' && (
+      {verdict.kind === 'execution_error' && (
         <>
-          <Header label={VERDICT_LABEL.compile_error} tone="fail" meta={meta} />
+          <Header label={VERDICT_LABEL.execution_error} tone="fail" meta={`exit ${verdict.got.status} · ${meta}`} />
           <div className="space-y-3 p-4">
-            <Output text={verdict.got.output} />
-            <p className="font-mono text-xs text-graphite">{TIPS[language]}</p>
-          </div>
-        </>
-      )}
-
-      {verdict.kind === 'runtime_error' && (
-        <>
-          <Header label={VERDICT_LABEL.runtime_error} tone="fail" meta={`exit ${verdict.got.status} · ${meta}`} />
-          <div className="space-y-3 p-4">
-            <p className="font-mono text-sm text-chalk">{CAUSE_TEXT[verdict.cause]}</p>
+            <p className="font-mono text-sm text-chalk">
+              The backend reports a non-zero process exit, but its response does not distinguish a compiler error from a runtime failure.
+            </p>
             <Output text={verdict.got.output} />
           </div>
         </>
