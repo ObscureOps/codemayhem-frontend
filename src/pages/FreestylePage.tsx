@@ -18,7 +18,7 @@ import { buildEditorHighlightStyle, buildEditorTheme } from '../features/problem
 
 type Discovery =
   | { phase: 'loading' }
-  | { phase: 'ready'; languages: FreestyleLanguage[]; info: Record<string, { versions: Record<string, string>; allowedFiles: string[] }> }
+  | { phase: 'ready'; languages: FreestyleLanguage[]; info: Record<string, { toolchain: Record<string, string>; allowedFiles: string[] }> }
   | { phase: 'error'; message: string }
 
 type ExecutionPhase =
@@ -43,7 +43,7 @@ type WorkspaceState = {
 }
 
 type Action =
-  | { type: 'discovery-ready'; languages: string[]; info: Record<string, { versions: Record<string, string>; allowedFiles: string[] }> }
+  | { type: 'discovery-ready'; languages: string[]; info: Record<string, { toolchain: Record<string, string>; allowedFiles: string[] }> }
   | { type: 'discovery-error'; message: string }
   | { type: 'language'; value: string }
   | { type: 'file-content'; name: string; content: string }
@@ -659,7 +659,7 @@ export default function FreestylePage() {
                     </span>
                   </div>
 
-                  {Object.entries(result.versions ?? {}).map(
+                  {Object.entries(result.toolchain ?? {}).map(
                     ([name, version]) => (
                       <p
                         key={name}
