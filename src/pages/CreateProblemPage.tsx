@@ -17,7 +17,7 @@ type Phase =
   | { kind: 'submitting'; startedAt: number }
   | { kind: 'done'; result: AuthoringResult };
 
-// Authoring is C only for now. Java and SQLite stay visible but disabled.
+// Authoring remains disabled until the backend compiler integration is corrected. Java and SQLite stay visible but disabled.
 const ENABLED: ProblemLanguage[] = ['C'];
 
 const fieldClass =
@@ -84,16 +84,6 @@ export default function CreateProblemPage() {
       return;
     }
 
-    // A C harness that never includes the student's file would accept every
-    // submission, because it would always run the same code.
-    if (language === 'C' && !/#\s*include\s*"solution\.c"/.test(code.harness)) {
-      setPhase({ kind: 'idle' });
-      setFormError(
-        'The harness must contain #include "solution.c". Without it, the harness never runs the student\'s code and every submission would be accepted.',
-      );
-      return;
-    }
-
     inFlight.current = true;
     setElapsed(0);
     setPhase({ kind: 'submitting', startedAt: Date.now() });
@@ -127,15 +117,14 @@ export default function CreateProblemPage() {
         </Link>
         <h1 className="mt-2 font-display text-2xl text-chalk">New problem</h1>
         <p className="mt-2 max-w-2xl font-body text-sm text-graphite">
-          Students see the title, description and starter code. The harness and reference solution stay hidden. On
-          save, the server runs the harness with your reference solution, and the problem is only published if that
-          run succeeds. Title and language together must be unique.
+          Students see the title, description and starter code. The harness and reference solution are judge data.
+          Publishing stays disabled until the backend compiler integration can build the configured workspace and
+          compare submitted output against the reference output. Title and language together must be unique.
         </p>
         <p className="mt-2 max-w-2xl font-body text-sm text-graphite">
-          How a C problem works: students write functions, not <code className="font-mono">main</code>. Your harness
-          has the <code className="font-mono">main</code>, includes their file with{' '}
-          <code className="font-mono">#include "solution.c"</code>, calls their functions and prints results. A
-          submission is accepted when its printed output matches the reference solution's output exactly.
+          C problem authoring is not yet safe to publish: the deployed compiler hook does not currently construct
+          the C workspace expected by the authoring templates, and its solved validation does not compare candidate
+          output with the reference output.
         </p>
       </div>
 
@@ -194,7 +183,7 @@ export default function CreateProblemPage() {
 
       {!PROBLEM_JUDGING_AVAILABLE && (
         <p role="status" className="border border-[#b58b38]/40 bg-[#b58b38]/5 px-4 py-3 font-mono text-xs leading-5 text-[#d6b46a]">
-          Publishing is temporarily disabled. The backend problem API invokes compiler endpoints and sends request fields that the current compiler service does not expose. The backend integration must be corrected before a problem can be validated and published.
+          Publishing is disabled because the deployed backend hook does not construct the expected C workspace and accepts any submission that exits successfully without comparing it to the reference output. Enabling this would allow incorrect solutions to be marked solved.
         </p>
       )}
 
