@@ -86,7 +86,7 @@ async function listRecords<T extends PbRecord>(collection: string, filter = ''):
 }
 
 async function getProblem(id: string): Promise<Problem | null> {
-  try { return mapProblem(await request<PbRecord>(`/problems/records/${encodeURIComponent(id)}`)) }
+  try { return mapProblem(await request<PbRecord>(`/collections/problems/records/${encodeURIComponent(id)}`)) }
   catch (error) { if ((error as { status?: number }).status === 404) return null; throw error }
 }
 
@@ -99,7 +99,7 @@ async function listSolved(): Promise<Record<string, SolvedInfo>> {
 
 async function submitProblem(id: string, solution: string, signal?: AbortSignal): Promise<ProblemSubmitResponse> {
   try {
-    const record = await request<PbRecord>('/solved/records', {
+    const record = await request<PbRecord>('/collections/solved/records', {
       method: 'POST', signal,
       body: JSON.stringify({ author: readSession()?.record.id, problem: id, solution }),
     })
@@ -112,7 +112,7 @@ async function submitProblem(id: string, solution: string, signal?: AbortSignal)
 
 async function createProblem(input: CreateProblemInput, signal?: AbortSignal): Promise<ProblemSubmitResponse> {
   try {
-    const record = await request<PbRecord>('/problems/records', {
+    const record = await request<PbRecord>('/collections/problems/records', {
       method: 'POST', signal,
       body: JSON.stringify({
         author: readSession()?.record.id, title: input.title, description: input.body,
@@ -149,7 +149,7 @@ async function updateMeta(id: string, input: UpdateProblemMetaInput) {
 async function resetSolved(id: string) {
   const user = readSession()?.record.id
   const rows = await listRecords<PbRecord>('solved', `author = "${user}" && problem = "${id}"`)
-  await Promise.all(rows.map((row) => request(`/solved/records/${row.id}`, { method: 'DELETE' })))
+  await Promise.all(rows.map((row) => request(`/collections/solved/records/${row.id}`, { method: 'DELETE' })))
 }
 
 async function saveAttempt(id: string, solution: string) {
@@ -157,9 +157,9 @@ async function saveAttempt(id: string, solution: string) {
   if (!user) throw new Error('Sign in to save your attempt.')
   const rows = await listRecords<PbRecord>('attempted', `author = "${user}" && problem = "${id}"`)
   if (rows[0]) {
-    await request(`/attempted/records/${rows[0].id}`, { method: 'PATCH', body: JSON.stringify({ solution }) })
+    await request(`/collections/attempted/records/${rows[0].id}`, { method: 'PATCH', body: JSON.stringify({ solution }) })
   } else {
-    await request('/attempted/records', {
+    await request('/collections/attempted/records', {
       method: 'POST', body: JSON.stringify({ author: user, problem: id, solution }),
     })
   }
@@ -219,7 +219,7 @@ export const apiClient: ApiClient = {
   profiles: {
     get: async (id): Promise<Profile | null> => {
       try {
-        const user = await request<{ id: string; name?: string; created?: string }>(`/users/records/${encodeURIComponent(id)}`)
+        const user = await request<{ id: string; name?: string; created?: string }>(`/collections/users/records/${encodeURIComponent(id)}`)
         return { username: user.name ?? 'user', createdAt: user.created ?? '' }
       } catch { return null }
     },
