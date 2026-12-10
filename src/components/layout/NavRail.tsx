@@ -6,8 +6,6 @@ import {
   House,
   LogOut,
   ShieldCheck,
-  Swords,
-  Trophy,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -34,16 +32,6 @@ const navItems: NavItem[] = [
     label: 'Problems',
     to: '/problems',
     icon: Code2,
-  },
-  {
-    label: 'Battle',
-    to: '/battle',
-    icon: Swords,
-  },
-  {
-    label: 'Leaderboard',
-    to: '/leaderboard',
-    icon: Trophy,
   },
   {
     label: 'Security',
