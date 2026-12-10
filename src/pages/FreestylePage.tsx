@@ -317,6 +317,8 @@ export default function FreestylePage() {
       editorView.current = null
       setEditorReady(false)
     }
+    // The selected file name and language define the editor instance; content sync is handled below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeFile?.name, state.language])
 
   // Keep external file updates reflected in the editor without losing undo history.
@@ -335,6 +337,8 @@ export default function FreestylePage() {
         },
       })
     }
+    // Content updates are synchronized into the existing editor to preserve undo history.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeFile?.content, activeFile?.name])
 
   useEffect(
