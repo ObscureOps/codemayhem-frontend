@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Bookmark, CheckCircle2, Code2, RefreshCw } from 'lucide-react'
 import { Heading, Body, Mono } from '../design/typography'
@@ -112,7 +112,7 @@ export default function DashboardPage() {
   )
 }
 
-function StatCard({ icon, label, value, note }: { icon: React.ReactNode; label: string; value: number | string; note?: string }) {
+function StatCard({ icon, label, value, note }: { icon: ReactNode; label: string; value: number | string; note?: string }) {
   return (
     <div className="border border-graphite/30 bg-white/[0.015] p-4">
       <div className="flex items-center gap-2 text-signal">{icon}<Mono size="label" className="text-graphite">{label}</Mono></div>
