@@ -1,135 +1,21 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { Mail, Lock, Eye, EyeOff } from 'lucide-react'
-import { useLoginFlow } from '../features/auth/loginFlow'
-
-type Field = 'email' | 'password'
-
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { beginGoogleOAuth } from '../api/client'
 export default function LoginPage() {
-  const navigate = useNavigate()
-  const { state, submit } = useLoginFlow()
-
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [rememberMe, setRememberMe] = useState(true)
-  const [showPassword, setShowPassword] = useState(false)
-  const [focusedField, setFocusedField] = useState<Field | null>(null)
-  const [dotCount, setDotCount] = useState(0)
-
-  const showPasswordField = email.trim().length > 2
-  const isReady = email.length > 0 && password.length > 0
-  const submitting = state.status === 'submitting'
-
-  useEffect(() => {
-    if (state.status === 'success') {
-      navigate('/', { replace: true })
-      // Without this, if /login was the first page in this tab, pressing
-      // back after a successful login has nothing to fall back to and
-      // exits the app entirely. Pushing a duplicate entry means "back"
-      // lands on the dashboard again instead of leaving the app.
-      window.history.pushState(null, '', '/')
-    }
-  }, [state.status, navigate])
-
-  useEffect(() => {
-    if (!submitting) return
-    const id = window.setInterval(() => setDotCount((d) => (d + 1) % 4), 350)
-    return () => window.clearInterval(id)
-  }, [submitting])
-
-  function handleSubmit(e: FormEvent) {
-    e.preventDefault()
-    if (!isReady || submitting) return
-    setDotCount(0)
-    submit({ email, pass: password, rememberMe })
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  async function signIn() {
+    if (busy) return
+    setBusy(true); setError('')
+    try { await beginGoogleOAuth() }
+    catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to start Google sign-in.'); setBusy(false) }
   }
-
-  function fieldClass(field: Field) {
-    return `w-full border py-2.5 pl-10 pr-3 text-sm outline-none transition-colors bg-transparent text-chalk placeholder:text-graphite ${
-      focusedField === field ? 'border-signal shadow-[0_0_0_1px_var(--color-signal)]' : 'border-graphite'
-    }`
-  }
-
-  function iconClass(field: Field) {
-    return focusedField === field ? 'text-signal' : 'text-graphite'
-  }
-
-  return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-      <div>
-        <label className="mb-2 block text-sm text-chalk">Email</label>
-        <div className="relative">
-          <Mail size={16} className={`pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 transition-colors ${iconClass('email')}`} />
-          <input
-            type="email"
-            inputMode="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            onFocus={() => setFocusedField('email')}
-            onBlur={() => setFocusedField(null)}
-            placeholder="you@dcism.org"
-            className={fieldClass('email')}
-          />
-        </div>
-      </div>
-
-      <div
-        className="flex flex-col gap-4 overflow-hidden transition-all"
-        style={{ maxHeight: showPasswordField ? '300px' : '0px', opacity: showPasswordField ? 1 : 0 }}
-      >
-        <div>
-          <label className="mb-2 block text-sm text-chalk">Password</label>
-          <div className="relative">
-            <Lock
-              size={16}
-              className={`pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 transition-colors ${iconClass('password')}`}
-            />
-            <input
-              type={showPassword ? 'text' : 'password'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              onFocus={() => setFocusedField('password')}
-              onBlur={() => setFocusedField(null)}
-              placeholder="********"
-              className={`${fieldClass('password')} pr-10`}
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((s) => !s)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-graphite"
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
-            >
-              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-            </button>
-          </div>
-
-          {state.status === 'error' && <p className="mt-2 font-mono text-xs text-fail">error: {state.message}</p>}
-        </div>
-
-        <label className="flex items-center gap-2 text-sm text-graphite">
-          <input
-            type="checkbox"
-            checked={rememberMe}
-            onChange={(e) => setRememberMe(e.target.checked)}
-            className="h-4 w-4 accent-signal"
-          />
-          Keep me logged in
-        </label>
-      </div>
-
-      <div className="flex justify-end">
-        <Link to="/forgot-password" className="font-mono text-xs text-graphite underline underline-offset-4 hover:text-chalk">forgot password?</Link>
-      </div>
-
-      <button
-        type="submit"
-        disabled={!isReady || submitting}
-        className={`mt-1 w-full py-2.5 font-mono text-sm transition-colors ${
-          isReady ? 'cursor-pointer border border-signal bg-signal text-ink' : 'cursor-not-allowed border border-graphite bg-transparent text-graphite'
-        }`}
-      >
-        {submitting ? `authenticating${'.'.repeat(dotCount)}` : '[ enter the arena ]'}
-      </button>
-    </form>
-  )
+  return <div className="flex flex-col gap-5">
+    <button type="button" onClick={() => void signIn()} disabled={busy} className="flex w-full items-center justify-center gap-3 border border-signal bg-signal px-4 py-3 font-mono text-sm text-ink hover:bg-transparent hover:text-signal disabled:opacity-60">
+      <span aria-hidden="true" className="text-lg font-bold">G</span>{busy ? 'connecting to Google…' : 'Continue with Google'}
+    </button>
+    {error && <p role="alert" className="font-mono text-xs text-fail">error: {error}</p>}
+    <p className="text-center text-xs text-graphite">Email/password and OTP authentication are disabled. CodeMayhem uses Google sign-in.</p>
+    <p className="text-center text-xs text-graphite">New here? <Link to="/signup" className="text-signal underline">Create an account</Link></p>
+  </div>
 }
