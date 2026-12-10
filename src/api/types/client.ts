@@ -37,6 +37,8 @@ export interface ApiClient {
 
     changePassword(req: { pass: string; otp: string }): Promise<ChangePasswordResponse>
 
+    resetPassword(req: { email: string; otp: string; pass: string }): Promise<ChangePasswordResponse>
+
     changeEmail(req: {
       email: string
       otpOld: string
