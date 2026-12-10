@@ -9,7 +9,7 @@ const fieldClass =
 
 const NO_PROBLEMS: ProblemSummary[] = [];
 const NO_SOLVED: Record<string, SolvedInfo> = {};
-const COLUMNS = 'grid-cols-[1fr_7rem_4rem_5rem_7rem_3rem]';
+const COLUMNS = 'grid-cols-[1fr_7rem_4rem_5rem_7rem]';
 
 export default function ProblemsPage() {
   const list = useProblemList();
@@ -62,7 +62,6 @@ export default function ProblemsPage() {
           <option value="Java">Java</option>
           <option value="SQLite">SQLite</option>
         </select>
-        <span className="border border-graphite px-3 py-2 font-mono text-xs text-graphite" title="Difficulty is not part of the deployed PocketBase schema">difficulty unavailable</span>
       </div>
 
       {list.status === 'loading' && <p className="font-mono text-sm text-graphite">loading problems...</p>}
@@ -74,9 +73,8 @@ export default function ProblemsPage() {
             <span>title</span>
             <span>author</span>
             <span>language</span>
-            <span>difficulty</span>
+            <span>difficulty*</span>
             <span>status</span>
-            <span />
           </div>
 
           {filtered.length === 0 ? (
@@ -97,7 +95,7 @@ export default function ProblemsPage() {
                         {p.authorId ? (usernames[p.authorId] ?? '') : ''}
                       </span>
                       <span className="font-mono text-sm text-graphite">{p.language}</span>
-                      <span className="font-mono text-xs text-graphite">not set</span>
+                      <span className="font-mono text-xs text-graphite">{p.difficulty ?? '—'}</span>
                       <span className={`font-mono text-xs ${status === 'solved' ? 'text-pass' : 'text-graphite'}`}>
                         {status}
                       </span>

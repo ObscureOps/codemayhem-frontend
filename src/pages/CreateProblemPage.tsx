@@ -139,7 +139,7 @@ export default function CreateProblemPage() {
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-[1fr_10rem_10rem]">
+      <div className="grid gap-4 md:grid-cols-[1fr_10rem]">
         <label className="block">
           <span className="mb-1 block font-mono text-xs text-graphite">title</span>
           <input value={title} onChange={(e) => setTitle(e.target.value)} className={fieldClass} placeholder="Add Two Numbers" />
@@ -157,10 +157,6 @@ export default function CreateProblemPage() {
               </option>
             ))}
           </select>
-        </label>
-        <label className="block">
-          <span className="mb-1 block font-mono text-xs text-graphite">difficulty</span>
-          <p className="py-2 font-mono text-xs text-graphite">Not available in the deployed schema yet.</p>
         </label>
       </div>
 

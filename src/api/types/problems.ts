@@ -18,7 +18,7 @@ export const EDITOR_LANGUAGE: Record<ProblemLanguage, Language> = {
 export interface ProblemSummary {
   id: string; // bare UUID, safe for URLs
   title: string;
-  difficulty: Difficulty;
+  difficulty: Difficulty | null;
   language: ProblemLanguage;
   authorId: string | null;
   problemHash: string;

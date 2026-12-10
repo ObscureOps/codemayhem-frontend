@@ -57,7 +57,7 @@ function mapProblem(row: PbRecord): Problem {
     id: row.id,
     title: String(row.title ?? ''),
     language,
-    difficulty: (row.difficulty ?? 'Medium') as ProblemSummary['difficulty'],
+    difficulty: typeof row.difficulty === 'string' ? row.difficulty as ProblemSummary['difficulty'] : null,
     authorId,
     problemHash: String(row.problem_hash ?? row.updated ?? createdAt),
     createdAt,
