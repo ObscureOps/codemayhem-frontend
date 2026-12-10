@@ -13,13 +13,16 @@ interface Options {
 }
 
 export function useSplitPane({ axis, side, defaultSize, min, max, reserve }: Options) {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const [containerElement, setContainerElement] = useState<HTMLDivElement | null>(null);
+  const containerRef = useCallback((node: HTMLDivElement | null) => {
+    setContainerElement(node);
+  }, []);
   const [containerSize, setContainerSize] = useState(0);
   const [size, setSize] = useState(defaultSize);
   const sign = side === 'start' ? 1 : -1;
 
   useEffect(() => {
-    const el = containerRef.current;
+    const el = containerElement;
     if (!el) return;
     const observer = new ResizeObserver((entries) => {
       const rect = entries[0]?.contentRect;
@@ -27,7 +30,7 @@ export function useSplitPane({ axis, side, defaultSize, min, max, reserve }: Opt
     });
     observer.observe(el);
     return () => observer.disconnect();
-  }, [axis]);
+  }, [axis, containerElement]);
 
   const clamp = useCallback(
     (value: number) => {
