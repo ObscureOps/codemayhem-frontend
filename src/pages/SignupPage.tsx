@@ -48,10 +48,7 @@ export default function SignupPage() {
   useEffect(() => {
     const busy = sendingOtp || submitting
 
-    if (!busy) {
-      setDotCount(0)
-      return
-    }
+    if (!busy) return
 
     const id = window.setInterval(() => setDotCount((d) => (d + 1) % 4), 350)
     return () => window.clearInterval(id)
@@ -59,12 +56,14 @@ export default function SignupPage() {
 
   async function handleSendOtp() {
     if (!showSendButton || sendingOtp) return
+    setDotCount(0)
     await sendOtp(email)
   }
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (!isReady || submitting) return
+    setDotCount(0)
     submit({ email, otp, username, pass: password })
   }
 
