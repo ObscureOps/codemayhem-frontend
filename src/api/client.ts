@@ -194,12 +194,26 @@ async function resetSolved(id: string) {
 async function saveAttempt(id: string, solution: string) {
   const user = readSession()?.record.id
   if (!user) throw new Error('Sign in to save your attempt.')
-  const rows = await listRecords<PbRecord>('attempted', `author = "${user}" && problem = "${id}"`)
+  const filter = 'author = "' + user + '" && problem = "' + id + '"'
+  const rows = await listRecords<PbRecord>('attempted', filter)
   if (rows[0]) {
-    await request(`/collections/attempted/records/${rows[0].id}`, { method: 'PATCH', body: JSON.stringify({ solution }) })
-  } else {
+    await request('/collections/attempted/records/' + encodeURIComponent(rows[0].id), {
+      method: 'PATCH', body: JSON.stringify({ solution }),
+    })
+    return
+  }
+  try {
     await request('/collections/attempted/records', {
       method: 'POST', body: JSON.stringify({ author: user, problem: id, solution }),
+    })
+  } catch (createError) {
+    // A second tab may have created the unique (author, problem) row.
+    const status = (createError as { status?: number }).status
+    if (status !== 400 && status !== 409) throw createError
+    const raced = await listRecords<PbRecord>('attempted', filter)
+    if (!raced[0]) throw createError
+    await request('/collections/attempted/records/' + encodeURIComponent(raced[0].id), {
+      method: 'PATCH', body: JSON.stringify({ solution }),
     })
   }
 }
