@@ -12,9 +12,17 @@ async function readError(response: Response): Promise<string> {
   return body.trim() || `Compiler service returned HTTP ${response.status}.`
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function isStringRecord(value: unknown): value is Record<string, string> {
+  return isRecord(value) && Object.values(value).every((entry) => typeof entry === 'string')
+}
+
 /**
  * Mirrors Go filepath.Match for the simple glob patterns currently published
- * by the compiler (for example `src/*.c`, `include/*.h`, and `*.sh`).
+ * by the compiler (for example src/*.c, include/*.h, and *.sh).
  * A wildcard never crosses a path separator, matching filepath.Match.
  */
 function matchesAllowedPattern(filename: string, pattern: string): boolean {
@@ -48,33 +56,30 @@ export const freestyleClient = {
       throw new Error(await readError(response))
     }
 
-    const data = (await response.json()) as FreestyleLanguagesResponse
-
-    if (
-      !data ||
-      typeof data.info !== 'object' ||
-      data.info === null ||
-      Array.isArray(data.info)
-    ) {
+    const data: unknown = await response.json()
+    if (!isRecord(data) || !isRecord(data.info)) {
       throw new Error('The compiler service returned an invalid language list.')
     }
 
+    const info: FreestyleLanguagesResponse['info'] = {}
     for (const [language, details] of Object.entries(data.info)) {
       if (
         !language ||
-        !details ||
-        typeof details.versions !== 'object' ||
-        details.versions === null ||
-        Array.isArray(details.versions) ||
-        !Object.values(details.versions).every((version) => typeof version === 'string') ||
+        !isRecord(details) ||
+        !isStringRecord(details.toolchain) ||
         !Array.isArray(details.allowedFiles) ||
         !details.allowedFiles.every((pattern) => typeof pattern === 'string')
       ) {
         throw new Error('The compiler service returned invalid language metadata.')
       }
+
+      info[language] = {
+        toolchain: details.toolchain,
+        allowedFiles: details.allowedFiles,
+      }
     }
 
-    return data
+    return { info }
   },
 
   async run(
@@ -96,21 +101,23 @@ export const freestyleClient = {
       throw new Error(await readError(response))
     }
 
-    const data = (await response.json()) as FreestyleResponse
-
+    const data: unknown = await response.json()
     if (
-      !data ||
+      !isRecord(data) ||
       typeof data.name !== 'string' ||
       typeof data.output !== 'string' ||
       typeof data.status !== 'number' ||
-      typeof data.versions !== 'object' ||
-      data.versions === null ||
-      Array.isArray(data.versions) ||
-      !Object.values(data.versions).every((version) => typeof version === 'string')
+      !Number.isInteger(data.status) ||
+      !isStringRecord(data.toolchain)
     ) {
       throw new Error('The compiler service returned an invalid execution result.')
     }
 
-    return data
+    return {
+      name: data.name,
+      output: data.output,
+      status: data.status,
+      toolchain: data.toolchain,
+    }
   },
 }
