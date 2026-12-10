@@ -104,10 +104,14 @@ async function getProblem(id: string): Promise<Problem | null> {
   catch (error) { if ((error as { status?: number }).status === 404) return null; throw error }
 }
 
+function filterValue(value: string): string {
+  return '"' + value.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"'
+}
+
 async function listSolved(): Promise<Record<string, SolvedInfo>> {
   const user = readSession()?.record.id
   if (!user) return {}
-  const rows = await listRecords<PbRecord>('solved', `author = "${user}"`)
+  const rows = await listRecords<PbRecord>('solved', `author = ${filterValue(user)}`)
   return Object.fromEntries(rows.map(mapSolved).map(({ problem, info }) => [problem, info]))
 }
 
@@ -118,7 +122,7 @@ async function submitProblem(id: string, solution: string, signal?: AbortSignal)
 
     // `solved` has a unique (author, problem) index. Update an existing
     // owner's record instead of blindly creating a duplicate row.
-    const filter = 'author = "' + user + '" && problem = "' + id + '"'
+    const filter = 'author = ' + filterValue(user) + ' && problem = ' + filterValue(id)
     const existing = await listRecords<PbRecord>('solved', filter)
     let record: PbRecord
     if (existing[0]) {
@@ -187,14 +191,15 @@ async function updateMeta(id: string, input: UpdateProblemMetaInput) {
 
 async function resetSolved(id: string) {
   const user = readSession()?.record.id
-  const rows = await listRecords<PbRecord>('solved', `author = "${user}" && problem = "${id}"`)
+  if (!user) throw new Error('Sign in to reset your solved record.')
+  const rows = await listRecords<PbRecord>('solved', `author = ${filterValue(user)} && problem = ${filterValue(id)}`)
   await Promise.all(rows.map((row) => request(`/collections/solved/records/${row.id}`, { method: 'DELETE' })))
 }
 
 async function saveAttempt(id: string, solution: string) {
   const user = readSession()?.record.id
   if (!user) throw new Error('Sign in to save your attempt.')
-  const filter = 'author = "' + user + '" && problem = "' + id + '"'
+  const filter = 'author = ' + filterValue(user) + ' && problem = ' + filterValue(id)
   const rows = await listRecords<PbRecord>('attempted', filter)
   if (rows[0]) {
     await request('/collections/attempted/records/' + encodeURIComponent(rows[0].id), {
@@ -221,7 +226,7 @@ async function saveAttempt(id: string, solution: string) {
 async function getAttempt(id: string): Promise<string | null> {
   const user = readSession()?.record.id
   if (!user) return null
-  const rows = await listRecords<PbRecord>('attempted', `author = "${user}" && problem = "${id}"`)
+  const rows = await listRecords<PbRecord>('attempted', `author = ${filterValue(user)} && problem = ${filterValue(id)}`)
   return rows[0] && typeof rows[0].solution === 'string' ? rows[0].solution : null
 }
 

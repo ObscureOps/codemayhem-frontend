@@ -17,7 +17,7 @@ type Phase =
   | { kind: 'submitting'; startedAt: number }
   | { kind: 'done'; result: AuthoringResult };
 
-// Authoring remains disabled until the backend compiler integration is corrected. Java and SQLite stay visible but disabled.
+// C is available for preparing a local draft; publishing stays disabled until backend judging is safe. Java and SQLite are not configured.
 const ENABLED: ProblemLanguage[] = ['C'];
 
 const fieldClass =
@@ -36,7 +36,6 @@ export default function CreateProblemPage() {
   const [code, setCode] = useState<ProblemTemplate>(TEMPLATES.C);
   const [version, setVersion] = useState(0);
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' });
-  const [formError, setFormError] = useState<string | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const inFlight = useRef(false);
 
@@ -75,7 +74,6 @@ export default function CreateProblemPage() {
 
   const handleCreate = async () => {
     if (!PROBLEM_JUDGING_AVAILABLE || inFlight.current) return;
-    setFormError(null);
 
     const complete =
       title.trim() && body.trim() && code.boilerplate.trim() && code.harness.trim() && code.solution.trim();
@@ -122,7 +120,7 @@ export default function CreateProblemPage() {
           compare submitted output against the reference output. Title and language together must be unique.
         </p>
         <p className="mt-2 max-w-2xl font-body text-sm text-graphite">
-          C problem authoring is not yet safe to publish: the deployed compiler hook does not currently construct
+          C problem drafts can be prepared, but are not safe to publish: the deployed compiler hook does not currently construct
           the C workspace expected by the authoring templates, and its solved validation does not compare candidate
           output with the reference output.
         </p>
@@ -174,12 +172,6 @@ export default function CreateProblemPage() {
           <CodeTabs tabs={tabs} language={EDITOR_LANGUAGE[language]} version={version} />
         </div>
       </div>
-
-      {formError && (
-        <p role="alert" className="border border-fail px-4 py-3 font-mono text-sm text-fail">
-          {formError}
-        </p>
-      )}
 
       {!PROBLEM_JUDGING_AVAILABLE && (
         <p role="status" className="border border-[#b58b38]/40 bg-[#b58b38]/5 px-4 py-3 font-mono text-xs leading-5 text-[#d6b46a]">

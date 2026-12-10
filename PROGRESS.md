@@ -37,13 +37,13 @@ Last updated: 2026-12-10
 - Added `POCKETBASE.md` documenting supplied collections/rules, field mapping, compiler-hook behavior, unsupported schema features, and backend security blockers.
 - Changed the legacy email/password login flow so it no longer calls the unsupported old authentication endpoint.
 
-- Removed the dashboard's fake bookmark count and updated the getting-started guide to describe attempt saving rather than unsupported bookmarks. Updated remaining dashboard/editor copy so it no longer implies that publishing or judging is available.
+- Removed the dashboard's fake bookmark count and updated the getting-started guide to describe attempt saving rather than unsupported bookmarks. Updated remaining dashboard/editor copy so it no longer implies that publishing or judging is available. The problem-authoring page now distinguishes preparing a C draft from publishing, and removes unused form-error state.
 
 ### Not complete / must not be represented as working
 
 - Google OAuth is wired through login/signup, callback, and AuthContext session persistence, but has not been verified against the deployed provider configuration. The callback now displays provider-returned OAuth errors without attempting an invalid code exchange.
 - Old OTP/password/recovery UI and assumptions still need an audit and removal or replacement.
-- The API client and all callers still need a full type/path audit against the current branch; this remains in progress. Solved-record submission now looks up the owner's unique `(author, problem)` row and updates it on repeat submissions, including a concurrent-create conflict retry. Remaining legacy auth/API types still need review.
+- The API client and all callers still need a full type/path audit against the current branch; this remains in progress. Solved-record submission and attempted-draft saving now upsert the owner's unique `(author, problem)` row, including a concurrent-create conflict retry. PocketBase filter values are escaped before interpolation, and resetting a solved record now explicitly requires an authenticated session. Remaining legacy auth/API types still need review.
 - Existing Problems UI still has assumptions from the prior schema. Missing fields/collections (difficulty, problem hash/version, likes, bookmarks, public solutions) are documented as proposals only; they are not deployed.
 - The supplied `validateSolved` hook checks process exit status but does not compare candidate output to the reference solution. A successful write is therefore not proof of a correct answer.
 - The supplied C allowed-file patterns and hook-generated file layout do not match. Bash requires the harness to explicitly invoke/source the candidate file.
