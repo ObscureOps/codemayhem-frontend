@@ -17,6 +17,7 @@ import type {
   ProblemSubmitResponse,
   ProblemSummary,
   Profile,
+  LeaderboardEntry,
   SolvedInfo,
   UpdateProblemInput,
   UpdateProblemMetaInput,
@@ -71,6 +72,7 @@ export interface ApiClient {
 
     setPublic(id: string, isPublic: boolean): Promise<void>
     community(id: string): Promise<CommunitySolution[]>
+    leaderboard(): Promise<LeaderboardEntry[]>
 
     marks(): Promise<Marks>
     setMark(kind: MarkKind, id: string, on: boolean): Promise<void>
