@@ -26,7 +26,7 @@ export function AuthoringNotice({ result, okMessage }: AuthoringNoticeProps) {
   }
 
   if (result.kind === 'judge_failed') {
-    const stage = result.run.reason === 'compiler error' ? 'did not compile' : 'crashed or exited with an error';
+    const stage = result.run.status === 0 ? 'finished with a non-accepted result' : 'exited with an error';
     return (
       <div role="alert" className="space-y-2 border border-fail px-4 py-3 font-mono text-sm">
         <p className="text-fail">
