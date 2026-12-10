@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Mail, Lock, Eye, EyeOff } from 'lucide-react'
 import { useLoginFlow } from '../features/auth/loginFlow'
 
@@ -117,6 +117,10 @@ export default function LoginPage() {
           />
           Keep me logged in
         </label>
+      </div>
+
+      <div className="flex justify-end">
+        <Link to="/forgot-password" className="font-mono text-xs text-graphite underline underline-offset-4 hover:text-chalk">forgot password?</Link>
       </div>
 
       <button

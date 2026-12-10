@@ -8,6 +8,7 @@ import FreestylePage from './pages/FreestylePage'
 
 import LoginPage from './pages/LoginPage'
 import SignupPage from './pages/SignupPage'
+import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import DashboardPage from './pages/DashboardPage'
 import TutorialPage from './pages/TutorialPage'
 import BattlePage from './pages/BattlePage'
@@ -27,6 +28,7 @@ export default function App() {
           <Route element={<AuthLayout />}>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignupPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           </Route>
           <Route path="/freestyle" element={<FreestylePage />} />
         </Route>

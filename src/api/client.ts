@@ -19,6 +19,7 @@ import type {
   ProblemSubmitResponse,
   ProblemSummary,
   Profile,
+  LeaderboardEntry,
   SolvedInfo,
   UpdateProblemInput,
   UpdateProblemMetaInput,
@@ -111,6 +112,26 @@ async function realChangePassword(req: {
       Authorization: `Bearer ${session.token}`,
     },
     body: JSON.stringify({ pass: req.pass, otp: req.otp.trim() }),
+  })
+
+  return { status: res.status, body: await res.text() }
+}
+
+// POST /api/main/main/password is the unauthenticated password-recovery path.
+// The API verifies the OTP against the supplied email and returns 204 on success.
+async function realResetPassword(req: {
+  email: string
+  otp: string
+  pass: string
+}): Promise<ChangePasswordResponse> {
+  const res = await fetch(`${CUSTOM_API_BASE}/password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      email: normalizeEmail(req.email),
+      otp: req.otp.trim(),
+      pass: req.pass,
+    }),
   })
 
   return { status: res.status, body: await res.text() }
@@ -445,6 +466,22 @@ async function setMark(kind: MarkKind, id: string, on: boolean): Promise<void> {
   await sqlMany(on ? `${remove} RELATE ONLY $auth->${kind}->$p RETURN NONE;` : remove)
 }
 
+async function listLeaderboard(): Promise<LeaderboardEntry[]> {
+  const rows = await sql<{ in: unknown; solves: number }[]>(
+    'SELECT in, count() AS solves FROM solved WHERE is_public = true GROUP BY in ORDER BY solves DESC LIMIT 100;',
+  )
+
+  const ranked = await Promise.all(rows.map(async (row) => {
+    const userId = uuidOf(row.in)
+    const profile = await getProfile(userId)
+    return profile
+      ? { userId, username: profile.username, publicSolves: Number(row.solves) || 0 }
+      : null
+  }))
+
+  return ranked.filter((entry): entry is LeaderboardEntry => entry !== null)
+}
+
 // ---- Profiles ------------------------------------------------------------
 
 const profileCache = new Map<string, Profile>()
@@ -551,6 +588,7 @@ export const apiClient: ApiClient = {
     signup: (req) => realSignup(req),
     signin: (req) => realSignin(req),
     changePassword: (req) => realChangePassword(req),
+    resetPassword: (req) => realResetPassword(req),
     changeEmail: (req) => realChangeEmail(req),
 
     logout: async () => ({ success: true }),
@@ -575,6 +613,7 @@ export const apiClient: ApiClient = {
     getAttempt: (id) => getAttempt(id),
     setPublic: (id, isPublic) => setPublic(id, isPublic),
     community: (id) => listCommunity(id),
+    leaderboard: () => listLeaderboard(),
     marks: () => listMarks(),
     setMark: (kind, id, on) => setMark(kind, id, on),
   },
