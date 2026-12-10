@@ -27,6 +27,13 @@ Auth collection with `name`, optional `avatar`, `colorscheme`, `fontSize`, and P
 
 `author`, `problem`, `solution`, timestamps; unique `(author, problem)`. Private to its owner. The PocketBase hook validates writes before they are stored.
 
+## Google OAuth browser flow
+
+- The login/signup UI requests `/api/collections/users/auth-methods` for the configured Google provider and redirects to the provider authorization URL.
+- PocketBase returns the OAuth state and PKCE verifier; the frontend stores these transiently in `sessionStorage`.
+- The `/auth/callback` route validates the returned state and exchanges the authorization code at `/api/collections/users/auth-with-oauth2` using the provider, code, verifier, and exact redirect URL.
+- The returned PocketBase token and user record are persisted as the frontend session. This flow is implemented but has not yet been verified against the deployed OAuth configuration.
+
 ## Frontend operations
 
 | Operation | PocketBase operation |
