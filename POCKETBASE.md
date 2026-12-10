@@ -120,3 +120,16 @@ The frontend must use PocketBase's `users` auth collection and the Google provid
 ## Current frontend limitations
 
 The REST client is being migrated to the supplied collections. Features absent from the deployed schema must remain disabled until the schema additions are actually deployed. A documentation proposal is not proof that a collection or field exists in production.
+
+
+## Replacement judge/privacy extension (owner review)
+
+A deployable PocketBase JSVM hook and migration are now included in this repository:
+
+- `backend/pocketbase/pb_hooks/codemayhem.pb.js`
+- `backend/pocketbase/pb_migrations/1730000000_create_problem_judges.js`
+- `backend/pocketbase/README.md`
+
+The migration creates a locked `problem_judges` collection, copies existing `harness` and `solution` values into it, removes those fields from `problems`, and locks direct CRUD access to `problems`. The hook adds authenticated field-whitelisting read routes plus author-only create/judge-update routes and a submit route that compares candidate output with the stored reference output.
+
+**Do not activate without a database backup and staging test.** The migration is intentionally not reversible automatically because a rollback that restores public judge fields would recreate the confidentiality vulnerability. The current frontend still needs to be switched from direct collection calls to these custom routes before the migration is enabled. The hook/migration have not been executed against the live PocketBase version or compiler.
