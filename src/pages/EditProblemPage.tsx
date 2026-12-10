@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { apiClient } from '../api/client';
+import { PROBLEM_JUDGING_AVAILABLE } from '../api/capabilities';
 import { DIFFICULTIES, EDITOR_LANGUAGE, type Difficulty, type Problem } from '../api/types/problems';
 import { AuthoringNotice } from '../features/problems/AuthoringNotice';
 import { classifyUpdate, type AuthoringResult } from '../features/problems/authoring';
@@ -177,7 +178,7 @@ function Editor({
   };
 
   const handleSaveJudge = async () => {
-    if (inFlight.current || !judgeDirty) return;
+    if (!PROBLEM_JUDGING_AVAILABLE || inFlight.current || !judgeDirty) return;
     inFlight.current = true;
     setElapsed(0);
     setPhase({ kind: 'saving', startedAt: Date.now() });
@@ -304,8 +305,14 @@ function Editor({
         <AuthoringNotice result={phase.result} okMessage="Saved. The new harness and solution are stored." />
       )}
 
+      {!PROBLEM_JUDGING_AVAILABLE && (
+        <p role="status" className="border border-[#b58b38]/40 bg-[#b58b38]/5 px-4 py-3 font-mono text-xs leading-5 text-[#d6b46a]">
+          Saving judge code is temporarily disabled because the backend API's compiler routes and payload do not match the current compiler service. You can still edit problem details and starter code.
+        </p>
+      )}
+
       <div className="flex flex-wrap items-center gap-4">
-        <button onClick={() => void handleSaveJudge()} disabled={saving || !judgeDirty} className={primaryButton}>
+        <button onClick={() => void handleSaveJudge()} disabled={!PROBLEM_JUDGING_AVAILABLE || saving || !judgeDirty} className={primaryButton}>
           {saving ? `[ checking solution ${(elapsed / 1000).toFixed(1)}s ]` : '[ save harness and solution ]'}
         </button>
         {judgeDirty && !saving && <span className="font-mono text-xs text-graphite">unsaved harness or solution</span>}
