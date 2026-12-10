@@ -1,7 +1,8 @@
 export type FreestyleLanguage = string
 
+/** Metadata returned by GET / for each configured compiler. */
 export interface FreestyleLanguageInfo {
-  versions: Record<string, string>
+  toolchain: Record<string, string>
   allowedFiles: string[]
 }
 
@@ -15,9 +16,10 @@ export interface FreestyleRequest {
 }
 
 export interface FreestyleResponse {
-  /** Batch execution returns captured stdout/stderr as one output string. */
-  versions: Record<string, string>
+  /** The Go service returns the resolved toolchain, not a versions field. */
+  toolchain: Record<string, string>
   name: string
   output: string
+  /** Process exit status. A non-zero value is still a completed execution. */
   status: number
 }
