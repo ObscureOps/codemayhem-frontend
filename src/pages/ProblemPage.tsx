@@ -135,8 +135,8 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
   const like = useMark('liked', problem.id, initial.liked);
   const bookmark = useMark('bookmarked', problem.id, initial.bookmarked);
 
-  const horizontal = useSplitPane({ axis: 'x', side: 'start', defaultSize: 380, min: 280, max: 560, reserve: 420 });
-  const vertical = useSplitPane({ axis: 'y', side: 'end', defaultSize: 260, min: 120, max: 560, reserve: 200 });
+  const { containerRef: horizontalContainerRef, size: horizontalSize, onPointerDown: onHorizontalPointerDown, nudge: nudgeHorizontal } = useSplitPane({ axis: 'x', side: 'start', defaultSize: 380, min: 280, max: 560, reserve: 420 });
+  const { containerRef: verticalContainerRef, size: verticalSize, onPointerDown: onVerticalPointerDown, nudge: nudgeVertical } = useSplitPane({ axis: 'y', side: 'end', defaultSize: 260, min: 120, max: 560, reserve: 200 });
 
   const isAuthor = problem.harness !== undefined;
   const solvedHash = cleared ? null : (initial.solved?.hash ?? null);
@@ -245,10 +245,10 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
   };
 
   return (
-    <div ref={horizontal.containerRef} className="flex h-[calc(100vh-4rem)] min-h-[560px] md:h-full">
+    <div ref={horizontalContainerRef} className="flex h-[calc(100vh-4rem)] min-h-[560px] md:h-full">
       {/* Left: problem, submissions, community */}
       <section
-        style={{ width: horizontal.size }}
+        style={{ width: horizontalSize }}
         className="flex shrink-0 flex-col overflow-hidden bg-chalk text-ink"
       >
         <div className="flex items-center border-b border-graphite" role="tablist" aria-label="Problem panel">
@@ -370,8 +370,8 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
 
       <ResizableDivider
         ariaLabel="Resize problem panel"
-        onPointerDown={horizontal.onPointerDown}
-        onKeyNudge={horizontal.nudge}
+        onPointerDown={onHorizontalPointerDown}
+        onKeyNudge={nudgeHorizontal}
       />
 
       {/* Right: editor and verdict */}
@@ -451,7 +451,7 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
           </p>
         )}
 
-        <div ref={vertical.containerRef} className="flex min-h-0 flex-1 flex-col">
+        <div ref={verticalContainerRef} className="flex min-h-0 flex-1 flex-col">
           <div className="min-h-0 flex-1">
             <CodeEditor
               language={EDITOR_LANGUAGE[problem.language]}
@@ -470,20 +470,20 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
             aria-orientation="horizontal"
             aria-label="Resize verdict panel"
             tabIndex={0}
-            onPointerDown={vertical.onPointerDown}
+            onPointerDown={onVerticalPointerDown}
             onKeyDown={(e) => {
               if (e.key === 'ArrowUp') {
                 e.preventDefault();
-                vertical.nudge(16);
+                nudgeVertical(16);
               } else if (e.key === 'ArrowDown') {
                 e.preventDefault();
-                vertical.nudge(-16);
+                nudgeVertical(-16);
               }
             }}
             className="h-2 shrink-0 cursor-row-resize touch-none select-none border-t border-graphite hover:bg-graphite/20 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-signal"
           />
 
-          <div style={{ height: vertical.size }} className="shrink-0 overflow-y-auto">
+          <div style={{ height: verticalSize }} className="shrink-0 overflow-y-auto">
             <VerdictPanel
               state={state}
               elapsed={elapsed}
