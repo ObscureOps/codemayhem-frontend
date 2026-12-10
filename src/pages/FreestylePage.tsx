@@ -215,6 +215,9 @@ export default function FreestylePage() {
     [state.files, state.activeFile],
   )
 
+  const activeFileName = activeFile?.name
+  const activeFileContent = activeFile?.content
+
   const isBusy = state.phase === 'connecting'
 
   const filesObject = useCallback(
@@ -268,7 +271,7 @@ export default function FreestylePage() {
 
     const view = new EditorView({
       state: EditorState.create({
-        doc: activeFile.content,
+        doc: '',
         extensions: [
           lineNumbers(),
           history(),
@@ -285,7 +288,7 @@ export default function FreestylePage() {
             if (update.docChanged) {
               dispatch({
                 type: 'file-content',
-                name: activeFile.name,
+                name: activeFileName ?? '',
                 content: update.state.doc.toString(),
               })
             }
@@ -303,25 +306,25 @@ export default function FreestylePage() {
       editorView.current = null
       setEditorReady(false)
     }
-  }, [activeFile?.name, state.language])
+  }, [activeFileName, state.language])
 
   // Keep external file updates reflected in the editor without losing undo history.
   useEffect(() => {
     const view = editorView.current
-    if (!view || !activeFile) return
+    if (!view || activeFileContent === undefined) return
 
     const current = view.state.doc.toString()
 
-    if (current !== activeFile.content) {
+    if (current !== activeFileContent) {
       view.dispatch({
         changes: {
           from: 0,
           to: current.length,
-          insert: activeFile.content,
+          insert: activeFileContent,
         },
       })
     }
-  }, [activeFile?.content, activeFile?.name])
+  }, [activeFileContent])
 
   useEffect(
     () => () => {

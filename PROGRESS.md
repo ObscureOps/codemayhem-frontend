@@ -37,7 +37,7 @@ Last updated: 2026-11-22
    any 4d code is written.
 ## In progress
 
-- None — Milestone 4c is complete and ready for manual verification.
+- Lint cleanup on `fix/lint-cleanup`: addressed the reported React Hooks, React Refresh, and effect dependency diagnostics across eight source files. Verification remains pending because npm scripts cannot be run through the GitHub connector.
 
 ## Next up (in order)
 
@@ -129,3 +129,13 @@ Apply the files, run the repository's typecheck/build, then test a C program tha
 - Importing a file with an existing path replaces its content.
 - Compiler-specific filename validation remains in the existing API helper and is still enforced before execution.
 - This milestone does not claim Java or SQL runtime availability; compiler discovery remains authoritative.
+
+
+## Lint cleanup — 2026-12-10
+
+- Moved CodeEditor callback/completion ref synchronization into an effect.
+- Initialized the Freestyle editor with an empty document and synchronized active-file content separately, avoiding editor recreation on each keystroke.
+- Moved login/signup loading-dot resets into user actions; timer effects now only manage intervals.
+- Destructured split-pane hook values before rendering in ProblemPage.
+- Added narrow, documented lint suppressions for intentional route-transition state synchronization and the colocated `useAuth` export.
+- `npm run lint` and `npm run build` still need to be run in a local checkout; this connector cannot execute project npm scripts.

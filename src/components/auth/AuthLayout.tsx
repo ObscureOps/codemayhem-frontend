@@ -1401,6 +1401,8 @@ export default function AuthLayout() {
     >('forward')
 
   useEffect(() => {
+    // Initialize the preference from the browser's media query.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setReducedMotion(
       window.matchMedia(
         '(prefers-reduced-motion: reduce)',
@@ -1416,6 +1418,8 @@ export default function AuthLayout() {
       return
     }
 
+    // Route changes intentionally trigger the orbit animation.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setPulseTrigger((n) => n + 1)
 
     setDirection(

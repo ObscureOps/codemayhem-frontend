@@ -34,6 +34,8 @@ export default function PublicExperienceLayout() {
 
     // Login ↔ signup keeps using AuthLayout's existing transition.
     if (wasFreestyle === isFreestyle) {
+      // Synchronize the displayed outlet for routes sharing this layout.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setDisplayLocation(location)
       setDisplayOutlet(outlet)
       return
