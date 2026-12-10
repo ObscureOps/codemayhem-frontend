@@ -83,21 +83,6 @@ export interface SolvedInfo {
   isPublic: boolean;
 }
 
-export interface CommunitySolution {
-  id: string;
-  userId: string;
-  solution: string;
-  problemHash: string;
-  createdAt: string;
-}
-
-export type MarkKind = 'liked' | 'bookmarked';
-
-export interface Marks {
-  liked: string[];
-  bookmarked: string[];
-}
-
 export interface Profile {
   username: string;
   createdAt: string;

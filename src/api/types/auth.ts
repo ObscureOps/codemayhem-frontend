@@ -5,9 +5,3 @@ export interface AuthSession {
   record: { id: string; name: string; avatar?: string; colorscheme?: string; fontSize?: number }
 }
 export interface PocketBaseAuthResponse { token: string; record: AuthSession['record'] & { email: string } }
-export interface OtpRequest { email: string }
-export interface OtpResponse { status: number; body: string }
-export interface SignupResponse { status: number; body: string }
-export interface SigninResponse { code: number; details: string; token?: string; description?: string; information?: string }
-export interface ChangePasswordResponse { status: number; body: string }
-export interface ChangeEmailResponse { status: number; body: string }

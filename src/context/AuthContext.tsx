@@ -30,7 +30,6 @@ function authReducer(state: AuthState, action: AuthAction): AuthState {
 interface AuthContextValue extends AuthState {
   signIn: (user: AuthSession, persist?: boolean) => Promise<void>
   signOut: () => Promise<void>
-  updateEmail: (email: string) => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -59,15 +58,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'signed_out' })
   }
 
-  async function updateEmail(email: string) {
-    const normalizedEmail = email.trim().toLowerCase()
-    await apiClient.auth.updateSessionEmail(normalizedEmail)
-    const session = await apiClient.auth.getSession()
-    if (session) dispatch({ type: 'signed_in', user: session })
-  }
-
   return (
-    <AuthContext.Provider value={{ ...state, signIn, signOut, updateEmail }}>
+    <AuthContext.Provider value={{ ...state, signIn, signOut }}>
       {children}
     </AuthContext.Provider>
   )

@@ -1,8 +1,8 @@
 import type { ApiClient } from './types/client'
 import type { AuthSession } from './types/auth'
 import type {
-  CommunitySolution, CreateProblemInput, Marks, MarkKind, Problem, ProblemSubmitResponse,
-  ProblemSummary, Profile, SolvedInfo, UpdateProblemInput, UpdateProblemMetaInput,
+  CreateProblemInput, Problem, ProblemSubmitResponse, ProblemSummary, Profile, SolvedInfo,
+  UpdateProblemInput, UpdateProblemMetaInput,
 } from './types/problems'
 
 const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL || 'https://codemayhem-api.dcism.org').replace(/\/+$/, '')
@@ -230,18 +230,8 @@ async function getAttempt(id: string): Promise<string | null> {
   return rows[0] && typeof rows[0].solution === 'string' ? rows[0].solution : null
 }
 
-const unsupported = (feature: string): never => {
-  throw new Error(`${feature} is not available in the supplied PocketBase schema. Add the documented collection/fields before enabling it.`)
-}
-
 export const apiClient: ApiClient = {
   auth: {
-    requestOtp: async () => ({ status: 501, body: 'OTP authentication is disabled in PocketBase.' }),
-    signup: async () => ({ status: 501, body: 'Use Google OAuth to create an account.' }),
-    signin: async () => ({ code: 501, details: 'Email/password authentication is disabled.' }),
-    changePassword: async () => ({ status: 501, body: 'Password authentication is disabled.' }),
-    resetPassword: async () => ({ status: 501, body: 'Password authentication is disabled.' }),
-    changeEmail: async () => ({ status: 501, body: 'Change email through the connected OAuth account.' }),
     logout: async () => ({ success: true }),
     getSession: async () => {
       const session = readSession()
@@ -260,7 +250,6 @@ export const apiClient: ApiClient = {
     },
     setSession: async (session, persist) => { saveSession(session, persist) },
     clearSession: async () => { localStorage.removeItem(SESSION_KEY); sessionStorage.removeItem(SESSION_KEY) },
-    updateSessionEmail: async () => unsupported('Email changes'),
   },
   problems: {
     list: async () => (await listRecords<PbRecord>('problems')).map(mapProblem),
@@ -274,10 +263,6 @@ export const apiClient: ApiClient = {
     resetSolved,
     saveAttempt,
     getAttempt,
-    setPublic: async () => unsupported('Public solved solutions'),
-    community: async (): Promise<CommunitySolution[]> => unsupported('Community solutions'),
-    marks: async (): Promise<Marks> => ({ liked: [], bookmarked: [] }),
-    setMark: async (_kind: MarkKind, _id: string, _on: boolean) => unsupported('Likes and bookmarks'),
   },
   profiles: {
     get: async (id): Promise<Profile | null> => {
