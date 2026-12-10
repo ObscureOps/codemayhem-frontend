@@ -134,7 +134,7 @@ async function updateProblem(id: string, input: UpdateProblemInput, signal?: Abo
 }
 
 async function updateMeta(id: string, input: UpdateProblemMetaInput) {
-  await request(`/problems/records/${encodeURIComponent(id)}`, {
+  await request(`/collections/problems/records/${encodeURIComponent(id)}`, {
     method: 'PATCH',
     body: JSON.stringify({ title: input.title, description: input.body, boilerplate: input.boilerplate }),
   })
