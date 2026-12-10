@@ -10,9 +10,7 @@ interface Options {
   reserve: number;
 }
 
-export function useSplitPaneContainer(axis: 'x' | 'y') {
-  const [element, setElement] = useState<HTMLDivElement | null>(null);
-  const containerRef = useCallback((node: HTMLDivElement | null) => setElement(node), []);
+export function useContainerSize(element: HTMLDivElement | null, axis: 'x' | 'y') {
   const [containerSize, setContainerSize] = useState(0);
 
   useEffect(() => {
@@ -25,7 +23,7 @@ export function useSplitPaneContainer(axis: 'x' | 'y') {
     return () => observer.disconnect();
   }, [axis, element]);
 
-  return { containerRef, containerSize };
+  return containerSize;
 }
 
 export function useSplitPane({ axis, side, defaultSize, min, max, reserve }: Options, containerSize: number) {
