@@ -11,7 +11,7 @@ const COLLECTIONS = `${API_BASE}/collections`
 const SESSION_KEY = 'codemayhem.pb.session'
 
 type PbRecord = Record<string, unknown> & { id: string; created?: string; updated?: string }
-type PbList<T> = { page: number; perPage: number; totalItems: number; items: T[] }
+type PbList<T> = { page: number; perPage: number; totalItems: number; totalPages?: number; items: T[] }
 
 function readSession(): AuthSession | null {
   const raw = localStorage.getItem(SESSION_KEY) ?? sessionStorage.getItem(SESSION_KEY)
@@ -201,7 +201,12 @@ export const apiClient: ApiClient = {
         const refreshed = { ...session, record, email: session.email }
         saveSession(refreshed, localStorage.getItem(SESSION_KEY) !== null)
         return refreshed
-      } catch { return null }
+      } catch (error) {
+        // A temporary network failure must not erase a still-valid local login.
+        // A 401 is already cleared by request(), so only that case signs out.
+        if ((error as { status?: number }).status === 401) return null
+        return session
+      }
     },
     setSession: async (session, persist) => { saveSession(session, persist) },
     clearSession: async () => { localStorage.removeItem(SESSION_KEY); sessionStorage.removeItem(SESSION_KEY) },
