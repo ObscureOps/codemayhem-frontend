@@ -139,3 +139,5 @@ Apply the files, run the repository's typecheck/build, then test a C program tha
 - Destructured split-pane hook values before rendering in ProblemPage.
 - Added narrow, documented lint suppressions for intentional route-transition state synchronization and the colocated `useAuth` export.
 - `npm run lint` and `npm run build` still need to be run in a local checkout; this connector cannot execute project npm scripts.
+
+- Follow-up lint pass: changed the Freestyle editor initialization guard to use the already-declared `activeFileName` dependency instead of reading `activeFile` directly; this addresses the remaining `react-hooks/exhaustive-deps` warning reported at line 309. Local lint/build verification is still pending.
