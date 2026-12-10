@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Bookmark, Code2, Play, Send, Share2 } from 'lucide-react'
+import { ArrowRight, Bookmark, Code2, Play, Send } from 'lucide-react'
 import { Heading, Body, Mono } from '../design/typography'
 
 const steps = [
@@ -23,7 +23,7 @@ const steps = [
     number: '03',
     icon: Send,
     title: 'Submit your solution',
-    description: 'On a problem page, write your solution and submit it for the backend judge. The current judge responds synchronously with accepted or rejected results.',
+    description: 'Read the statement and prepare your solution in the editor. Submissions are temporarily disabled until the backend compiler integration is corrected.',
     link: '/problems',
     action: 'CHOOSE A PROBLEM',
   },
@@ -37,11 +37,6 @@ const steps = [
   },
   {
     number: '05',
-    icon: Share2,
-    title: 'Share a solved approach',
-    description: 'Where the problem page offers the option, make your solved solution public. Public solutions can be viewed by other signed-in users and contribute to the public-solve leaderboard.',
-    link: '/leaderboard',
-    action: 'VIEW LEADERBOARD',
   },
 ]
 
@@ -49,7 +44,7 @@ export default function TutorialPage() {
   return (
     <div className="space-y-8">
       <div className="space-y-2">
-        <Mono size="label" className="text-signal">CODEMAYHEM // FIELD GUIDE</Mono>
+        <Mono size="sm" className="text-signal">CODEMAYHEM // FIELD GUIDE</Mono>
         <Heading level={1}>Getting started</Heading>
         <Body className="max-w-2xl text-graphite">
           A practical walkthrough of the features currently connected to the CodeMayhem API and compiler.
