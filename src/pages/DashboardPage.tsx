@@ -18,7 +18,6 @@ export default function DashboardPage() {
 
   useEffect(() => {
     let active = true
-    setLoading(true)
     Promise.all([
       apiClient.problems.list(),
       apiClient.problems.solved(),
@@ -52,7 +51,7 @@ export default function DashboardPage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2">
-          <Mono size="label" className="text-signal">CODEMAYHEM // COMMAND CENTER</Mono>
+          <Mono size="sm" className="text-signal">CODEMAYHEM // COMMAND CENTER</Mono>
           <Heading level={1}>Dashboard</Heading>
           <Body className="text-graphite">Your problem library and practice activity, pulled from your account.</Body>
         </div>
