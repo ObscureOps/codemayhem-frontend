@@ -33,11 +33,7 @@ export default function PublicExperienceLayout() {
     const isFreestyle = isFreestylePath(location.pathname)
 
     // Login ↔ signup keeps using AuthLayout's existing transition.
-    if (wasFreestyle === isFreestyle) {
-      setDisplayLocation(location)
-      setDisplayOutlet(outlet)
-      return
-    }
+    if (wasFreestyle === isFreestyle) return
 
     setDirection(isFreestyle ? 'to-freestyle' : 'to-auth')
 
@@ -65,7 +61,11 @@ export default function PublicExperienceLayout() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname])
 
-  const isFreestyle = isFreestylePath(displayLocation.pathname)
+  const routeIsSameExperience =
+    isFreestylePath(displayLocation.pathname) === isFreestylePath(location.pathname)
+  const visibleLocation = routeIsSameExperience ? location : displayLocation
+  const visibleOutlet = routeIsSameExperience ? outlet : displayOutlet
+  const isFreestyle = isFreestylePath(visibleLocation.pathname)
   const enteringOffset = direction === 'to-freestyle' ? 18 : -18
   const exitingOffset = direction === 'to-freestyle' ? -18 : 18
   const translateX =
@@ -87,7 +87,7 @@ export default function PublicExperienceLayout() {
     return (
       <div className="min-h-screen bg-[#070a0f] text-[#e8e5dc]">
         <div className="min-h-screen" style={transitionStyle}>
-          {displayOutlet}
+          {visibleOutlet}
         </div>
       </div>
     )
