@@ -58,10 +58,9 @@ type Action =
   | { type: 'result'; value: FreestyleResponse }
   | { type: 'clear' }
 
-const starter = `#include <stdio.h>\n\nint main(void) {\n    printf("Hello, CodeMayhem!\\n");\n    return 0;\n}\n`
-
+const C_STARTER = `#include <stdio.h>\n\nint main(void) {\n    printf("Hello, CodeMayhem!\\n");\n    return 0;\n}\n`\nconst BASH_STARTER = `#!/usr/bin/env bash\necho "Hello, CodeMayhem!"\n`\n\nfunction starterFor(language: string): FileEntry {\n  return language.toLowerCase().includes('bash')\n    ? { name: 'main.sh', content: BASH_STARTER }\n    : { name: 'src/main.c', content: C_STARTER }\n}\n
 const initial: WorkspaceState = {
-  files: [{ name: 'src/main.c', content: starter }],
+  files: [{ name: 'src/main.c', content: C_STARTER }],
   activeFile: 'src/main.c',
   discovery: { phase: 'loading' },
   phase: 'idle',
@@ -80,6 +79,12 @@ function reducer(state: WorkspaceState, action: Action): WorkspaceState {
         language: action.languages.includes(state.language)
           ? state.language
           : action.languages[0] ?? '',
+        files: state.files.length === 1 && state.files[0]?.name === 'src/main.c' && state.files[0]?.content === C_STARTER
+          ? [starterFor(action.languages.includes(state.language) ? state.language : action.languages[0] ?? '')]
+          : state.files,
+        activeFile: state.files.length === 1 && state.files[0]?.name === 'src/main.c' && state.files[0]?.content === C_STARTER
+          ? starterFor(action.languages.includes(state.language) ? state.language : action.languages[0] ?? '').name
+          : state.activeFile,
         discovery: {
           phase: 'ready',
           languages: action.languages,
@@ -97,6 +102,8 @@ function reducer(state: WorkspaceState, action: Action): WorkspaceState {
       return {
         ...state,
         language: action.value,
+        files: [starterFor(action.value)],
+        activeFile: starterFor(action.value).name,
         phase: 'idle',
         output: '',
         error: '',
@@ -135,9 +142,9 @@ function reducer(state: WorkspaceState, action: Action): WorkspaceState {
       const files = state.files.filter((file) => file.name !== action.name)
       return {
         ...state,
-        files: files.length ? files : [{ name: 'src/main.c', content: starter }],
+        files: files.length ? files : [starterFor(state.language)],
         activeFile: state.activeFile === action.name
-          ? (files[0]?.name ?? 'src/main.c')
+          ? (files[0]?.name ?? starterFor(state.language).name)
           : state.activeFile,
       }
     }
