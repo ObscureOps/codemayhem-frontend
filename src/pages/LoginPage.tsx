@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Mail, Lock, Eye, EyeOff } from 'lucide-react'
 import { useLoginFlow } from '../features/auth/loginFlow'
 
@@ -119,8 +119,7 @@ export default function LoginPage() {
         </label>
       </div>
 
-      <button
-        type="submit"
+      <div className="flex justify-end">\n        <Link to="/forgot-password" className="font-mono text-xs text-graphite underline underline-offset-4 hover:text-chalk">forgot password?</Link>\n      </div>\n\n      <button\n        type="submit"
         disabled={!isReady || submitting}
         className={`mt-1 w-full py-2.5 font-mono text-sm transition-colors ${
           isReady ? 'cursor-pointer border border-signal bg-signal text-ink' : 'cursor-not-allowed border border-graphite bg-transparent text-graphite'
