@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Pencil } from 'lucide-react';
 import { apiClient } from '../api/client';
@@ -8,7 +8,7 @@ import { CodeEditor } from '../features/problems/CodeEditor';
 import { EditorSettingsPopover } from '../features/problems/EditorSettingsPopover';
 import type { EditorFontName, EditorThemeName } from '../features/problems/editorTheme';
 import { ResizableDivider } from '../features/problems/ResizableDivider';
-import { useProblem, useUsernames, type ProblemDetailData } from '../features/problems/useProblemData';
+import { useProblem, type ProblemDetailData } from '../features/problems/useProblemData';
 import { useProblemSubmissionFlow } from '../features/problems/useProblemSubmissionFlow';
 import { useContainerSize, useSplitPane } from '../features/problems/useSplitPane';
 import { VERDICT_LABEL } from '../features/problems/verdict';
@@ -33,35 +33,6 @@ function saveDraft(id: string, value: string) {
   } catch {
     // Storage can be unavailable (private mode, quota). Drafts are a convenience only.
   }
-}
-
-const chipClass =
-  'flex items-center gap-1.5 border px-2.5 py-1 font-mono text-xs transition-colors disabled:opacity-60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-signal';
-
-function Chip({
-  active,
-  busy,
-  onClick,
-  icon,
-  children,
-}: {
-  active: boolean;
-  busy: boolean;
-  onClick: () => void;
-  icon: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      disabled={busy}
-      aria-pressed={active}
-      className={`${chipClass} ${active ? 'border-ink bg-ink text-chalk' : 'border-graphite text-graphite hover:text-ink'}`}
-    >
-      {icon}
-      {children}
-    </button>
-  );
 }
 
 export default function ProblemPage() {
