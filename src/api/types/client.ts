@@ -1,13 +1,4 @@
-import type {
-  AuthSession,
-  ChangeEmailResponse,
-  ChangePasswordResponse,
-  LogoutResponse,
-  OtpRequest,
-  OtpResponse,
-  SigninResponse,
-  SignupResponse,
-} from './auth'
+import type { AuthSession, LogoutResponse } from './auth'
 import type {
   CreateProblemInput,
   Problem,
