@@ -101,7 +101,7 @@ export default function DashboardPage() {
 
       <section className="grid gap-3 sm:grid-cols-2">
         <QuickLink to="/freestyle" title="Freestyle workspace" description="Open the compiler workspace and run your own source files." />
-        <QuickLink to="/problems/new" title="Create a problem" description="Author a challenge and configure its judge inputs." />
+        <QuickLink to="/problems/new" title="Create a problem" description="Prepare a challenge draft. Publishing is disabled until backend judging and data-security issues are fixed." />
       </section>
     </div>
   )

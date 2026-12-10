@@ -37,7 +37,7 @@ Last updated: 2026-12-10
 - Added `POCKETBASE.md` documenting supplied collections/rules, field mapping, compiler-hook behavior, unsupported schema features, and backend security blockers.
 - Changed the legacy email/password login flow so it no longer calls the unsupported old authentication endpoint.
 
-- Removed the dashboard's fake bookmark count and updated the getting-started guide to describe attempt saving rather than unsupported bookmarks.
+- Removed the dashboard's fake bookmark count and updated the getting-started guide to describe attempt saving rather than unsupported bookmarks. Updated remaining dashboard/editor copy so it no longer implies that publishing or judging is available.
 
 ### Not complete / must not be represented as working
 

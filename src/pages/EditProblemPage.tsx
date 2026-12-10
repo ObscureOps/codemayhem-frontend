@@ -241,8 +241,7 @@ function Editor({
       </div>
 
       <p className="max-w-2xl border border-graphite px-4 py-3 font-body text-sm text-graphite">
-        Two kinds of change. Title, description, difficulty and starter code save straight away and do not affect
-        anyone's solved status. The harness and reference solution are re-run by the server before saving, and
+        Two kinds of change. Title, description and starter code save straight away. Difficulty metadata is not available in the deployed schema. The harness and reference solution are re-run by the server before saving, and
         changing them marks earlier solves as "solved on an older version". The language cannot be changed.
       </p>
 
@@ -305,8 +304,7 @@ function Editor({
       <div className="space-y-3 border border-fail px-4 py-4">
         <p className="font-mono text-sm text-fail">Danger zone</p>
         <p className="max-w-2xl font-body text-sm text-graphite">
-          Deleting removes this problem for everyone. Solved records, likes and bookmarks that point to it may be
-          removed with it.
+          Deleting removes this problem for everyone. Related attempted and solved records may also be affected by backend relation rules.
         </p>
         <button
           onClick={() => void handleDelete()}

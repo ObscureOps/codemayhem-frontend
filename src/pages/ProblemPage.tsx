@@ -317,7 +317,7 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
             {isAuthor && problem.solution !== undefined && (
               <button
                 onClick={() => replaceCode(problem.solution ?? '')}
-                title="Only the author sees this. Load it, then submit to check the problem end to end."
+                title="Only the author sees this. Load it into the editor; submissions are currently disabled."
                 className="font-mono text-xs text-graphite underline hover:text-chalk focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-signal"
               >
                 load reference solution
