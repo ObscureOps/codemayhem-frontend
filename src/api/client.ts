@@ -113,10 +113,35 @@ async function listSolved(): Promise<Record<string, SolvedInfo>> {
 
 async function submitProblem(id: string, solution: string, signal?: AbortSignal): Promise<ProblemSubmitResponse> {
   try {
-    const record = await request<PbRecord>('/collections/solved/records', {
-      method: 'POST', signal,
-      body: JSON.stringify({ author: readSession()?.record.id, problem: id, solution }),
-    })
+    const user = readSession()?.record.id
+    if (!user) throw Object.assign(new Error('Sign in to submit a solution.'), { status: 401 })
+
+    // `solved` has a unique (author, problem) index. Update an existing
+    // owner's record instead of blindly creating a duplicate row.
+    const filter = 'author = "' + user + '" && problem = "' + id + '"'
+    const existing = await listRecords<PbRecord>('solved', filter)
+    let record: PbRecord
+    if (existing[0]) {
+      record = await request<PbRecord>('/collections/solved/records/' + encodeURIComponent(existing[0].id), {
+        method: 'PATCH', signal, body: JSON.stringify({ solution }),
+      })
+    } else {
+      try {
+        record = await request<PbRecord>('/collections/solved/records', {
+          method: 'POST', signal,
+          body: JSON.stringify({ author: user, problem: id, solution }),
+        })
+      } catch (createError) {
+        const status = (createError as { status?: number }).status
+        if (status !== 400 && status !== 409) throw createError
+        // Another request may have inserted the unique row after our lookup.
+        const raced = await listRecords<PbRecord>('solved', filter)
+        if (!raced[0]) throw createError
+        record = await request<PbRecord>('/collections/solved/records/' + encodeURIComponent(raced[0].id), {
+          method: 'PATCH', signal, body: JSON.stringify({ solution }),
+        })
+      }
+    }
     return { status: 200, body: record }
   } catch (error) {
     const e = error as Error & { status?: number; data?: unknown }

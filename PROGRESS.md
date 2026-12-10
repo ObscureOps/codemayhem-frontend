@@ -43,7 +43,7 @@ Last updated: 2026-12-10
 
 - Google OAuth is wired through login/signup, callback, and AuthContext session persistence, but has not been verified against the deployed provider configuration. The callback now displays provider-returned OAuth errors without attempting an invalid code exchange.
 - Old OTP/password/recovery UI and assumptions still need an audit and removal or replacement.
-- The API client and all callers still need a full type/path audit against the current branch; this remains in progress. Duplicate solved-record submission/upsert behavior and remaining legacy auth/API types still need review.
+- The API client and all callers still need a full type/path audit against the current branch; this remains in progress. Solved-record submission now looks up the owner's unique `(author, problem)` row and updates it on repeat submissions, including a concurrent-create conflict retry. Remaining legacy auth/API types still need review.
 - Existing Problems UI still has assumptions from the prior schema. Missing fields/collections (difficulty, problem hash/version, likes, bookmarks, public solutions) are documented as proposals only; they are not deployed.
 - The supplied `validateSolved` hook checks process exit status but does not compare candidate output to the reference solution. A successful write is therefore not proof of a correct answer.
 - The supplied C allowed-file patterns and hook-generated file layout do not match. Bash requires the harness to explicitly invoke/source the candidate file.
@@ -65,7 +65,7 @@ Last updated: 2026-12-10
 
 ## Next steps
 
-1. Finish the API client and caller audit, including unsupported difficulty/hash/marks/community assumptions.
+1. Finish the API client and caller audit, including remaining legacy auth/API types and compiler language compatibility.
 2. Align schema-dependent UI with the confirmed PocketBase fields and clearly label anything that requires a schema migration.
 3. Keep semantic judging disabled until the hook compares candidate output with the reference and C file generation is corrected.
 4. Resolve the judge-data confidentiality defect in the backend before real problem content is published.
