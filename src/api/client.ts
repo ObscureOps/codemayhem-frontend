@@ -1,5 +1,5 @@
 import type { ApiClient } from './types/client'
-import type { AuthSession } from './types/auth'
+import type { AuthSession, PocketBaseAuthResponse } from './types/auth'
 import type {
   CreateProblemInput, Problem, ProblemSubmitResponse, ProblemSummary, Profile, SolvedInfo,
   UpdateProblemInput, UpdateProblemMetaInput,
@@ -322,4 +322,10 @@ export async function completeGoogleOAuth(search: string): Promise<AuthSession> 
   const session: AuthSession = { token: result.token, email: result.record.email || '', record: result.record }
   saveSession(session, true)
   return session
+}
+
+
+/** Normalize a PocketBase identifier to the string form used by routes and UI state. */
+export function uuidOf(value: unknown): string {
+  return typeof value === 'string' ? value : String(value ?? '')
 }

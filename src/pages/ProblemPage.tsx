@@ -17,6 +17,8 @@ import { VerdictPanel } from '../features/problems/VerdictPanel';
 const RESET_CONFIRM =
   'Reset your solved status for this problem?\n\nYour solved record will be removed. You will count as unsolved until a new submission is accepted.';
 
+const chipClass = 'inline-flex items-center gap-1 border px-2 py-1 font-mono text-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-signal';
+
 const draftKey = (id: string) => `ciscode.draft.${id}`;
 
 function loadDraft(id: string): string | null {
@@ -356,11 +358,6 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
           </p>
         )}
 
-        {shareError && (
-          <p className="break-words border-b border-graphite px-3 py-1.5 font-mono text-xs text-fail">
-            Could not change sharing: {shareError}
-          </p>
-        )}
 
         <div ref={setVerticalElement} className="flex min-h-0 flex-1 flex-col">
           <div className="min-h-0 flex-1">
