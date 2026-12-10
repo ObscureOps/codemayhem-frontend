@@ -6,7 +6,7 @@ import type {
 } from './types/problems'
 
 const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL || 'https://codemayhem-api.dcism.org').replace(/\/+$/, '')
-const API_BASE = import.meta.env.DEV ? '/api' : API_ORIGIN
+const API_BASE = `${import.meta.env.DEV ? '' : API_ORIGIN}/api`
 const COLLECTIONS = `${API_BASE}/collections`
 const SESSION_KEY = 'codemayhem.pb.session'
 
