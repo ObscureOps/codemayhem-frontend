@@ -11,8 +11,6 @@ import SignupPage from './pages/SignupPage'
 import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import DashboardPage from './pages/DashboardPage'
 import TutorialPage from './pages/TutorialPage'
-import BattlePage from './pages/BattlePage'
-import LeaderboardPage from './pages/LeaderboardPage'
 import ProblemsPage from './pages/ProblemsPage'
 import ProblemPage from './pages/ProblemPage'
 import CreateProblemPage from './pages/CreateProblemPage'
@@ -42,8 +40,6 @@ export default function App() {
             <Route path="/problems/new" element={<CreateProblemPage />} />
             <Route path="/problems/:id" element={<ProblemPage />} />
             <Route path="/problems/:id/edit" element={<EditProblemPage />} />
-            <Route path="/battle" element={<BattlePage />} />
-            <Route path="/leaderboard" element={<LeaderboardPage />} />
             <Route path="/security" element={<SecurityPage />} />
           </Route>
         </Route>
