@@ -401,7 +401,7 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
               <button
                 onClick={() => void resetSolved(false)}
                 disabled={resetBusy || isSubmitting}
-                title="Deletes your solved record so the judge runs your next submission."
+                title="Deletes your solved record. Submissions are currently unavailable."
                 className="text-graphite underline hover:text-chalk disabled:opacity-60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-signal"
               >
                 reset solved status
@@ -495,7 +495,7 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
               state={state}
               elapsed={elapsed}
               language={problem.language}
-              onSolveAgain={() => void resetSolved(true)}
+              onSolveAgain={PROBLEM_JUDGING_AVAILABLE ? () => void resetSolved(true) : undefined}
               solveAgainBusy={resetBusy}
               notice={resetNotice}
             />
