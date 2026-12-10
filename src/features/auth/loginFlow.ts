@@ -22,7 +22,7 @@ function reducer(state: LoginState, action: LoginAction): LoginState {
 
 export function useLoginFlow() {
   const [state, dispatch] = useReducer(reducer, { status: 'idle' })
-  async function submit() {
+  async function submit(_fields?: { email: string; pass: string; rememberMe: boolean }) {
     dispatch({ type: 'submit' })
     dispatch({ type: 'error', message: 'Email/password sign-in is disabled. Use Google OAuth.' })
   }

@@ -201,7 +201,7 @@ export const apiClient: ApiClient = {
     create: createProblem,
     update: updateProblem,
     updateMeta,
-    remove: async (id) => { await request(`/problems/records/${encodeURIComponent(id)}`, { method: 'DELETE' }) },
+    remove: async (id) => { await request(`/collections/problems/records/${encodeURIComponent(id)}`, { method: 'DELETE' }) },
     resetSolved,
     saveAttempt,
     getAttempt,
