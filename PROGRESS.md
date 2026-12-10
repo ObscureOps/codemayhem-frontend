@@ -57,12 +57,13 @@ Last updated: 2026-12-10
 - Problem workspace milestones 4a–4c were implemented: three-pane resizable layout, left-panel content, multi-file editor tabs, editor theme/settings, and multi-file submission request shape. Manual verification was outstanding.
 - Freestyle has a compiler client with batch and WebSocket execution, multi-file editor support, and workspace file import/management. Compiler discovery remains authoritative for deployed language availability.
 
-- Added a GitHub Actions workflow to run `npm ci`, the TypeScript/Vite production build, and ESLint on pull requests to `main` and pushes to the working branch. The first workflow run is pending; this is automation setup, not a passing test result.
+- Added a GitHub Actions workflow to run `npm ci`, the TypeScript/Vite production build, and ESLint on pull requests to `main` and pushes to the working branch. The latest completed run before the pagination/lint fixes passed dependency installation and the TypeScript/Vite production build, then failed on one ESLint `no-useless-assignment` diagnostic in pagination. That diagnostic has been fixed; new runs for the fixes are queued/in progress and not yet verified.
 
 ## Verification status
 
 - No local checkout/build environment was available during this GitHub-only change session.
-- TypeScript build, lint, browser interaction, PocketBase live requests, Google OAuth round-trip, and compiler integration have **not** been verified in this session.
+- GitHub Actions has verified dependency installation and a successful TypeScript/Vite production build on commit `ff26d2f`; the same run's lint step failed on a pagination assignment that has since been corrected. The new CI runs for commits `6cf3dd2` and `5b7cfb3` are not yet complete.
+- Lint on the latest commit, browser interaction, PocketBase live requests, Google OAuth round-trip, and compiler integration have **not** yet been verified.
 - Do not mark the migration complete until those checks pass and the backend blockers above are resolved.
 
 ## Next steps
