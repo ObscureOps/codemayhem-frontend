@@ -236,16 +236,14 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
               </div>
               <div className="mt-6 whitespace-pre-wrap font-body leading-relaxed">{problem.body}</div>
 
-              <details className="mt-8 border border-graphite p-3">
-                <summary className="cursor-pointer font-mono text-xs text-graphite">how this is judged</summary>
-                <ul className="mt-2 space-y-1 font-body text-sm text-graphite">
-                  <li>Your code is run through a hidden judge program, and so is the author's reference solution.</li>
-                  <li>Your output must match the reference exactly, including spacing and order.</li>
-                  <li>You get one verdict for the whole run, not a result per test case.</li>
-                  <li>Compile warnings count as errors. Time limit is 3 seconds, output is capped at 4096 bytes.</li>
-                  <li>Once solved, the judge skips the problem. Use "reset solved status" to be judged again.</li>
-                </ul>
-              </details>
+              <div role="status" className="mt-8 border border-graphite p-3">
+                <p className="font-mono text-xs text-graphite">judging is currently disabled</p>
+                <p className="mt-2 font-body text-sm text-graphite">
+                  The deployed backend currently checks whether a candidate process exits successfully, but does not
+                  compare its output with the reference solution. C workspace generation is also misaligned with the
+                  configured compiler files. Submissions remain disabled until those backend defects are fixed.
+                </p>
+              </div>
             </>
           )}
 

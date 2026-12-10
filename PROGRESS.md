@@ -39,9 +39,9 @@ Last updated: 2026-12-10
 
 ### Not complete / must not be represented as working
 
-- Google OAuth is wired through login/signup, callback, and AuthContext session persistence, but has not been verified against the deployed provider configuration.
+- Google OAuth is wired through login/signup, callback, and AuthContext session persistence, but has not been verified against the deployed provider configuration. The callback now displays provider-returned OAuth errors without attempting an invalid code exchange.
 - Old OTP/password/recovery UI and assumptions still need an audit and removal or replacement.
-- The API client and all callers still need a full type/path audit against the current branch; this remains in progress.
+- The API client and all callers still need a full type/path audit against the current branch; this remains in progress. Duplicate solved-record submission/upsert behavior and remaining legacy auth/API types still need review.
 - Existing Problems UI still has assumptions from the prior schema. Missing fields/collections (difficulty, problem hash/version, likes, bookmarks, public solutions) are documented as proposals only; they are not deployed.
 - The supplied `validateSolved` hook checks process exit status but does not compare candidate output to the reference solution. A successful write is therefore not proof of a correct answer.
 - The supplied C allowed-file patterns and hook-generated file layout do not match. Bash requires the harness to explicitly invoke/source the candidate file.
