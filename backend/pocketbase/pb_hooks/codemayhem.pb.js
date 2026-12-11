@@ -1,6 +1,6 @@
 // PocketBase JSVM extension for CodeMayhem.
-// Install in pb_hooks/codemayhem.pb.js. Requires the migration in pb_migrations.
-// The browser must use these routes instead of direct problems/solved collection reads/writes.
+// Install in pb_hooks/codemayhem.pb.js after the Admin UI schema and data migration.
+// Do not install pb_migrations. The browser must use these routes instead of direct problem/judge CRUD.
 
 const COMPILER_URL = "https://compilerms.dcism.org";
 const COMPILER_TIMEOUT_MS = 30000;
@@ -76,6 +76,17 @@ function cmProblem(id) {
 }
 
 // All routes are authenticated. Do not loosen the collection API rules to compensate:
+// Public display profile: expose only fields needed by the frontend.
+// This works even when the users collection list rule is locked.
+routerAdd("GET", "/api/codemayhem/profiles/{id}", (e) => {
+  const user = $app.findRecordById("users", e.request.pathValue("id"));
+  e.json(200, {
+    id: user.id,
+    name: user.getString("name"),
+    created: user.getString("created")
+  });
+}, $apis.requireAuth());
+
 // problems and problem_judges are intentionally not directly readable by ordinary clients.
 routerAdd("GET", "/api/codemayhem/problems", (e) => {
   const page = Math.max(1, Number(e.request.url.query().get("page") || 1));
