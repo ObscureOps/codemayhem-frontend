@@ -25,7 +25,7 @@ The frontend must call typed functions in `src/api/client.ts`; React components 
 | List problem metadata | `GET /api/codemayhem/problems` |
 | Read problem | `GET /api/codemayhem/problems/{id}` |
 | Create problem | `POST /api/codemayhem/problems` |
-| Update problem metadata | `PATCH /api/codemayhem/problems/{id}/meta` |
+| Update problem metadata | `PATCH /api/codemayhem/problems/{id}` |
 | Update judge source | `PATCH /api/codemayhem/problems/{id}/judge` |
 | Delete problem | `DELETE /api/codemayhem/problems/{id}` |
 | Submit solution | `POST /api/codemayhem/problems/{id}/submit` |
