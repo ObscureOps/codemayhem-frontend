@@ -175,7 +175,7 @@ export default function CreateProblemPage() {
 
       {!PROBLEM_JUDGING_AVAILABLE && (
         <p role="status" className="border border-[#b58b38]/40 bg-[#b58b38]/5 px-4 py-3 font-mono text-xs leading-5 text-[#d6b46a]">
-          Publishing is disabled because the deployed backend hook does not construct the expected C workspace and accepts any submission that exits successfully without comparing it to the reference output. Enabling this would allow incorrect solutions to be marked solved.
+          Publishing remains disabled until the updated protected hook, C workspace layout, and reference-output comparison are verified against the deployed PocketBase and compiler services.
         </p>
       )}
 
