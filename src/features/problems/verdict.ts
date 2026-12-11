@@ -30,18 +30,18 @@ export function classify(httpStatus: number, body: unknown): Verdict {
   if (httpStatus === 401 || httpStatus === 403) return { kind: 'unauthorized' };
 
   if (httpStatus === 400 && typeof body === 'object' && body !== null) {
-    const { expected, got } = body as { expected?: unknown; got?: unknown };
-
-    if (isRunResult(got) && isRunResult(expected)) {
-      // The backend forwards only the compiler's output/status object. It does
-      // not provide a reason that distinguishes compilation from runtime failure.
-      if (got.status !== 0) return { kind: 'execution_error', got };
-      return {
-        kind: 'wrong_answer',
-        expected,
-        got,
-        truncated: bytes(got.output) >= OUTPUT_CAP_BYTES || bytes(expected.output) >= OUTPUT_CAP_BYTES,
-      };
+    const payload = body as { kind?: unknown; got?: unknown }
+    if (isRunResult(payload.got)) {
+      if (payload.kind === 'execution_error' || payload.got.status !== 0) {
+        return { kind: 'execution_error', got: payload.got }
+      }
+      if (payload.kind === 'wrong_answer') {
+        return {
+          kind: 'wrong_answer',
+          got: payload.got,
+          truncated: bytes(payload.got.output) >= OUTPUT_CAP_BYTES,
+        }
+      }
     }
   }
 
