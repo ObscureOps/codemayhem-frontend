@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, fix/backend-frontend-alignment]
+    branches: [main, fix/backend-frontend-alignment, fix/production-hardening]
 
 permissions:
   contents: read
