@@ -75,7 +75,11 @@ function mapProblem(row: PbRecord): Problem {
 
 function mapSolved(row: PbRecord): { problem: string; info: SolvedInfo } {
   const problem = String(row.problem ?? '')
-  return { problem, info: { hash: String(row.problem_hash ?? ''), isPublic: row.is_public === true } }
+  // The deployed `solved` collection contains only author, problem, solution,
+  // and timestamps. Do not read fields that do not exist in its schema.
+  // An empty hash means the record proves the problem is solved, but cannot
+  // distinguish a solve against an older judge version.
+  return { problem, info: { hash: '', isPublic: false } }
 }
 
 async function listRecords<T extends PbRecord>(collection: string, filter = ''): Promise<T[]> {
