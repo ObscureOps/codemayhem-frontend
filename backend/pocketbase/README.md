@@ -15,11 +15,14 @@ This folder contains the JSVM hook for the PocketBase server. Install only:
 5. In the Admin UI, remove `harness` and `solution` from `problems`.
 6. Set all five `problems` API rules (list, view, create, update, delete) to locked/null. The browser must use the custom authenticated routes instead.
 7. Install `pb_hooks/codemayhem.pb.js` and restart PocketBase so the custom routes register.
-8. Test as an ordinary authenticated account: custom problem list/detail should work; direct `/api/collections/problems/records` and `/api/collections/problem_judges/records` should be denied; non-authors must not receive judge fields; only the author can edit or delete their problem.
-9. Only after these checks should problem publishing and judging be enabled.
+8. **Lock solved writes to the server.** Set the `solved` create and update API rules to locked/null. Keep list/view owner-scoped, and keep delete owner-scoped only if users are allowed to reset their own progress. The hook writes accepted records server-side; a browser must never be able to create or update a solved record directly.
+9. **Protect auth profiles.** Set the `users` list rule to locked/null and the view rule to owner-only (`@request.auth.id = id`). The frontend now reads public display names through `GET /api/codemayhem/profiles/{id}`, which returns only `id`, `name`, and `created`; it must not expose email or other auth fields.
+10. Test as an ordinary authenticated account: custom problem list/detail and sanitized profile reads should work; direct problem and judge collection reads/writes should be denied; direct solved create/update should be denied; own solved list/delete should follow the chosen reset policy; non-authors must not receive judge fields; only the author can edit or delete their problem.
+11. Only after these checks should problem publishing and judging be enabled.
 
 ## Protected routes
 
+- `GET /api/codemayhem/profiles/{id}` — authenticated, sanitized profile lookup returning only display-safe fields.
 - `GET /api/codemayhem/problems?page=1&perPage=100` — authenticated public problem list, no judge fields.
 - `GET /api/codemayhem/problems/{id}` — authenticated detail; includes harness/reference solution only for the author.
 - `POST /api/codemayhem/problems` — authenticated create; validates and stores public problem and private judge record.
@@ -35,4 +38,4 @@ This folder contains the JSVM hook for the PocketBase server. Install only:
 - A Bash harness must explicitly source or invoke `solution.sh`.
 - Acceptance compares normalized process output from a single harness run. The harness must exercise all required cases and fail nonzero for any failed assertion. This is not a general per-test-case judge protocol.
 - The hook and routes have not been executed against the live PocketBase 0.43.1 instance or compiler. Verify JSVM route compatibility, compiler workspace assumptions, auth behavior, and data migration on staging before production.
-- The browser must not use direct problem collection CRUD after the Admin UI rules are locked.
+- The browser must not use direct problem collection CRUD after the Admin UI rules are locked. It must also never create/update `solved` records directly; only the judge hook may award a solve. Keep auth-user list access locked and use the sanitized profile route for display names.
