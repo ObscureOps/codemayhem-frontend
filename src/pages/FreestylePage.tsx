@@ -369,6 +369,18 @@ export default function FreestylePage() {
       return false
     }
 
+    const requestBytes = new TextEncoder().encode(JSON.stringify({
+      files: filesObject(),
+      input: state.stdin,
+    })).byteLength
+    if (requestBytes > 12 * 1024) {
+      dispatch({
+        type: 'error',
+        value: 'This workspace and stdin exceed the 12 KB safe compiler request budget. Reduce the files or input before running.',
+      })
+      return false
+    }
+
     return true
   }
 
