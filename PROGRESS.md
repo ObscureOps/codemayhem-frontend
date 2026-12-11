@@ -1,8 +1,30 @@
 # CodeMayhem Frontend — Progress
 
-Last updated: 2026-12-10
+Last updated: 2026-12-11
 
-## Current backend alignment milestone
+## Current milestone: protected PocketBase problem routes
+
+**Status: implementation updated; staging/live verification still required.**
+
+- Frontend problem list, detail, create, judge update, metadata update, delete, and submission now target the authenticated `/api/codemayhem/...` extension routes rather than direct `problems` collection CRUD.
+- The hook's detail endpoint includes `harness` and reference `solution` only for the authenticated problem author. List responses omit both fields.
+- Added author-only metadata update and delete routes. Delete explicitly removes related attempted and solved records and the private judge record before deleting the problem.
+- Judge failures now return structured `got` compiler output/status data. Wrong-answer responses no longer return the reference output; the UI reports mismatch and shows only the user's output.
+- Updated the backend README and `POCKETBASE.md` to use the owner's required **Settings → Import collections** Admin UI workflow. Do not use `pb_migrations`.
+- The imported `problem_judges` collection is present in the owner's latest export. That export still showed `problems.harness`, `problems.solution`, and authenticated list/view rules. The owner must copy existing judge data, remove those two fields, and lock all five direct `problems` API rules in the Admin UI.
+- Do not lock `problems` until the updated hook is installed and the frontend build is deployed. The owner must install the updated hook file and restart PocketBase.
+
+## Verification and blockers
+
+- No live PocketBase or compiler request has been run from this environment.
+- GitHub Actions did not return a workflow run for the latest PR head at the time of this update; build/lint status is therefore pending, not passed.
+- Google OAuth round-trip and SDK-based auth lifecycle still need live verification.
+- Compiler assumptions need staging tests: C harness owns `main()` and calls implementation symbols; Bash harness explicitly sources/invokes `solution.sh`.
+- The current frontend editor is not yet a complete Bash authoring experience. Do not expose Bash authoring in the UI until editor support is implemented.
+- Deleting a problem removes its related attempted and solved records. Confirm that this is the intended product behavior before enabling deletion in production.
+- The owner must verify the manual transfer of every existing harness/reference solution into `problem_judges` before deleting the original fields.
+
+## Earlier frontend/backend alignment notes
 
 **Status: in progress — PocketBase migration foundation committed; full frontend integration is not complete.**
 
