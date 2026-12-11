@@ -241,9 +241,7 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
               <div role="status" className="mt-8 border border-graphite p-3">
                 <p className="font-mono text-xs text-graphite">judging is currently disabled</p>
                 <p className="mt-2 font-body text-sm text-graphite">
-                  The deployed backend currently checks whether a candidate process exits successfully, but does not
-                  compare its output with the reference solution. C workspace generation is also misaligned with the
-                  configured compiler files. Submissions remain disabled until those backend defects are fixed.
+                  The updated judging hook compares candidate output with the stored reference result and uses the compiler's configured C source paths. Submissions remain disabled until the updated hook and compiler workspace have been verified on the deployed PocketBase instance.
                 </p>
               </div>
             </>
@@ -354,7 +352,7 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
 
         {!PROBLEM_JUDGING_AVAILABLE && (
           <p role="status" className="border-b border-[#b58b38]/40 bg-[#b58b38]/5 px-3 py-2 font-mono text-xs text-[#d6b46a]">
-            Submissions are temporarily disabled: the backend problem API calls compiler routes and request fields that are not provided by the current compiler service. The backend integration must be corrected before judging can work.
+            Submissions are temporarily disabled until the protected PocketBase judging hook is installed and verified against the deployed compiler service.
           </p>
         )}
 
