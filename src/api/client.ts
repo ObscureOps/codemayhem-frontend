@@ -8,6 +8,7 @@ import type {
 const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL || 'https://codemayhem-api.dcism.org').replace(/\/+$/, '')
 const API_BASE = `${import.meta.env.DEV ? '' : API_ORIGIN}/api`
 const COLLECTIONS = `${API_BASE}/collections`
+const CODEMAYHEM = `${API_BASE}/codemayhem`
 const SESSION_KEY = 'codemayhem.pb.session'
 
 type PbRecord = Record<string, unknown> & { id: string; created?: string; updated?: string }
@@ -101,8 +102,19 @@ async function listRecords<T extends PbRecord>(collection: string, filter = ''):
 }
 
 async function getProblem(id: string): Promise<Problem | null> {
-  try { return mapProblem(await request<PbRecord>(`/collections/problems/records/${encodeURIComponent(id)}`)) }
+  try { return mapProblem(await request<PbRecord>(`/codemayhem/problems/${encodeURIComponent(id)}`)) }
   catch (error) { if ((error as { status?: number }).status === 404) return null; throw error }
+}
+
+async function listProblems(): Promise<ProblemSummary[]> {
+  const perPage = 100
+  const records: PbRecord[] = []
+  for (let page = 1; page <= 1000; page += 1) {
+    const result = await request<{ items: PbRecord[] }>(`/codemayhem/problems?page=${page}&perPage=${perPage}`)
+    records.push(...result.items)
+    if (result.items.length < perPage) break
+  }
+  return records.map(mapProblem)
 }
 
 function filterValue(value: string): string {
@@ -118,36 +130,11 @@ async function listSolved(): Promise<Record<string, SolvedInfo>> {
 
 async function submitProblem(id: string, solution: string, signal?: AbortSignal): Promise<ProblemSubmitResponse> {
   try {
-    const user = readSession()?.record.id
-    if (!user) throw Object.assign(new Error('Sign in to submit a solution.'), { status: 401 })
-
-    // `solved` has a unique (author, problem) index. Update an existing
-    // owner's record instead of blindly creating a duplicate row.
-    const filter = 'author = ' + filterValue(user) + ' && problem = ' + filterValue(id)
-    const existing = await listRecords<PbRecord>('solved', filter)
-    let record: PbRecord
-    if (existing[0]) {
-      record = await request<PbRecord>('/collections/solved/records/' + encodeURIComponent(existing[0].id), {
-        method: 'PATCH', signal, body: JSON.stringify({ solution }),
-      })
-    } else {
-      try {
-        record = await request<PbRecord>('/collections/solved/records', {
-          method: 'POST', signal,
-          body: JSON.stringify({ author: user, problem: id, solution }),
-        })
-      } catch (createError) {
-        const status = (createError as { status?: number }).status
-        if (status !== 400 && status !== 409) throw createError
-        // Another request may have inserted the unique row after our lookup.
-        const raced = await listRecords<PbRecord>('solved', filter)
-        if (!raced[0]) throw createError
-        record = await request<PbRecord>('/collections/solved/records/' + encodeURIComponent(raced[0].id), {
-          method: 'PATCH', signal, body: JSON.stringify({ solution }),
-        })
-      }
-    }
-    return { status: 200, body: record }
+    if (!readSession()?.record.id) throw Object.assign(new Error('Sign in to submit a solution.'), { status: 401 })
+    const body = await request<unknown>(`/codemayhem/problems/${encodeURIComponent(id)}/submit`, {
+      method: 'POST', signal, body: JSON.stringify({ solution }),
+    })
+    return { status: 201, body }
   } catch (error) {
     const e = error as Error & { status?: number; data?: unknown }
     return { status: e.status ?? 500, body: e.data ?? e.message }
@@ -156,15 +143,16 @@ async function submitProblem(id: string, solution: string, signal?: AbortSignal)
 
 async function createProblem(input: CreateProblemInput, signal?: AbortSignal): Promise<ProblemSubmitResponse> {
   try {
-    const record = await request<PbRecord>('/collections/problems/records', {
+    const body = await request<{ id: string }>('/codemayhem/problems', {
       method: 'POST', signal,
       body: JSON.stringify({
-        author: readSession()?.record.id, title: input.title, description: input.body,
-        language: input.language, harness: input.harness, solution: input.solution,
-        boilerplate: input.boilerplate,
+        title: input.title, description: input.body,
+        language: input.language.toLowerCase(), boilerplate: input.boilerplate,
+        harness: input.harness, solution: input.solution,
       }),
     })
-    return { status: 200, body: mapProblem(record) }
+    const record = await getProblem(body.id)
+    return { status: 201, body: record ?? body }
   } catch (error) {
     const e = error as Error & { status?: number; data?: unknown }
     return { status: e.status ?? 500, body: e.data ?? e.message }
@@ -173,10 +161,10 @@ async function createProblem(input: CreateProblemInput, signal?: AbortSignal): P
 
 async function updateProblem(id: string, input: UpdateProblemInput, signal?: AbortSignal): Promise<ProblemSubmitResponse> {
   try {
-    const record = await request<PbRecord>(`/collections/problems/records/${encodeURIComponent(id)}`, {
+    await request<void>(`/codemayhem/problems/${encodeURIComponent(id)}/judge`, {
       method: 'PATCH', signal, body: JSON.stringify(input),
     })
-    return { status: 200, body: mapProblem(record) }
+    return { status: 204, body: null }
   } catch (error) {
     const e = error as Error & { status?: number; data?: unknown }
     return { status: e.status ?? 500, body: e.data ?? e.message }
@@ -184,7 +172,7 @@ async function updateProblem(id: string, input: UpdateProblemInput, signal?: Abo
 }
 
 async function updateMeta(id: string, input: UpdateProblemMetaInput) {
-  await request(`/collections/problems/records/${encodeURIComponent(id)}`, {
+  await request(`/codemayhem/problems/${encodeURIComponent(id)}`, {
     method: 'PATCH',
     body: JSON.stringify({ title: input.title, description: input.body, boilerplate: input.boilerplate }),
   })
@@ -253,14 +241,14 @@ export const apiClient: ApiClient = {
     clearSession: async () => { localStorage.removeItem(SESSION_KEY); sessionStorage.removeItem(SESSION_KEY) },
   },
   problems: {
-    list: async () => (await listRecords<PbRecord>('problems')).map(mapProblem),
+    list: listProblems,
     get: getProblem,
     solved: listSolved,
     submit: submitProblem,
     create: createProblem,
     update: updateProblem,
     updateMeta,
-    remove: async (id) => { await request(`/collections/problems/records/${encodeURIComponent(id)}`, { method: 'DELETE' }) },
+    remove: async (id) => { await request(`/codemayhem/problems/${encodeURIComponent(id)}`, { method: 'DELETE' }) },
     resetSolved,
     saveAttempt,
     getAttempt,
