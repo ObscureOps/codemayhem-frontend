@@ -65,10 +65,9 @@ function mapProblem(row: PbRecord): Problem {
     updatedAt: String(row.updated ?? createdAt),
     body: String(row.description ?? ''),
     boilerplate: String(row.boilerplate ?? ''),
-    // PocketBase's supplied view rule exposes these fields to every signed-in
-    // user. Only surface them to author-only UI. This is a UI guard, NOT a
-    // security boundary: the backend must move judge data behind protected
-    // access before this application can safely publish private test data.
+    // The custom detail route includes judge source only for the author.
+    // The list route never returns these fields; collection rules must still
+    // keep direct problem reads locked in PocketBase.
     ...(isAuthor && typeof row.harness === 'string' ? { harness: row.harness } : {}),
     ...(isAuthor && typeof row.solution === 'string' ? { solution: row.solution } : {}),
   }
