@@ -2,7 +2,7 @@ name: Frontend checks
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, fix/backend-frontend-alignment]
   push:
     branches: [main, fix/backend-frontend-alignment, fix/production-hardening]
 
