@@ -4,6 +4,8 @@ Last updated: 2026-12-11
 
 ## Current milestone: frontend production hardening and backend contract alignment
 
+**Next-chat instructions:** Start with [`NEXT_CHAT_HANDOFF.md`](./NEXT_CHAT_HANDOFF.md). It contains the required fresh-audit checklist, branch/ownership rules, current progress estimates, prioritized gaps, and verification boundaries.
+
 **Status: frontend changes committed to `fix/production-hardening`; CI and integration verification pending.**
 
 ### Implemented in this branch
