@@ -22,7 +22,7 @@ Last updated: 2026-12-11
 - Compiler assumptions need staging tests: C harness owns `main()` and calls implementation symbols; Bash harness explicitly sources/invokes `solution.sh`.
 - The current frontend editor is not yet a complete Bash authoring experience. Do not expose Bash authoring in the UI until editor support is implemented.
 - Deleting a problem removes its related attempted and solved records. Confirm that this is the intended product behavior before enabling deletion in production.
-- The owner must verify the manual transfer of every existing harness/reference solution into `problem_judges` before deleting the original fields.
+- The old `pb_migrations/1730000000_create_problem_judges.js` file has been removed from this PR; deployment is Admin UI import only. The owner must verify the manual transfer of every existing harness/reference solution into `problem_judges` before deleting the original fields.
 
 ## Earlier frontend/backend alignment notes
 
