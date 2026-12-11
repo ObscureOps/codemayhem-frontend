@@ -10,7 +10,7 @@ const TEXT: Record<Exclude<AuthoringResult['kind'], 'ok' | 'judge_failed'>, stri
   incomplete: 'Every field is required: title, description, starter code, harness and reference solution.',
   rejected: 'The server rejected the change. Only the author can edit a problem, and both harness and solution are required.',
   not_applied:
-    'The server accepted the update, but the stored harness and solution did not change. The table may block edits to those fields. Ask the backend team to check problem.surql.',
+    'The server accepted the update, but the stored harness and solution did not change. The table may block edits to those fields. Ask the backend team to check the PocketBase problem/judge update endpoint.',
   unauthorized: 'Your sign-in expired. Sign in again, then retry. Your edits are still on this page.',
   server_error: 'The server failed on its side. Try again in a moment.',
   network_error: 'Could not reach the server. Check your connection and try again.',
