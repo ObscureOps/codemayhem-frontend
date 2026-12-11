@@ -8,7 +8,6 @@ import type {
 const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL || 'https://codemayhem-api.dcism.org').replace(/\/+$/, '')
 const API_BASE = `${import.meta.env.DEV ? '' : API_ORIGIN}/api`
 const COLLECTIONS = `${API_BASE}/collections`
-const CODEMAYHEM = `${API_BASE}/codemayhem`
 const SESSION_KEY = 'codemayhem.pb.session'
 
 type PbRecord = Record<string, unknown> & { id: string; created?: string; updated?: string }
