@@ -131,6 +131,21 @@ routerAdd("POST", "/api/codemayhem/problems", (e) => {
   e.json(201, { id: problem.id });
 }, $apis.requireAuth());
 
+routerAdd("PATCH", "/api/codemayhem/problems/{id}", (e) => {
+  const problem = cmProblem(e.request.pathValue("id"));
+  if (problem.getString("author") !== e.auth.id) throw new ForbiddenError("Only the problem author can edit this problem.");
+
+  const data = new DynamicModel({ title: "", description: "", boilerplate: "" });
+  e.bindBody(data);
+  const title = String(data.title || "").trim();
+  if (!title) throw new BadRequestError("A title is required.");
+  problem.set("title", title);
+  problem.set("description", String(data.description || ""));
+  problem.set("boilerplate", String(data.boilerplate || ""));
+  $app.save(problem);
+  e.noContent(204);
+}, $apis.requireAuth());
+
 routerAdd("PATCH", "/api/codemayhem/problems/{id}/judge", (e) => {
   const problem = cmProblem(e.request.pathValue("id"));
   if (problem.getString("author") !== e.auth.id) throw new ForbiddenError("Only the problem author can edit judge data.");
