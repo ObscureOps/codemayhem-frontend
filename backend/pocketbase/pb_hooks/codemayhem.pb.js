@@ -1,6 +1,7 @@
 // PocketBase JSVM extension for CodeMayhem.
-// Install in pb_hooks/codemayhem.pb.js. Requires the migration in pb_migrations.
-// The browser must use these routes instead of direct problems/solved collection reads/writes.
+// Install in pb_hooks/codemayhem.pb.js after configuring the collections in the
+// PocketBase Admin UI. Browser problem/profile reads use the sanitized routes;
+// solved create/update must remain server-only so clients cannot forge acceptance.
 
 const COMPILER_URL = "https://compilerms.dcism.org";
 const COMPILER_TIMEOUT_MS = 30000;
@@ -75,8 +76,17 @@ function cmProblem(id) {
   return $app.findRecordById("problems", id);
 }
 
-// All routes are authenticated. Do not loosen the collection API rules to compensate:
-// problems and problem_judges are intentionally not directly readable by ordinary clients.
+// All routes are authenticated. Keep direct problems CRUD locked; public profile
+// reads return only display-safe fields rather than exposing auth records/emails.
+routerAdd("GET", "/api/codemayhem/profiles/{id}", (e) => {
+  const user = $app.findRecordById("users", e.request.pathValue("id"));
+  e.json(200, {
+    id: user.id,
+    name: user.getString("name"),
+    created: user.getString("created")
+  });
+}, $apis.requireAuth());
+
 routerAdd("GET", "/api/codemayhem/problems", (e) => {
   const page = Math.max(1, Number(e.request.url.query().get("page") || 1));
   const perPage = Math.min(100, Math.max(1, Number(e.request.url.query().get("perPage") || 30)));
