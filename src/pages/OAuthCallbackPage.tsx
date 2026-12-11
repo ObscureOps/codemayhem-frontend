@@ -1,26 +1,32 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { completeGoogleOAuth } from '../api/client'
 import { useAuth } from '../context/AuthContext'
+
+// React StrictMode replays effects in development. Share the one-use OAuth
+// code exchange across effect setups so the first cleanup cannot consume the
+// verifier and leave the second setup with no session.
+let oauthCompletion: ReturnType<typeof completeGoogleOAuth> | null = null
+
+function completeOAuthOnce(search: string) {
+  if (!oauthCompletion) oauthCompletion = completeGoogleOAuth(search)
+  return oauthCompletion
+}
 
 export default function OAuthCallbackPage() {
   const navigate = useNavigate()
   const { signIn } = useAuth()
   const [error, setError] = useState('')
-  const started = useRef(false)
   const params = new URLSearchParams(window.location.search)
   const providerError = params.get('error_description') || params.get('error')
 
   useEffect(() => {
-    if (started.current) return
-    started.current = true
-
     // OAuth providers return errors in the query string without an auth code.
     // Do not attempt an exchange (or consume the stored verifier) in that case.
     if (providerError) return
 
     let active = true
-    completeGoogleOAuth(window.location.search)
+    completeOAuthOnce(window.location.search)
       .then(async (session) => {
         if (!active) return
         await signIn(session, true)
