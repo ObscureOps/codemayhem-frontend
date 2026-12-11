@@ -200,15 +200,14 @@ routerAdd("POST", "/api/codemayhem/problems/{id}/submit", (e) => {
 
   const actual = cmCompiler(language, String(data.solution), judge.getString("harness"), "");
   if (actual.status !== 0) {
-    e.json(400, { kind: "execution_error", output: actual.output, status: actual.status });
+    e.json(400, { kind: "execution_error", got: actual });
     return;
   }
 
   if (cmNormalizeOutput(actual.output) !== cmNormalizeOutput(expected.output)) {
     e.json(400, {
       kind: "wrong_answer",
-      expected: expected.output,
-      got: actual.output
+      got: actual
     });
     return;
   }
