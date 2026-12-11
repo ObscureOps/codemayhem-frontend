@@ -87,7 +87,14 @@ routerAdd("GET", "/api/codemayhem/problems", (e) => {
 
 routerAdd("GET", "/api/codemayhem/problems/{id}", (e) => {
   const record = cmProblem(e.request.pathValue("id"));
-  e.json(200, cmPublicProblem(record));
+  const result = cmPublicProblem(record);
+  // Only the author receives judge source; list responses never include it.
+  if (record.getString("author") === e.auth.id) {
+    const judge = cmFindJudge(record.id);
+    result.harness = judge.getString("harness");
+    result.solution = judge.getString("solution");
+  }
+  e.json(200, result);
 }, $apis.requireAuth());
 
 routerAdd("POST", "/api/codemayhem/problems", (e) => {
@@ -129,6 +136,22 @@ routerAdd("POST", "/api/codemayhem/problems", (e) => {
     throw err;
   }
   e.json(201, { id: problem.id });
+}, $apis.requireAuth());
+
+routerAdd("DELETE", "/api/codemayhem/problems/{id}", (e) => {
+  const problem = cmProblem(e.request.pathValue("id"));
+  if (problem.getString("author") !== e.auth.id) throw new ForbiddenError("Only the problem author can delete this problem.");
+
+  // Remove dependent user records explicitly because solved.problem is not
+  // configured for cascade deletion in the current collection schema.
+  const attempted = $app.findRecordsByFilter("attempted", "problem = {:problem}", { problem: problem.id });
+  for (const record of attempted) $app.delete(record);
+  const solved = $app.findRecordsByFilter("solved", "problem = {:problem}", { problem: problem.id });
+  for (const record of solved) $app.delete(record);
+  const judge = cmFindJudge(problem.id);
+  $app.delete(judge);
+  $app.delete(problem);
+  e.noContent(204);
 }, $apis.requireAuth());
 
 routerAdd("PATCH", "/api/codemayhem/problems/{id}", (e) => {
