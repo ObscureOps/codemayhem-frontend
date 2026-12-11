@@ -256,7 +256,7 @@ export const apiClient: ApiClient = {
   profiles: {
     get: async (id): Promise<Profile | null> => {
       try {
-        const user = await request<{ id: string; name?: string; created?: string }>(`/collections/users/records/${encodeURIComponent(id)}`)
+        const user = await request<{ id: string; name?: string; created?: string }>(`/codemayhem/profiles/${encodeURIComponent(id)}`)
         return { username: user.name ?? 'user', createdAt: user.created ?? '' }
       } catch { return null }
     },
