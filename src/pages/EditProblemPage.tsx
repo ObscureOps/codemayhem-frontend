@@ -290,7 +290,7 @@ function Editor({
 
       {!PROBLEM_JUDGING_AVAILABLE && (
         <p role="status" className="border border-[#b58b38]/40 bg-[#b58b38]/5 px-4 py-3 font-mono text-xs leading-5 text-[#d6b46a]">
-          Saving judge code is temporarily disabled because the backend API's compiler routes and payload do not match the current compiler service. You can still edit problem details and starter code.
+          Saving judge code is temporarily disabled until the updated protected hook and compiler workspace are verified against the deployed PocketBase and compiler services. You can still edit problem details and starter code.
         </p>
       )}
 
