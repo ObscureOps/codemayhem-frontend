@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Bookmark, CheckCircle2, Code2, RefreshCw } from 'lucide-react'
+import { ArrowRight, CheckCircle2, Code2, RefreshCw } from 'lucide-react'
 import { Heading, Body, Mono } from '../design/typography'
 import { apiClient } from '../api/client'
-import type { Marks, ProblemSummary, SolvedInfo } from '../api/types/problems'
+import type { ProblemSummary, SolvedInfo } from '../api/types/problems'
 
 type DashboardData = {
   problems: ProblemSummary[]
   solved: Record<string, SolvedInfo>
-  marks: Marks
 }
 
 export default function DashboardPage() {
@@ -18,14 +17,12 @@ export default function DashboardPage() {
 
   useEffect(() => {
     let active = true
-    setLoading(true)
     Promise.all([
       apiClient.problems.list(),
       apiClient.problems.solved(),
-      apiClient.problems.marks(),
     ])
-      .then(([problems, solved, marks]) => {
-        if (active) setData({ problems, solved, marks })
+      .then(([problems, solved]) => {
+        if (active) setData({ problems, solved })
       })
       .catch((cause: unknown) => {
         if (active) setError(cause instanceof Error ? cause.message : 'Unable to load dashboard data.')
@@ -45,14 +42,13 @@ export default function DashboardPage() {
   )
 
   const solvedCount = data ? Object.keys(data.solved).length : 0
-  const bookmarkedCount = data?.marks.bookmarked.length ?? 0
   const totalProblems = data?.problems.length ?? 0
 
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2">
-          <Mono size="label" className="text-signal">CODEMAYHEM // COMMAND CENTER</Mono>
+          <Mono size="sm" className="text-signal">CODEMAYHEM // COMMAND CENTER</Mono>
           <Heading level={1}>Dashboard</Heading>
           <Body className="text-graphite">Your problem library and practice activity, pulled from your account.</Body>
         </div>
@@ -70,10 +66,9 @@ export default function DashboardPage() {
         </div>
       )}
 
-      <section className="grid gap-3 sm:grid-cols-3" aria-label="Account statistics">
+      <section className="grid gap-3 sm:grid-cols-2" aria-label="Account statistics">
         <StatCard icon={<Code2 size={16} />} label="AVAILABLE PROBLEMS" value={loading ? '—' : totalProblems} />
         <StatCard icon={<CheckCircle2 size={16} />} label="VISIBLE SOLVES" value={loading ? '—' : solvedCount} note="Only solves readable under your current visibility permissions." />
-        <StatCard icon={<Bookmark size={16} />} label="BOOKMARKED" value={loading ? '—' : bookmarkedCount} />
       </section>
 
       <section className="space-y-4">
@@ -90,7 +85,7 @@ export default function DashboardPage() {
               <Link key={problem.id} to={`/problems/${problem.id}`} className="group flex flex-wrap items-center justify-between gap-3 py-4 transition-colors hover:bg-white/[0.02]">
                 <div className="min-w-0">
                   <p className="truncate text-sm text-chalk group-hover:text-signal">{problem.title}</p>
-                  <p className="mt-1 font-mono text-[10px] text-graphite">{problem.language} // {problem.difficulty}</p>
+                  <p className="mt-1 font-mono text-[10px] text-graphite">{problem.language} // {problem.difficulty ?? 'difficulty unavailable'}</p>
                 </div>
                 <ArrowRight size={14} className="shrink-0 text-graphite group-hover:text-signal" />
               </Link>
@@ -106,7 +101,7 @@ export default function DashboardPage() {
 
       <section className="grid gap-3 sm:grid-cols-2">
         <QuickLink to="/freestyle" title="Freestyle workspace" description="Open the compiler workspace and run your own source files." />
-        <QuickLink to="/problems/new" title="Create a problem" description="Author a challenge and configure its judge inputs." />
+        <QuickLink to="/problems/new" title="Create a problem" description="Prepare a challenge draft. Publishing is disabled until backend judging and data-security issues are fixed." />
       </section>
     </div>
   )
@@ -115,7 +110,7 @@ export default function DashboardPage() {
 function StatCard({ icon, label, value, note }: { icon: ReactNode; label: string; value: number | string; note?: string }) {
   return (
     <div className="border border-graphite/30 bg-white/[0.015] p-4">
-      <div className="flex items-center gap-2 text-signal">{icon}<Mono size="label" className="text-graphite">{label}</Mono></div>
+      <div className="flex items-center gap-2 text-signal">{icon}<Mono size="sm" className="text-graphite">{label}</Mono></div>
       <p className="mt-4 font-mono text-3xl text-chalk">{value}</p>
       {note && <p className="mt-2 text-[10px] leading-4 text-graphite">{note}</p>}
     </div>

@@ -1,29 +1,23 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Bookmark, Heart, Pencil } from 'lucide-react';
+import { Pencil } from 'lucide-react';
 import { apiClient } from '../api/client';
-import { EDITOR_LANGUAGE, type Difficulty, type Problem } from '../api/types/problems';
+import { PROBLEM_JUDGING_AVAILABLE } from '../api/capabilities';
+import { EDITOR_LANGUAGE, type Problem } from '../api/types/problems';
 import { CodeEditor } from '../features/problems/CodeEditor';
-import { CommunityPanel } from '../features/problems/CommunityPanel';
 import { EditorSettingsPopover } from '../features/problems/EditorSettingsPopover';
 import type { EditorFontName, EditorThemeName } from '../features/problems/editorTheme';
 import { ResizableDivider } from '../features/problems/ResizableDivider';
-import { useCommunity } from '../features/problems/useCommunity';
-import { useMark } from '../features/problems/useMark';
-import { useProblem, useUsernames, type ProblemDetailData } from '../features/problems/useProblemData';
+import { useProblem, type ProblemDetailData } from '../features/problems/useProblemData';
 import { useProblemSubmissionFlow } from '../features/problems/useProblemSubmissionFlow';
-import { useSplitPane } from '../features/problems/useSplitPane';
+import { useContainerSize, useSplitPane } from '../features/problems/useSplitPane';
 import { VERDICT_LABEL } from '../features/problems/verdict';
 import { VerdictPanel } from '../features/problems/VerdictPanel';
 
-const difficultyColor: Record<Difficulty, string> = {
-  Easy: 'text-pass',
-  Medium: 'text-graphite',
-  Hard: 'text-fail',
-};
-
 const RESET_CONFIRM =
-  'Reset your solved status for this problem?\n\nYour solved record and any publicly shared solution will be removed. You will count as unsolved until a new submission is accepted.';
+  'Reset your solved status for this problem?\n\nYour solved record will be removed. You will count as unsolved until a new submission is accepted.';
+
+const chipClass = 'inline-flex items-center gap-1 border px-2 py-1 font-mono text-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-signal';
 
 const draftKey = (id: string) => `ciscode.draft.${id}`;
 
@@ -41,35 +35,6 @@ function saveDraft(id: string, value: string) {
   } catch {
     // Storage can be unavailable (private mode, quota). Drafts are a convenience only.
   }
-}
-
-const chipClass =
-  'flex items-center gap-1.5 border px-2.5 py-1 font-mono text-xs transition-colors disabled:opacity-60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-signal';
-
-function Chip({
-  active,
-  busy,
-  onClick,
-  icon,
-  children,
-}: {
-  active: boolean;
-  busy: boolean;
-  onClick: () => void;
-  icon: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      disabled={busy}
-      aria-pressed={active}
-      className={`${chipClass} ${active ? 'border-ink bg-ink text-chalk' : 'border-graphite text-graphite hover:text-ink'}`}
-    >
-      {icon}
-      {children}
-    </button>
-  );
 }
 
 export default function ProblemPage() {
@@ -106,7 +71,7 @@ function ProblemLoader({ id }: { id: string }) {
   return <Workbench problem={load.data.problem} initial={load.data} />;
 }
 
-type LeftTab = 'description' | 'submissions' | 'community';
+type LeftTab = 'description' | 'submissions';
 
 function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDetailData }) {
   // Starting code: local draft first, then the last submitted attempt saved
@@ -120,9 +85,6 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
   const [wordWrap, setWordWrap] = useState(false);
   const [theme, setTheme] = useState<EditorThemeName>('ink');
   const [leftTab, setLeftTab] = useState<LeftTab>('description');
-  const [shared, setShared] = useState(initial.solved?.isPublic ?? false);
-  const [shareBusy, setShareBusy] = useState(false);
-  const [shareError, setShareError] = useState<string | null>(null);
 
   // Solved-state reset: `cleared` ignores the solved record read at page load,
   // and `boundary` ignores session history from before the reset.
@@ -132,11 +94,13 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
   const [resetError, setResetError] = useState<string | null>(null);
 
   const { state, elapsed, history, submit, isSubmitting } = useProblemSubmissionFlow(problem.id);
-  const like = useMark('liked', problem.id, initial.liked);
-  const bookmark = useMark('bookmarked', problem.id, initial.bookmarked);
 
-  const horizontal = useSplitPane({ axis: 'x', side: 'start', defaultSize: 380, min: 280, max: 560, reserve: 420 });
-  const vertical = useSplitPane({ axis: 'y', side: 'end', defaultSize: 260, min: 120, max: 560, reserve: 200 });
+  const [horizontalElement, setHorizontalElement] = useState<HTMLDivElement | null>(null);
+  const [verticalElement, setVerticalElement] = useState<HTMLDivElement | null>(null);
+  const horizontalContainerSize = useContainerSize(horizontalElement, 'x');
+  const verticalContainerSize = useContainerSize(verticalElement, 'y');
+  const horizontal = useSplitPane({ axis: 'x', side: 'start', defaultSize: 380, min: 280, max: 560, reserve: 420 }, horizontalContainerSize);
+  const vertical = useSplitPane({ axis: 'y', side: 'end', defaultSize: 260, min: 120, max: 560, reserve: 200 }, verticalContainerSize);
 
   const isAuthor = problem.harness !== undefined;
   const solvedHash = cleared ? null : (initial.solved?.hash ?? null);
@@ -146,9 +110,9 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
     (entry) => entry.id > boundary && (entry.verdict.kind === 'accepted' || entry.verdict.kind === 'already_solved'),
   );
   const status =
-    solvedThisSession || (solvedHash !== null && solvedHash === problem.problemHash)
+    solvedThisSession || (solvedHash !== null && (!solvedHash || solvedHash === problem.problemHash))
       ? 'solved'
-      : solvedHash !== null
+      : solvedHash !== null && solvedHash !== ''
         ? 'older'
         : 'unsolved';
   const hasSolvedRecord = status !== 'unsolved';
@@ -163,10 +127,6 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
       ? 'The server still reports this problem as solved, so the reset did not take effect. The solved table may not allow deleting your own record. Ask the backend team to check its delete permission.'
       : null);
 
-  const community = useCommunity(problem.id, leftTab === 'community');
-  const usernames = useUsernames(
-    community.status === 'ready' ? community.data.map((entry) => entry.userId) : [],
-  );
 
   const handleChange = useCallback(
     (value: string) => {
@@ -177,7 +137,7 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
   );
 
   const handleSubmit = useCallback(() => {
-    if (isSubmitting) return;
+    if (!PROBLEM_JUDGING_AVAILABLE || isSubmitting) return;
     // Best effort: remember this attempt on the server for other devices.
     apiClient.problems.saveAttempt(problem.id, code).catch(() => {});
     void submit(code);
@@ -185,7 +145,7 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      if (PROBLEM_JUDGING_AVAILABLE && (e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         e.preventDefault();
         handleSubmit();
       }
@@ -196,7 +156,7 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
 
   const resetSolved = useCallback(
     async (thenSubmit: boolean) => {
-      if (resetBusy || isSubmitting) return;
+      if (resetBusy || isSubmitting || (thenSubmit && !PROBLEM_JUDGING_AVAILABLE)) return;
       if (!window.confirm(RESET_CONFIRM)) return;
 
       setResetBusy(true);
@@ -212,7 +172,6 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
 
       setCleared(true);
       setBoundary(history[0]?.id ?? 0);
-      setShared(false);
       setResetBusy(false);
 
       if (thenSubmit) {
@@ -229,30 +188,15 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
     setDocVersion((v) => v + 1);
   };
 
-  const toggleShare = async () => {
-    if (shareBusy) return;
-    const next = !shared;
-    setShareBusy(true);
-    setShareError(null);
-    try {
-      await apiClient.problems.setPublic(problem.id, next);
-      setShared(next);
-    } catch (e) {
-      setShareError((e as Error).message);
-    } finally {
-      setShareBusy(false);
-    }
-  };
-
   return (
-    <div ref={horizontal.containerRef} className="flex h-[calc(100vh-4rem)] min-h-[560px] md:h-full">
+    <div ref={setHorizontalElement} className="flex h-[calc(100vh-4rem)] min-h-[560px] md:h-full">
       {/* Left: problem, submissions, community */}
       <section
         style={{ width: horizontal.size }}
         className="flex shrink-0 flex-col overflow-hidden bg-chalk text-ink"
       >
         <div className="flex items-center border-b border-graphite" role="tablist" aria-label="Problem panel">
-          {(['description', 'submissions', 'community'] as const).map((tab) => (
+          {(['description', 'submissions'] as const).map((tab) => (
             <button
               key={tab}
               role="tab"
@@ -276,23 +220,12 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
               </Link>
               <h1 className="mt-2 font-display text-2xl">{problem.title}</h1>
               <p className="mt-1 flex flex-wrap gap-x-3 font-mono text-sm">
-                <span className={difficultyColor[problem.difficulty]}>{problem.difficulty}</span>
+                <span className="text-graphite">difficulty not configured</span>
                 <span className="text-graphite">{problem.language}</span>
                 {isAuthor && <span className="text-graphite">you are the author</span>}
               </p>
 
               <div className="mt-4 flex flex-wrap gap-2">
-                <Chip active={like.on} busy={like.busy} onClick={() => void like.toggle()} icon={<Heart size={13} />}>
-                  {like.on ? 'liked' : 'like'}
-                </Chip>
-                <Chip
-                  active={bookmark.on}
-                  busy={bookmark.busy}
-                  onClick={() => void bookmark.toggle()}
-                  icon={<Bookmark size={13} />}
-                >
-                  {bookmark.on ? 'bookmarked' : 'bookmark'}
-                </Chip>
                 {isAuthor && (
                   <Link
                     to={`/problems/${problem.id}/edit`}
@@ -303,22 +236,14 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
                   </Link>
                 )}
               </div>
-              {(like.error || bookmark.error) && (
-                <p className="mt-2 break-words font-mono text-xs text-fail">{like.error ?? bookmark.error}</p>
-              )}
-
               <div className="mt-6 whitespace-pre-wrap font-body leading-relaxed">{problem.body}</div>
 
-              <details className="mt-8 border border-graphite p-3">
-                <summary className="cursor-pointer font-mono text-xs text-graphite">how this is judged</summary>
-                <ul className="mt-2 space-y-1 font-body text-sm text-graphite">
-                  <li>Your code is run through a hidden judge program, and so is the author's reference solution.</li>
-                  <li>Your output must match the reference exactly, including spacing and order.</li>
-                  <li>You get one verdict for the whole run, not a result per test case.</li>
-                  <li>Compile warnings count as errors. Time limit is 3 seconds, output is capped at 4096 bytes.</li>
-                  <li>Once solved, the judge skips the problem. Use "reset solved status" to be judged again.</li>
-                </ul>
-              </details>
+              <div role="status" className="mt-8 border border-graphite p-3">
+                <p className="font-mono text-xs text-graphite">judging is currently disabled</p>
+                <p className="mt-2 font-body text-sm text-graphite">
+                  The updated judging hook compares candidate output with the stored reference result and uses the compiler's configured C source paths. Submissions remain disabled until the updated hook and compiler workspace have been verified on the deployed PocketBase instance.
+                </p>
+              </div>
             </>
           )}
 
@@ -356,15 +281,6 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
               </ul>
             ))}
 
-          {leftTab === 'community' && (
-            <CommunityPanel
-              state={community}
-              usernames={usernames}
-              problemHash={problem.problemHash}
-              canView={hasSolvedRecord}
-              onUse={replaceCode}
-            />
-          )}
         </div>
       </section>
 
@@ -387,20 +303,9 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
             )}
             {hasSolvedRecord && (
               <button
-                onClick={() => void toggleShare()}
-                disabled={shareBusy}
-                aria-pressed={shared}
-                title="Shared solutions appear in the Community tab for everyone."
-                className="text-graphite underline hover:text-chalk disabled:opacity-60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-signal"
-              >
-                {shared ? 'solution shared publicly (click to hide)' : 'share my solution'}
-              </button>
-            )}
-            {hasSolvedRecord && (
-              <button
                 onClick={() => void resetSolved(false)}
                 disabled={resetBusy || isSubmitting}
-                title="Deletes your solved record so the judge runs your next submission."
+                title="Deletes your solved record. Submissions are currently unavailable."
                 className="text-graphite underline hover:text-chalk disabled:opacity-60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-signal"
               >
                 reset solved status
@@ -412,7 +317,7 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
             {isAuthor && problem.solution !== undefined && (
               <button
                 onClick={() => replaceCode(problem.solution ?? '')}
-                title="Only the author sees this. Load it, then submit to check the problem end to end."
+                title="Only the author sees this. Load it into the editor; submissions are currently disabled."
                 className="font-mono text-xs text-graphite underline hover:text-chalk focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-signal"
               >
                 load reference solution
@@ -436,8 +341,8 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
             />
             <button
               onClick={handleSubmit}
-              disabled={isSubmitting}
-              title="Ctrl/Cmd + Enter"
+              disabled={!PROBLEM_JUDGING_AVAILABLE || isSubmitting}
+              title={PROBLEM_JUDGING_AVAILABLE ? 'Ctrl/Cmd + Enter' : 'Problem judging is temporarily unavailable'}
               className="border border-signal px-4 py-1.5 font-mono text-sm text-signal transition-colors hover:bg-signal hover:text-ink disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
             >
               {isSubmitting ? `[ judging ${(elapsed / 1000).toFixed(1)}s ]` : '[ submit ]'}
@@ -445,13 +350,14 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
           </div>
         </div>
 
-        {shareError && (
-          <p className="break-words border-b border-graphite px-3 py-1.5 font-mono text-xs text-fail">
-            Could not change sharing: {shareError}
+        {!PROBLEM_JUDGING_AVAILABLE && (
+          <p role="status" className="border-b border-[#b58b38]/40 bg-[#b58b38]/5 px-3 py-2 font-mono text-xs text-[#d6b46a]">
+            Submissions are temporarily disabled until the protected PocketBase judging hook is installed and verified against the deployed compiler service.
           </p>
         )}
 
-        <div ref={vertical.containerRef} className="flex min-h-0 flex-1 flex-col">
+
+        <div ref={setVerticalElement} className="flex min-h-0 flex-1 flex-col">
           <div className="min-h-0 flex-1">
             <CodeEditor
               language={EDITOR_LANGUAGE[problem.language]}
@@ -488,7 +394,7 @@ function Workbench({ problem, initial }: { problem: Problem; initial: ProblemDet
               state={state}
               elapsed={elapsed}
               language={problem.language}
-              onSolveAgain={() => void resetSolved(true)}
+              onSolveAgain={PROBLEM_JUDGING_AVAILABLE ? () => void resetSolved(true) : undefined}
               solveAgainBusy={resetBusy}
               notice={resetNotice}
             />

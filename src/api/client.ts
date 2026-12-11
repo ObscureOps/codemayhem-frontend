@@ -1,624 +1,323 @@
 import type { ApiClient } from './types/client'
+import type { AuthSession, PocketBaseAuthResponse } from './types/auth'
 import type {
-  AuthSession,
-  ChangeEmailResponse,
-  ChangePasswordResponse,
-  OtpRequest,
-  OtpResponse,
-  SigninRequest,
-  SigninResponse,
-  SignupRequest,
-  SignupResponse,
-} from './types/auth'
-import type {
-  CommunitySolution,
-  CreateProblemInput,
-  Marks,
-  MarkKind,
-  Problem,
-  ProblemSubmitResponse,
-  ProblemSummary,
-  Profile,
-  LeaderboardEntry,
-  SolvedInfo,
-  UpdateProblemInput,
-  UpdateProblemMetaInput,
+  CreateProblemInput, Problem, ProblemSubmitResponse, ProblemSummary, Profile, SolvedInfo,
+  UpdateProblemInput, UpdateProblemMetaInput,
 } from './types/problems'
 
-const BASE_URL = 'https://codemayhem-api.dcism.org'
-// SurrealDB's native auth endpoints (signin) are served at the bare host.
-// Custom `DEFINE API` endpoints (otp, signup, profile, password, email,
-// problem) are served under /api/:namespace/:database/:endpoint.
-const CUSTOM_API_BASE = `${BASE_URL}/api/main/main`
+const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL || 'https://codemayhem-api.dcism.org').replace(/\/+$/, '')
+const API_BASE = `${import.meta.env.DEV ? '' : API_ORIGIN}/api`
+const COLLECTIONS = `${API_BASE}/collections`
+const SESSION_KEY = 'codemayhem.pb.session'
 
-const SESSION_STORAGE_KEY = 'ciscode.session'
+type PbRecord = Record<string, unknown> & { id: string; created?: string; updated?: string }
+type PbList<T> = { page: number; perPage: number; totalItems: number; totalPages?: number; items: T[] }
 
-// /signup and /email both compare $request.body.email against the
-// already-normalized (lowercase, trimmed) value stored in the `otps`
-// table. Every OTP-adjacent request must send the same normalized email.
-function normalizeEmail(email: string): string {
-  return email.trim().toLowerCase()
+function readSession(): AuthSession | null {
+  const raw = localStorage.getItem(SESSION_KEY) ?? sessionStorage.getItem(SESSION_KEY)
+  if (!raw) return null
+  try { return JSON.parse(raw) as AuthSession } catch { return null }
 }
 
-async function requestOtp(req: OtpRequest): Promise<OtpResponse> {
-  const res = await fetch(`${CUSTOM_API_BASE}/otp`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: normalizeEmail(req.email) }),
-  })
-
-  return { status: res.status, body: await res.text() }
+function saveSession(session: AuthSession, persist = true) {
+  localStorage.removeItem(SESSION_KEY)
+  sessionStorage.removeItem(SESSION_KEY)
+  ;(persist ? localStorage : sessionStorage).setItem(SESSION_KEY, JSON.stringify(session))
 }
 
-async function realSignup(req: {
-  email: string
-  otp: string
-  pass: string
-  username: string
-}): Promise<SignupResponse> {
-  const body: SignupRequest = {
-    email: normalizeEmail(req.email),
-    otp: req.otp.trim(),
-    pass: req.pass,
-    username: req.username.trim(),
-  }
-
-  const res = await fetch(`${CUSTOM_API_BASE}/signup`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
-
-  return { status: res.status, body: await res.text() }
-}
-
-async function realSignin(req: {
-  email: string
-  pass: string
-}): Promise<SigninResponse> {
-  const body: SigninRequest = {
-    ns: 'main',
-    db: 'main',
-    ac: 'users',
-    email: normalizeEmail(req.email),
-    pass: req.pass,
-  }
-
-  const res = await fetch(`${BASE_URL}/signin`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
-
-  return res.json() as Promise<SigninResponse>
-}
-
-// PATCH /api/main/main/password: single `otp` checked against $auth.email,
-// body { otp, pass }, 204 on success.
-async function realChangePassword(req: {
-  pass: string
-  otp: string
-}): Promise<ChangePasswordResponse> {
-  const session = await getStoredSession()
-
-  if (!session) {
-    return { status: 401, body: 'No active session' }
-  }
-
-  const res = await fetch(`${CUSTOM_API_BASE}/password`, {
-    method: 'PATCH',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${session.token}`,
-    },
-    body: JSON.stringify({ pass: req.pass, otp: req.otp.trim() }),
-  })
-
-  return { status: res.status, body: await res.text() }
-}
-
-// POST /api/main/main/password is the unauthenticated password-recovery path.
-// The API verifies the OTP against the supplied email and returns 204 on success.
-async function realResetPassword(req: {
-  email: string
-  otp: string
-  pass: string
-}): Promise<ChangePasswordResponse> {
-  const res = await fetch(`${CUSTOM_API_BASE}/password`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      email: normalizeEmail(req.email),
-      otp: req.otp.trim(),
-      pass: req.pass,
-    }),
-  })
-
-  return { status: res.status, body: await res.text() }
-}
-
-// PATCH /api/main/main/email: two-OTP endpoint. `otpOld` is checked against
-// $auth.email, `otpNew` against the new `email`. 409 if the new address
-// already belongs to another user.
-async function realChangeEmail(req: {
-  email: string
-  otpOld: string
-  otpNew: string
-}): Promise<ChangeEmailResponse> {
-  const session = await getStoredSession()
-
-  if (!session) {
-    return { status: 401, body: 'No active session' }
-  }
-
-  const res = await fetch(`${CUSTOM_API_BASE}/email`, {
-    method: 'PATCH',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${session.token}`,
-    },
-    body: JSON.stringify({
-      email: normalizeEmail(req.email),
-      otpOld: req.otpOld.trim(),
-      otpNew: req.otpNew.trim(),
-    }),
-  })
-
-  return { status: res.status, body: await res.text() }
-}
-
-// ---- Problems ------------------------------------------------------------
-
-const UUID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i
-const STRICT_UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
-// Record ids come back as strings like "problems:<uuid>" (possibly wrapped
-// in angle brackets or u'...'). The UUID is all the frontend needs.
-export function uuidOf(raw: unknown): string {
-  const match = String(raw).match(UUID_RE)
-  return match ? match[0].toLowerCase() : String(raw)
-}
-
-// SurrealQL string literal. JSON string escapes (\n, \", \\, \uXXXX) are
-// valid SurrealQL, so user text can be embedded safely.
-function lit(value: string): string {
-  return JSON.stringify(value)
-}
-
-// Record reference for a problem. The id is interpolated into a query, so
-// it must be a strict UUID.
-function problemRef(id: string): string {
-  if (!STRICT_UUID_RE.test(id)) throw new Error('Invalid problem id')
-  return `type::record("problems", type::uuid("${id}"))`
-}
-
-interface SqlStatement {
-  status: string
-  result: unknown
-}
-
-// SurrealDB answers a rejected query with a JSON body such as
-// { code, details, description, information }. Surface that text so a failure
-// says why instead of only giving the status code.
-async function failureMessage(res: Response): Promise<string> {
-  const text = await res.text().catch(() => '')
-  let detail = text
-
-  try {
-    const data = JSON.parse(text) as {
-      information?: string
-      description?: string
-      details?: string
+async function request<T>(path: string, init: RequestInit = {}, authenticated = true): Promise<T> {
+  const session = readSession()
+  const headers = new Headers(init.headers)
+  headers.set('Accept', 'application/json')
+  if (init.body && !(init.body instanceof FormData)) headers.set('Content-Type', 'application/json')
+  if (authenticated && session?.token) headers.set('Authorization', session.token)
+  const response = await fetch(`${API_BASE}${path}`, { ...init, headers })
+  const raw = await response.text()
+  let data: unknown = raw
+  try { data = raw ? JSON.parse(raw) : null } catch { /* retain plain text */ }
+  if (!response.ok) {
+    if (response.status === 401) {
+      localStorage.removeItem(SESSION_KEY)
+      sessionStorage.removeItem(SESSION_KEY)
     }
-    detail = data.information ?? data.description ?? data.details ?? text
-  } catch {
-    // Plain-text body, use it as is.
+    const message = typeof data === 'object' && data !== null && 'message' in data
+      ? String((data as { message: unknown }).message)
+      : typeof data === 'string' && data ? data : `PocketBase request failed (${response.status})`
+    throw Object.assign(new Error(message), { status: response.status, data })
   }
-
-  const trimmed = detail.trim().slice(0, 300)
-  return trimmed
-    ? `Database request failed (${res.status}): ${trimmed}`
-    : `Database request failed (${res.status})`
+  return data as T
 }
 
-// The only place that talks to /sql. Returns one result per statement and
-// fails if any statement failed. If the backend adds dedicated read
-// endpoints later, this is the helper to replace.
-async function sqlMany(query: string): Promise<unknown[]> {
-  const session = await getStoredSession()
-  if (!session) throw new Error('Your session expired. Please sign in again.')
-
-  const res = await fetch(`${BASE_URL}/sql`, {
-    method: 'POST',
-    headers: {
-      Accept: 'application/json',
-      'Content-Type': 'text/plain',
-      'Surreal-NS': 'main',
-      'Surreal-DB': 'main',
-      Authorization: `Bearer ${session.token}`,
-    },
-    body: query,
-  })
-
-  if (res.status === 401) {
-    await clearStoredSession()
-    throw new Error('Your session expired. Please sign in again.')
-  }
-
-  if (!res.ok) throw new Error(await failureMessage(res))
-
-  const data = (await res.json()) as SqlStatement[]
-  for (const statement of data) {
-    if (statement.status !== 'OK') {
-      throw new Error(
-        typeof statement.result === 'string' ? statement.result : 'Query failed',
-      )
-    }
-  }
-
-  return data.map((statement) => statement.result)
-}
-
-async function sql<T>(query: string): Promise<T> {
-  const results = await sqlMany(query)
-  return results[0] as T
-}
-
-interface ProblemRow {
-  id: unknown
-  title: string
-  difficulty: ProblemSummary['difficulty']
-  language: ProblemSummary['language']
-  author?: unknown
-  problem_hash: string
-  created_at: string
-  updated_at?: string
-  body?: string
-  boilerplate?: string
-  harness?: string
-  solution?: string
-}
-
-function toSummary(row: ProblemRow): ProblemSummary {
+function mapProblem(row: PbRecord): Problem {
+  const rawLanguage = String(row.language ?? 'C')
+  const language = (rawLanguage.toLowerCase() === 'c' ? 'C' : rawLanguage) as ProblemSummary['language']
+  const createdAt = String(row.created ?? '')
+  const authorId = typeof row.author === 'string' ? row.author : null
+  const isAuthor = !!authorId && authorId === readSession()?.record.id
   return {
-    id: uuidOf(row.id),
-    title: row.title,
-    difficulty: row.difficulty,
-    language: row.language,
-    authorId: row.author ? uuidOf(row.author) : null,
-    problemHash: row.problem_hash,
-    createdAt: row.created_at,
+    id: row.id,
+    title: String(row.title ?? ''),
+    language,
+    difficulty: typeof row.difficulty === 'string' ? row.difficulty as ProblemSummary['difficulty'] : null,
+    authorId,
+    problemHash: String(row.problem_hash ?? row.updated ?? createdAt),
+    createdAt,
+    updatedAt: String(row.updated ?? createdAt),
+    body: String(row.description ?? ''),
+    boilerplate: String(row.boilerplate ?? ''),
+    // The custom detail route includes judge source only for the author.
+    // The list route never returns these fields; collection rules must still
+    // keep direct problem reads locked in PocketBase.
+    ...(isAuthor && typeof row.harness === 'string' ? { harness: row.harness } : {}),
+    ...(isAuthor && typeof row.solution === 'string' ? { solution: row.solution } : {}),
   }
 }
 
-async function listProblems(): Promise<ProblemSummary[]> {
-  const rows = await sql<ProblemRow[]>(
-    'SELECT id, title, difficulty, language, author, problem_hash, created_at FROM problems ORDER BY created_at DESC;',
-  )
-  return rows.map(toSummary)
+function mapSolved(row: PbRecord): { problem: string; info: SolvedInfo } {
+  const problem = String(row.problem ?? '')
+  // The deployed `solved` collection contains only author, problem, solution,
+  // and timestamps. Do not read fields that do not exist in its schema.
+  // An empty hash means the record proves the problem is solved, but cannot
+  // distinguish a solve against an older judge version.
+  return { problem, info: { hash: '', isPublic: false } }
+}
+
+async function listRecords<T extends PbRecord>(collection: string, filter = ''): Promise<T[]> {
+  const perPage = 200
+  const records: T[] = []
+  let page = 1
+  let hasMore = true
+
+  // PocketBase paginates collection records. Keep fetching until every page
+  // has been read so problem lists and a user's attempts/solves do not silently
+  // disappear once a collection grows beyond the first 200 records.
+  while (hasMore && page <= 1000) {
+    const query = new URLSearchParams({ page: String(page), perPage: String(perPage), sort: '-created' })
+    if (filter) query.set('filter', filter)
+    const result = await request<PbList<T>>(`/collections/${collection}/records?${query}`)
+    records.push(...result.items)
+    const totalPages = result.totalPages ?? Math.ceil(result.totalItems / perPage)
+    hasMore = page < totalPages
+    page += 1
+  }
+
+  return records
 }
 
 async function getProblem(id: string): Promise<Problem | null> {
-  if (!STRICT_UUID_RE.test(id)) return null
-
-  const rows = await sql<ProblemRow[]>(`SELECT * FROM ${problemRef(id)};`)
-  const row = rows[0]
-  if (!row) return null
-
-  return {
-    ...toSummary(row),
-    body: row.body ?? '',
-    boilerplate: row.boilerplate ?? '',
-    updatedAt: row.updated_at ?? row.created_at,
-    harness: row.harness,
-    solution: row.solution,
-  }
+  try { return mapProblem(await request<PbRecord>(`/codemayhem/problems/${encodeURIComponent(id)}`)) }
+  catch (error) { if ((error as { status?: number }).status === 404) return null; throw error }
 }
 
-// The `solved` select permission is "signed in AND is_public", so private
-// solved records may be unreadable. Callers must treat this as best effort.
+async function listProblems(): Promise<ProblemSummary[]> {
+  const perPage = 100
+  const records: PbRecord[] = []
+  for (let page = 1; page <= 1000; page += 1) {
+    const result = await request<{ items: PbRecord[] }>(`/codemayhem/problems?page=${page}&perPage=${perPage}`)
+    records.push(...result.items)
+    if (result.items.length < perPage) break
+  }
+  return records.map(mapProblem)
+}
+
+function filterValue(value: string): string {
+  return '"' + value.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"'
+}
+
 async function listSolved(): Promise<Record<string, SolvedInfo>> {
-  const rows = await sql<
-    { out: unknown; problem_hash: string; is_public?: boolean }[]
-  >('SELECT out, problem_hash, is_public FROM solved WHERE in = $auth.id;')
-
-  const map: Record<string, SolvedInfo> = {}
-  for (const row of rows) {
-    map[uuidOf(row.out)] = { hash: row.problem_hash, isPublic: row.is_public === true }
-  }
-  return map
+  const user = readSession()?.record.id
+  if (!user) return {}
+  const rows = await listRecords<PbRecord>('solved', `author = ${filterValue(user)}`)
+  return Object.fromEntries(rows.map(mapSolved).map(({ problem, info }) => [problem, info]))
 }
 
-// Shared by submit, create and update: JSON request with the session token,
-// returning the raw status and the parsed (or plain text) body.
-async function authedJson(
-  method: 'POST' | 'PATCH',
-  path: string,
-  payload: unknown,
-  signal?: AbortSignal,
-): Promise<ProblemSubmitResponse> {
-  const session = await getStoredSession()
-  if (!session) return { status: 401, body: 'No active session' }
-
-  const res = await fetch(`${CUSTOM_API_BASE}${path}`, {
-    method,
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${session.token}`,
-    },
-    body: JSON.stringify(payload),
-    signal,
-  })
-
-  const text = await res.text()
-  let body: unknown = text
+async function submitProblem(id: string, solution: string, signal?: AbortSignal): Promise<ProblemSubmitResponse> {
   try {
-    body = JSON.parse(text)
-  } catch {
-    // Plain-text bodies such as "Bad Request" stay as strings.
+    if (!readSession()?.record.id) throw Object.assign(new Error('Sign in to submit a solution.'), { status: 401 })
+    const body = await request<unknown>(`/codemayhem/problems/${encodeURIComponent(id)}/submit`, {
+      method: 'POST', signal, body: JSON.stringify({ solution }),
+    })
+    return { status: 201, body }
+  } catch (error) {
+    const e = error as Error & { status?: number; data?: unknown }
+    return { status: e.status ?? 500, body: e.data ?? e.message }
   }
-
-  return { status: res.status, body }
 }
 
-function submitProblem(id: string, solution: string, signal?: AbortSignal) {
-  return authedJson('POST', `/problem/${id}`, { solution }, signal)
-}
-
-function createProblem(input: CreateProblemInput, signal?: AbortSignal) {
-  return authedJson('POST', '/problem', input, signal)
-}
-
-function updateProblem(id: string, input: UpdateProblemInput, signal?: AbortSignal) {
-  return authedJson('PATCH', `/problem/${id}`, input, signal)
-}
-
-// The problems table lets the author update every field except harness and
-// solution (those have field-level update NONE, which is why PATCH exists).
-// language is READONLY and created_at is READONLY, so they are not sent.
-async function updateMeta(id: string, input: UpdateProblemMetaInput): Promise<void> {
-  const fields = {
-    title: input.title,
-    difficulty: input.difficulty,
-    body: input.body,
-    boilerplate: input.boilerplate,
+async function createProblem(input: CreateProblemInput, signal?: AbortSignal): Promise<ProblemSubmitResponse> {
+  try {
+    const body = await request<{ id: string }>('/codemayhem/problems', {
+      method: 'POST', signal,
+      body: JSON.stringify({
+        title: input.title, description: input.body,
+        language: input.language.toLowerCase(), boilerplate: input.boilerplate,
+        harness: input.harness, solution: input.solution,
+      }),
+    })
+    const record = await getProblem(body.id)
+    return { status: 201, body: record ?? body }
+  } catch (error) {
+    const e = error as Error & { status?: number; data?: unknown }
+    return { status: e.status ?? 500, body: e.data ?? e.message }
   }
-  await sql(`UPDATE ${problemRef(id)} MERGE ${JSON.stringify(fields)} RETURN NONE;`)
 }
 
-async function removeProblem(id: string): Promise<void> {
-  await sql(`DELETE ${problemRef(id)} RETURN NONE;`)
+async function updateProblem(id: string, input: UpdateProblemInput, signal?: AbortSignal): Promise<ProblemSubmitResponse> {
+  try {
+    await request<void>(`/codemayhem/problems/${encodeURIComponent(id)}/judge`, {
+      method: 'PATCH', signal, body: JSON.stringify(input),
+    })
+    return { status: 204, body: null }
+  } catch (error) {
+    const e = error as Error & { status?: number; data?: unknown }
+    return { status: e.status ?? 500, body: e.data ?? e.message }
+  }
 }
 
-// The judge answers 409 and skips running code while a solved record exists,
-// and the solved table has a unique (in, out) index. The table's delete
-// permission is `$auth.id = in.id`, so users may delete their own record.
-async function resetSolved(id: string): Promise<void> {
-  await sql(`DELETE solved WHERE in = $auth.id AND out = ${problemRef(id)} RETURN NONE;`)
+async function updateMeta(id: string, input: UpdateProblemMetaInput) {
+  await request(`/codemayhem/problems/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ title: input.title, description: input.body, boilerplate: input.boilerplate }),
+  })
 }
 
-// Relations are written with plain parameters, exactly like the backend's own
-// `RELATE ONLY $auth->solved->$problem`. Writing `$auth.id->edge->...` inline
-// is read as a graph path and is rejected with a 400.
-//
-// `attempted` has a unique (in, out) index, so the old attempt is removed
-// before the new one is created.
-async function saveAttempt(id: string, solution: string): Promise<void> {
-  await sqlMany(`
-    LET $p = ${problemRef(id)};
-    DELETE attempted WHERE in = $auth.id AND out = $p RETURN NONE;
-    RELATE ONLY $auth->attempted->$p SET solution = ${lit(solution)} RETURN NONE;
-  `)
+async function resetSolved(id: string) {
+  const user = readSession()?.record.id
+  if (!user) throw new Error('Sign in to reset your solved record.')
+  const rows = await listRecords<PbRecord>('solved', `author = ${filterValue(user)} && problem = ${filterValue(id)}`)
+  await Promise.all(rows.map((row) => request(`/collections/solved/records/${row.id}`, { method: 'DELETE' })))
+}
+
+async function saveAttempt(id: string, solution: string) {
+  const user = readSession()?.record.id
+  if (!user) throw new Error('Sign in to save your attempt.')
+  const filter = 'author = ' + filterValue(user) + ' && problem = ' + filterValue(id)
+  const rows = await listRecords<PbRecord>('attempted', filter)
+  if (rows[0]) {
+    await request('/collections/attempted/records/' + encodeURIComponent(rows[0].id), {
+      method: 'PATCH', body: JSON.stringify({ solution }),
+    })
+    return
+  }
+  try {
+    await request('/collections/attempted/records', {
+      method: 'POST', body: JSON.stringify({ author: user, problem: id, solution }),
+    })
+  } catch (createError) {
+    // A second tab may have created the unique (author, problem) row.
+    const status = (createError as { status?: number }).status
+    if (status !== 400 && status !== 409) throw createError
+    const raced = await listRecords<PbRecord>('attempted', filter)
+    if (!raced[0]) throw createError
+    await request('/collections/attempted/records/' + encodeURIComponent(raced[0].id), {
+      method: 'PATCH', body: JSON.stringify({ solution }),
+    })
+  }
 }
 
 async function getAttempt(id: string): Promise<string | null> {
-  const rows = await sql<string[]>(
-    `SELECT VALUE solution FROM attempted WHERE in = $auth.id AND out = ${problemRef(id)} LIMIT 1;`,
-  )
-  return rows[0] ?? null
-}
-
-// Matches by (in, out) instead of by record id, because the id of a private
-// solved record cannot be read back after a reload.
-async function setPublic(id: string, isPublic: boolean): Promise<void> {
-  await sql(
-    `UPDATE solved SET is_public = ${isPublic ? 'true' : 'false'} WHERE in = $auth.id AND out = ${problemRef(id)} RETURN NONE;`,
-  )
-}
-
-async function listCommunity(id: string): Promise<CommunitySolution[]> {
-  const rows = await sql<
-    { id: unknown; in: unknown; solution: string; problem_hash: string; created_at: string }[]
-  >(
-    `SELECT id, in, solution, problem_hash, created_at FROM solved WHERE out = ${problemRef(id)} AND is_public = true ORDER BY created_at DESC LIMIT 50;`,
-  )
-
-  return rows.map((row) => ({
-    id: uuidOf(row.id),
-    userId: uuidOf(row.in),
-    solution: row.solution,
-    problemHash: row.problem_hash,
-    createdAt: row.created_at,
-  }))
-}
-
-async function listMarks(): Promise<Marks> {
-  const [liked, bookmarked] = (await sqlMany(
-    'SELECT VALUE out FROM liked WHERE in = $auth.id; SELECT VALUE out FROM bookmarked WHERE in = $auth.id;',
-  )) as unknown[][]
-
-  return {
-    liked: (liked ?? []).map(uuidOf),
-    bookmarked: (bookmarked ?? []).map(uuidOf),
-  }
-}
-
-// Delete first so turning a mark on twice never trips the unique index.
-async function setMark(kind: MarkKind, id: string, on: boolean): Promise<void> {
-  if (kind !== 'liked' && kind !== 'bookmarked') throw new Error('Invalid mark')
-
-  const remove = `
-    LET $p = ${problemRef(id)};
-    DELETE ${kind} WHERE in = $auth.id AND out = $p RETURN NONE;
-  `
-
-  await sqlMany(on ? `${remove} RELATE ONLY $auth->${kind}->$p RETURN NONE;` : remove)
-}
-
-async function listLeaderboard(): Promise<LeaderboardEntry[]> {
-  const rows = await sql<{ in: unknown; solves: number }[]>(
-    'SELECT in, count() AS solves FROM solved WHERE is_public = true GROUP BY in ORDER BY solves DESC LIMIT 100;',
-  )
-
-  const ranked = await Promise.all(rows.map(async (row) => {
-    const userId = uuidOf(row.in)
-    const profile = await getProfile(userId)
-    return profile
-      ? { userId, username: profile.username, publicSolves: Number(row.solves) || 0 }
-      : null
-  }))
-
-  return ranked.filter((entry): entry is LeaderboardEntry => entry !== null)
-}
-
-// ---- Profiles ------------------------------------------------------------
-
-const profileCache = new Map<string, Profile>()
-
-async function getProfile(id: string): Promise<Profile | null> {
-  if (!STRICT_UUID_RE.test(id)) return null
-
-  const cached = profileCache.get(id)
-  if (cached) return cached
-
-  const session = await getStoredSession()
-  if (!session) return null
-
-  try {
-    const res = await fetch(`${CUSTOM_API_BASE}/profile/${id}`, {
-      headers: { Authorization: `Bearer ${session.token}` },
-    })
-    if (!res.ok) return null
-
-    const data = (await res.json()) as { username?: string; created_at?: string }
-    if (!data.username) return null
-
-    const profile: Profile = { username: data.username, createdAt: data.created_at ?? '' }
-    profileCache.set(id, profile)
-    return profile
-  } catch {
-    return null
-  }
-}
-
-// "Remember me": persist=true -> localStorage (survives browser restart),
-// persist=false -> sessionStorage (cleared when the browser/tab closes).
-// The backend token itself still expires after 12h regardless.
-
-async function storeSession(session: AuthSession, persist: boolean): Promise<void> {
-  localStorage.removeItem(SESSION_STORAGE_KEY)
-  sessionStorage.removeItem(SESSION_STORAGE_KEY)
-
-  ;(persist ? localStorage : sessionStorage).setItem(
-    SESSION_STORAGE_KEY,
-    JSON.stringify(session),
-  )
-}
-
-// Reads the `exp` claim (seconds since epoch) from the JWT payload. If the
-// token cannot be decoded we treat it as not expired and let the server
-// decide, so a format change never locks users out.
-function isTokenExpired(token: string): boolean {
-  try {
-    const payload = token.split('.')[1]
-    if (!payload) return false
-
-    const json = atob(payload.replace(/-/g, '+').replace(/_/g, '/'))
-    const { exp } = JSON.parse(json) as { exp?: number }
-
-    return typeof exp === 'number' && exp * 1000 <= Date.now()
-  } catch {
-    return false
-  }
-}
-
-async function getStoredSession(): Promise<AuthSession | null> {
-  const raw =
-    localStorage.getItem(SESSION_STORAGE_KEY) ??
-    sessionStorage.getItem(SESSION_STORAGE_KEY)
-
-  if (!raw) return null
-
-  let session: AuthSession
-  try {
-    session = JSON.parse(raw) as AuthSession
-  } catch {
-    return null
-  }
-
-  // An expired token can never work again. Drop it so the app sends the
-  // user to the login page instead of failing every request with a 401.
-  if (isTokenExpired(session.token)) {
-    await clearStoredSession()
-    return null
-  }
-
-  return session
-}
-
-async function clearStoredSession(): Promise<void> {
-  localStorage.removeItem(SESSION_STORAGE_KEY)
-  sessionStorage.removeItem(SESSION_STORAGE_KEY)
-}
-
-// The email endpoint updates the authenticated user record but does not issue
-// a replacement token. Keep the client-side session identity in sync while
-// preserving the user's Remember me storage choice.
-async function updateStoredSessionEmail(email: string): Promise<void> {
-  const persist = localStorage.getItem(SESSION_STORAGE_KEY) !== null
-  const session = await getStoredSession()
-  if (!session) throw new Error('Your session expired. Please sign in again.')
-  await storeSession({ ...session, email: normalizeEmail(email) }, persist)
+  const user = readSession()?.record.id
+  if (!user) return null
+  const rows = await listRecords<PbRecord>('attempted', `author = ${filterValue(user)} && problem = ${filterValue(id)}`)
+  return rows[0] && typeof rows[0].solution === 'string' ? rows[0].solution : null
 }
 
 export const apiClient: ApiClient = {
   auth: {
-    requestOtp: (req) => requestOtp(req),
-    signup: (req) => realSignup(req),
-    signin: (req) => realSignin(req),
-    changePassword: (req) => realChangePassword(req),
-    resetPassword: (req) => realResetPassword(req),
-    changeEmail: (req) => realChangeEmail(req),
-
     logout: async () => ({ success: true }),
-
-    getSession: () => getStoredSession(),
-    setSession: (session, persist) => storeSession(session, persist),
-    clearSession: () => clearStoredSession(),
-    updateSessionEmail: (email) => updateStoredSessionEmail(email),
+    getSession: async () => {
+      const session = readSession()
+      if (!session) return null
+      try {
+        const record = await request<AuthSession['record']>('/collections/users/records/' + session.record.id)
+        const refreshed = { ...session, record, email: session.email }
+        saveSession(refreshed, localStorage.getItem(SESSION_KEY) !== null)
+        return refreshed
+      } catch (error) {
+        // A temporary network failure must not erase a still-valid local login.
+        // A 401 is already cleared by request(), so only that case signs out.
+        if ((error as { status?: number }).status === 401) return null
+        return session
+      }
+    },
+    setSession: async (session, persist) => { saveSession(session, persist) },
+    clearSession: async () => { localStorage.removeItem(SESSION_KEY); sessionStorage.removeItem(SESSION_KEY) },
   },
-
   problems: {
-    list: () => listProblems(),
-    get: (id) => getProblem(id),
-    solved: () => listSolved(),
-    submit: (id, solution, signal) => submitProblem(id, solution, signal),
-    create: (input, signal) => createProblem(input, signal),
-    update: (id, input, signal) => updateProblem(id, input, signal),
-    updateMeta: (id, input) => updateMeta(id, input),
-    remove: (id) => removeProblem(id),
-    resetSolved: (id) => resetSolved(id),
-    saveAttempt: (id, solution) => saveAttempt(id, solution),
-    getAttempt: (id) => getAttempt(id),
-    setPublic: (id, isPublic) => setPublic(id, isPublic),
-    community: (id) => listCommunity(id),
-    leaderboard: () => listLeaderboard(),
-    marks: () => listMarks(),
-    setMark: (kind, id, on) => setMark(kind, id, on),
+    list: listProblems,
+    get: getProblem,
+    solved: listSolved,
+    submit: submitProblem,
+    create: createProblem,
+    update: updateProblem,
+    updateMeta,
+    remove: async (id) => { await request(`/codemayhem/problems/${encodeURIComponent(id)}`, { method: 'DELETE' }) },
+    resetSolved,
+    saveAttempt,
+    getAttempt,
   },
-
   profiles: {
-    get: (id) => getProfile(id),
+    get: async (id): Promise<Profile | null> => {
+      try {
+        const user = await request<{ id: string; name?: string; created?: string }>(`/codemayhem/profiles/${encodeURIComponent(id)}`)
+        return { username: user.name ?? 'user', createdAt: user.created ?? '' }
+      } catch { return null }
+    },
   },
+}
+
+export const pocketBaseConfig = { apiOrigin: API_ORIGIN, collections: COLLECTIONS }
+
+
+const OAUTH_SESSION_KEY = 'codemayhem.pb.oauth'
+type OAuthProviderInfo = { name: string; state: string; codeVerifier: string; authUrl: string }
+type OAuthMethodsResponse = { oauth2?: { providers?: OAuthProviderInfo[] } }
+
+export async function beginGoogleOAuth(): Promise<void> {
+  const redirectURL = window.location.origin + '/auth/callback'
+  const methods = await request<OAuthMethodsResponse>(
+    '/collections/users/auth-methods?redirectUrl=' + encodeURIComponent(redirectURL),
+    {},
+    false,
+  )
+  const provider = methods.oauth2?.providers?.find((item) => item.name === 'google')
+  if (!provider?.authUrl || !provider.state || !provider.codeVerifier) {
+    throw new Error('Google OAuth is not enabled or is missing provider configuration.')
+  }
+  sessionStorage.setItem(OAUTH_SESSION_KEY, JSON.stringify({
+    state: provider.state,
+    codeVerifier: provider.codeVerifier,
+    redirectURL,
+  }))
+  window.location.assign(provider.authUrl)
+}
+
+export async function completeGoogleOAuth(search: string): Promise<AuthSession> {
+  const params = new URLSearchParams(search)
+  const code = params.get('code')
+  const returnedState = params.get('state')
+  const raw = sessionStorage.getItem(OAUTH_SESSION_KEY)
+  sessionStorage.removeItem(OAUTH_SESSION_KEY)
+  if (!code || !returnedState || !raw) throw new Error('Google did not return a complete authorization response.')
+  let oauth: { state: string; codeVerifier: string; redirectURL: string }
+  try { oauth = JSON.parse(raw) as typeof oauth } catch { throw new Error('The sign-in session expired. Please try again.') }
+  if (oauth.state !== returnedState) throw new Error('The sign-in state did not match. Please try again.')
+  const form = new FormData()
+  form.set('provider', 'google')
+  form.set('code', code)
+  form.set('codeVerifier', oauth.codeVerifier)
+  form.set('redirectURL', oauth.redirectURL)
+  const result = await request<PocketBaseAuthResponse>('/collections/users/auth-with-oauth2', {
+    method: 'POST',
+    body: form,
+  }, false)
+  const session: AuthSession = { token: result.token, email: result.record.email || '', record: result.record }
+  saveSession(session, true)
+  return session
+}
+
+
+/** Normalize a PocketBase identifier to the string form used by routes and UI state. */
+export function uuidOf(value: unknown): string {
+  return typeof value === 'string' ? value : String(value ?? '')
 }

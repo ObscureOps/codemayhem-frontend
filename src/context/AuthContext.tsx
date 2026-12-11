@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useReducer, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useReducer, type ReactNode } from 'react'
 import { apiClient } from '../api/client'
 import type { AuthSession } from '../api/types/auth'
 
@@ -30,7 +30,6 @@ function authReducer(state: AuthState, action: AuthAction): AuthState {
 interface AuthContextValue extends AuthState {
   signIn: (user: AuthSession, persist?: boolean) => Promise<void>
   signOut: () => Promise<void>
-  updateEmail: (email: string) => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -48,31 +47,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  async function signIn(user: AuthSession, persist = true) {
+  const signIn = useCallback(async (user: AuthSession, persist = true) => {
     await apiClient.auth.setSession(user, persist)
     dispatch({ type: 'signed_in', user })
-  }
+  }, [])
 
-  async function signOut() {
+  const signOut = useCallback(async () => {
     await apiClient.auth.logout()
     await apiClient.auth.clearSession()
     dispatch({ type: 'signed_out' })
-  }
-
-  async function updateEmail(email: string) {
-    const normalizedEmail = email.trim().toLowerCase()
-    await apiClient.auth.updateSessionEmail(normalizedEmail)
-    const session = await apiClient.auth.getSession()
-    if (session) dispatch({ type: 'signed_in', user: session })
-  }
+  }, [])
 
   return (
-    <AuthContext.Provider value={{ ...state, signIn, signOut, updateEmail }}>
+    <AuthContext.Provider value={{ ...state, signIn, signOut }}>
       {children}
     </AuthContext.Provider>
   )
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const ctx = useContext(AuthContext)
   if (!ctx) throw new Error('useAuth must be used within an AuthProvider')

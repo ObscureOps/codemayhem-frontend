@@ -8,13 +8,12 @@ export interface ProblemTemplate {
   hints: { boilerplate: string; harness: string; solution: string };
 }
 
-// How the judge runs each language (from compilerms and the solve_problem
-// function): C compiles harness.c with solution.c available on the include
-// path; Java compiles Main.java together with Solution.java; SQLite feeds
-// "harness;solution" to an in-memory database.
+// The active PocketBase judge supports C and Bash only. C compiles every
+// src/*.c file as a separate translation unit, so the harness must declare
+// candidate symbols rather than including solution.c directly.
 export const TEMPLATES: Record<ProblemLanguage, ProblemTemplate> = {
   C: {
-    boilerplate: `int add(int a, int b) {
+    boilerplate: `int add(int a, int b);\n\nint add(int a, int b) {
     /* write your code here */
     (void)a;
     (void)b;
@@ -23,10 +22,8 @@ export const TEMPLATES: Record<ProblemLanguage, ProblemTemplate> = {
 `,
     harness: `#include <stdio.h>
 
-/* Declare the prototype first: the build uses -Wmissing-prototypes -Werror. */
+/* The compiler builds src/solution.c separately. */
 int add(int a, int b);
-
-#include "solution.c"
 
 int main(void) {
     printf("%d\\n", add(2, 3));
@@ -35,13 +32,13 @@ int main(void) {
     return 0;
 }
 `,
-    solution: `int add(int a, int b) {
+    solution: `int add(int a, int b);\n\nint add(int a, int b) {
     return a + b;
 }
 `,
     hints: {
       boilerplate: 'Starter code students see. Avoid unused parameters or variables: warnings are errors in this build.',
-      harness: 'harness.c. Includes the solution with #include "solution.c", prints results, and must exit with 0. Output is capped at 4096 bytes.',
+      harness: 'src/main.c. Declares candidate function prototypes and calls the separately compiled src/solution.c. Must exit with 0.',
       solution: 'Your reference solution. It runs through the harness once when you save, and that run must succeed.',
     },
   },

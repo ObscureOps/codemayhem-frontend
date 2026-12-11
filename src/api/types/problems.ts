@@ -6,7 +6,9 @@ export type Language = 'c' | 'java' | 'sql';
 // Backend language value stored on the `problems` table.
 export type ProblemLanguage = 'C' | 'Java' | 'SQLite';
 
-export const PROBLEM_LANGUAGES: ProblemLanguage[] = ['C', 'Java', 'SQLite'];
+// Only C is enabled for authoring until the deployed compiler workspace and
+// PocketBase judge hook are verified for the other editor languages.
+export const PROBLEM_LANGUAGES: ProblemLanguage[] = ['C'];
 export const DIFFICULTIES: Difficulty[] = ['Easy', 'Medium', 'Hard'];
 
 export const EDITOR_LANGUAGE: Record<ProblemLanguage, Language> = {
@@ -16,9 +18,9 @@ export const EDITOR_LANGUAGE: Record<ProblemLanguage, Language> = {
 };
 
 export interface ProblemSummary {
-  id: string; // bare UUID, safe for URLs
+  id: string; // PocketBase record id, URL-encoded by the API adapter
   title: string;
-  difficulty: Difficulty;
+  difficulty: Difficulty | null;
   language: ProblemLanguage;
   authorId: string | null;
   problemHash: string;
@@ -29,7 +31,9 @@ export interface Problem extends ProblemSummary {
   body: string;
   boilerplate: string;
   updatedAt: string;
-  // Present only when the viewer is the author (field-level permissions).
+  // The adapter currently projects these fields only into the author's UI.
+  // This is not field-level authorization: the deployed collection rule exposes
+  // them to all authenticated readers until the backend separates judge data.
   harness?: string;
   solution?: string;
 }
@@ -38,24 +42,12 @@ export interface Problem extends ProblemSummary {
 export interface RunResult {
   output: string;
   status: number;
-  reason?: 'compiler error' | 'program error';
 }
-
-export type RuntimeCause =
-  | 'blocked_syscall'
-  | 'cpu_time'
-  | 'killed'
-  | 'timeout'
-  | 'segfault'
-  | 'abort'
-  | 'file_size'
-  | 'exit_code';
 
 export type Verdict =
   | { kind: 'accepted'; solvedId: string }
-  | { kind: 'wrong_answer'; expected: RunResult; got: RunResult; truncated: boolean }
-  | { kind: 'compile_error'; got: RunResult }
-  | { kind: 'runtime_error'; got: RunResult; cause: RuntimeCause }
+  | { kind: 'wrong_answer'; got: RunResult; truncated: boolean }
+  | { kind: 'execution_error'; got: RunResult }
   | { kind: 'already_solved' }
   | { kind: 'invalid' }
   | { kind: 'unauthorized' }
@@ -69,7 +61,6 @@ export interface ProblemSubmitResponse {
 
 export interface CreateProblemInput {
   title: string;
-  difficulty: Difficulty;
   language: ProblemLanguage;
   body: string;
   boilerplate: string;
@@ -87,7 +78,6 @@ export interface UpdateProblemInput {
 // feed problem_hash, so editing them never marks earlier solves as outdated.
 export interface UpdateProblemMetaInput {
   title: string;
-  difficulty: Difficulty;
   body: string;
   boilerplate: string;
 }
@@ -97,28 +87,7 @@ export interface SolvedInfo {
   isPublic: boolean;
 }
 
-export interface CommunitySolution {
-  id: string;
-  userId: string;
-  solution: string;
-  problemHash: string;
-  createdAt: string;
-}
-
-export type MarkKind = 'liked' | 'bookmarked';
-
-export interface Marks {
-  liked: string[];
-  bookmarked: string[];
-}
-
 export interface Profile {
   username: string;
   createdAt: string;
-}
-
-export interface LeaderboardEntry {
-  userId: string
-  username: string
-  publicSolves: number
 }

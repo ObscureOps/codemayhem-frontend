@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Bookmark, Code2, Play, Send, Share2 } from 'lucide-react'
+import { ArrowRight, CheckCircle2, Code2, Play, Send } from 'lucide-react'
 import { Heading, Body, Mono } from '../design/typography'
 
 const steps = [
@@ -7,7 +7,7 @@ const steps = [
     number: '01',
     icon: Code2,
     title: 'Explore the problem set',
-    description: 'Open Problems to browse challenges. Each problem shows its language and difficulty. Open a challenge to read the statement and starter code.',
+    description: 'Open Problems to browse challenges. Each problem shows its language; difficulty metadata is not part of the deployed schema. Open a challenge to read the statement and starter code.',
     link: '/problems',
     action: 'BROWSE PROBLEMS',
   },
@@ -23,25 +23,17 @@ const steps = [
     number: '03',
     icon: Send,
     title: 'Submit your solution',
-    description: 'On a problem page, write your solution and submit it for the backend judge. The current judge responds synchronously with accepted or rejected results.',
+    description: 'Read the statement and prepare your solution in the editor. Submissions are temporarily disabled until the backend compiler integration is corrected.',
     link: '/problems',
     action: 'CHOOSE A PROBLEM',
   },
   {
     number: '04',
-    icon: Bookmark,
-    title: 'Keep track of problems',
-    description: 'Bookmark challenges to return to them later. Your latest editor attempt is saved separately from the judge result.',
+    icon: CheckCircle2,
+    title: 'Save your work in progress',
+    description: 'Your latest editor attempt is saved to your account separately from the solved record. Likes, bookmarks and public solutions are not currently available in the deployed backend.',
     link: '/problems',
     action: 'VIEW YOUR PROBLEMS',
-  },
-  {
-    number: '05',
-    icon: Share2,
-    title: 'Share a solved approach',
-    description: 'Where the problem page offers the option, make your solved solution public. Public solutions can be viewed by other signed-in users and contribute to the public-solve leaderboard.',
-    link: '/leaderboard',
-    action: 'VIEW LEADERBOARD',
   },
 ]
 
@@ -49,7 +41,7 @@ export default function TutorialPage() {
   return (
     <div className="space-y-8">
       <div className="space-y-2">
-        <Mono size="label" className="text-signal">CODEMAYHEM // FIELD GUIDE</Mono>
+        <Mono size="sm" className="text-signal">CODEMAYHEM // FIELD GUIDE</Mono>
         <Heading level={1}>Getting started</Heading>
         <Body className="max-w-2xl text-graphite">
           A practical walkthrough of the features currently connected to the CodeMayhem API and compiler.

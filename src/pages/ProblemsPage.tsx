@@ -1,45 +1,33 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bookmark, Heart, Plus } from 'lucide-react';
-import type { Difficulty, ProblemLanguage, ProblemSummary, SolvedInfo } from '../api/types/problems';
+import { Plus } from 'lucide-react';
+import type { ProblemLanguage, ProblemSummary, SolvedInfo } from '../api/types/problems';
 import { useProblemList, useUsernames } from '../features/problems/useProblemData';
-
-const difficultyColor: Record<Difficulty, string> = {
-  Easy: 'text-pass',
-  Medium: 'text-chalk',
-  Hard: 'text-fail',
-};
 
 const fieldClass =
   'border border-graphite bg-transparent px-3 py-2 font-mono text-sm text-chalk placeholder:text-graphite focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-signal';
 
 const NO_PROBLEMS: ProblemSummary[] = [];
 const NO_SOLVED: Record<string, SolvedInfo> = {};
-const COLUMNS = 'grid-cols-[1fr_7rem_4rem_5rem_7rem_3rem]';
+const COLUMNS = 'grid-cols-[1fr_7rem_4rem_5rem_7rem]';
 
 export default function ProblemsPage() {
   const list = useProblemList();
   const [query, setQuery] = useState('');
-  const [difficulty, setDifficulty] = useState<Difficulty | 'all'>('all');
   const [language, setLanguage] = useState<ProblemLanguage | 'all'>('all');
-  const [onlyBookmarked, setOnlyBookmarked] = useState(false);
 
   const all = list.status === 'ready' ? list.data.problems : NO_PROBLEMS;
   const solved = list.status === 'ready' ? list.data.solved : NO_SOLVED;
-  const liked = list.status === 'ready' ? list.data.liked : null;
-  const bookmarked = list.status === 'ready' ? list.data.bookmarked : null;
   const usernames = useUsernames(all.map((p) => p.authorId));
 
   const filtered = useMemo(
     () =>
       all.filter(
         (p) =>
-          (difficulty === 'all' || p.difficulty === difficulty) &&
           (language === 'all' || p.language === language) &&
-          (!onlyBookmarked || bookmarked?.has(p.id)) &&
           p.title.toLowerCase().includes(query.trim().toLowerCase()),
       ),
-    [all, bookmarked, difficulty, language, onlyBookmarked, query],
+    [all, language, query],
   );
 
   return (
@@ -74,25 +62,6 @@ export default function ProblemsPage() {
           <option value="Java">Java</option>
           <option value="SQLite">SQLite</option>
         </select>
-        <select
-          value={difficulty}
-          onChange={(e) => setDifficulty(e.target.value as Difficulty | 'all')}
-          aria-label="Filter by difficulty"
-          className={`${fieldClass} bg-[#070a0f]`}
-        >
-          <option value="all">all difficulties</option>
-          <option value="Easy">Easy</option>
-          <option value="Medium">Medium</option>
-          <option value="Hard">Hard</option>
-        </select>
-        <button
-          onClick={() => setOnlyBookmarked((v) => !v)}
-          aria-pressed={onlyBookmarked}
-          className={`${fieldClass} flex items-center gap-1.5 ${onlyBookmarked ? 'border-signal text-signal' : ''}`}
-        >
-          <Bookmark size={14} />
-          bookmarked
-        </button>
       </div>
 
       {list.status === 'loading' && <p className="font-mono text-sm text-graphite">loading problems...</p>}
@@ -104,9 +73,8 @@ export default function ProblemsPage() {
             <span>title</span>
             <span>author</span>
             <span>language</span>
-            <span>difficulty</span>
+            <span>difficulty*</span>
             <span>status</span>
-            <span />
           </div>
 
           {filtered.length === 0 ? (
@@ -115,7 +83,7 @@ export default function ProblemsPage() {
             <ul>
               {filtered.map((p) => {
                 const info = solved[p.id];
-                const status = !info ? '' : info.hash === p.problemHash ? 'solved' : 'older version';
+                const status = !info ? '' : !info.hash || info.hash === p.problemHash ? 'solved' : 'older version';
                 return (
                   <li key={p.id} className="border-b border-graphite/60">
                     <Link
@@ -127,13 +95,9 @@ export default function ProblemsPage() {
                         {p.authorId ? (usernames[p.authorId] ?? '') : ''}
                       </span>
                       <span className="font-mono text-sm text-graphite">{p.language}</span>
-                      <span className={`font-mono text-sm ${difficultyColor[p.difficulty]}`}>{p.difficulty}</span>
+                      <span className="font-mono text-xs text-graphite">{p.difficulty ?? '—'}</span>
                       <span className={`font-mono text-xs ${status === 'solved' ? 'text-pass' : 'text-graphite'}`}>
                         {status}
-                      </span>
-                      <span className="flex gap-1">
-                        {liked?.has(p.id) && <Heart size={13} className="text-fail" aria-label="liked" />}
-                        {bookmarked?.has(p.id) && <Bookmark size={13} className="text-signal" aria-label="bookmarked" />}
                       </span>
                     </Link>
                   </li>

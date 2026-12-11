@@ -1,9 +1,6 @@
-import { useState } from 'react';
 import type { ProblemLanguage, RunResult } from '../../api/types/problems';
-import { diffLines } from './diff';
-import { DiffView } from './DiffView';
 import type { SubmissionState } from './useProblemSubmissionFlow';
-import { CAUSE_TEXT, VERDICT_LABEL } from './verdict';
+import { VERDICT_LABEL } from './verdict';
 
 interface VerdictPanelProps {
   state: SubmissionState;
@@ -47,70 +44,30 @@ function Output({ text }: { text: string }) {
   );
 }
 
-function firstMismatch(expected: string, got: string) {
-  const e = expected.split('\n');
-  const g = got.split('\n');
-  for (let i = 0; i < Math.max(e.length, g.length); i++) {
-    if (e[i] !== g[i]) return { line: i + 1, expected: e[i], got: g[i] };
-  }
-  return null;
-}
-
 function WrongAnswerView({
-  expected,
   got,
   truncated,
   durationMs,
 }: {
-  expected: RunResult;
   got: RunResult;
   truncated: boolean;
   durationMs: number;
 }) {
-  const [showDiff, setShowDiff] = useState(false);
-  const mismatch = firstMismatch(expected.output, got.output);
-
-  if (showDiff) {
-    return <DiffView result={diffLines(got.output, expected.output)} onClose={() => setShowDiff(false)} />;
-  }
-
   return (
     <>
       <Header label={VERDICT_LABEL.wrong_answer} tone="fail" meta={seconds(durationMs)} />
       <div className="space-y-3 p-4">
-        {mismatch ? (
-          <>
-            <p className="font-mono text-xs text-graphite">First difference at line {mismatch.line}</p>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <p className="mb-1 font-mono text-xs text-graphite">expected</p>
-                <Output text={mismatch.expected ?? ''} />
-              </div>
-              <div>
-                <p className="mb-1 font-mono text-xs text-graphite">your output</p>
-                <Output text={mismatch.got ?? ''} />
-              </div>
-            </div>
-          </>
-        ) : (
-          <p className="font-mono text-sm text-chalk">
-            The output text matches, but the exit status differs (expected {expected.status}, got {got.status}).
-          </p>
-        )}
-
+        <p className="font-mono text-sm text-chalk">
+          Your program ran, but its output did not match the hidden reference result.
+        </p>
+        <div>
+          <p className="mb-1 font-mono text-xs text-graphite">your output</p>
+          <Output text={got.output} />
+        </div>
         {truncated && (
           <p className="font-mono text-xs text-graphite">
-            Output is capped at 4096 bytes. Very long output may be cut off before the real difference.
+            Your output is capped at 4096 bytes.
           </p>
-        )}
-
-        {mismatch && (
-          <button
-            onClick={() => setShowDiff(true)}
-            className="font-mono text-xs text-graphite underline hover:text-chalk focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-signal"
-          >
-            see full diff (reveals the entire expected output)
-          </button>
         )}
       </div>
     </>
@@ -154,28 +111,19 @@ export function VerdictPanel({ state, elapsed, language, onSolveAgain, solveAgai
 
       {verdict.kind === 'wrong_answer' && (
         <WrongAnswerView
-          expected={verdict.expected}
           got={verdict.got}
           truncated={verdict.truncated}
           durationMs={durationMs}
         />
       )}
 
-      {verdict.kind === 'compile_error' && (
+      {verdict.kind === 'execution_error' && (
         <>
-          <Header label={VERDICT_LABEL.compile_error} tone="fail" meta={meta} />
+          <Header label={VERDICT_LABEL.execution_error} tone="fail" meta={`exit ${verdict.got.status} · ${meta}`} />
           <div className="space-y-3 p-4">
-            <Output text={verdict.got.output} />
-            <p className="font-mono text-xs text-graphite">{TIPS[language]}</p>
-          </div>
-        </>
-      )}
-
-      {verdict.kind === 'runtime_error' && (
-        <>
-          <Header label={VERDICT_LABEL.runtime_error} tone="fail" meta={`exit ${verdict.got.status} · ${meta}`} />
-          <div className="space-y-3 p-4">
-            <p className="font-mono text-sm text-chalk">{CAUSE_TEXT[verdict.cause]}</p>
+            <p className="font-mono text-sm text-chalk">
+              The backend reports a non-zero process exit, but its response does not distinguish a compiler error from a runtime failure.
+            </p>
             <Output text={verdict.got.output} />
           </div>
         </>

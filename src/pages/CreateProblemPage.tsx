@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { apiClient } from '../api/client';
+import { PROBLEM_JUDGING_AVAILABLE } from '../api/capabilities';
 import {
-  DIFFICULTIES,
   EDITOR_LANGUAGE,
   PROBLEM_LANGUAGES,
-  type Difficulty,
   type ProblemLanguage,
 } from '../api/types/problems';
 import { AuthoringNotice } from '../features/problems/AuthoringNotice';
@@ -18,7 +17,7 @@ type Phase =
   | { kind: 'submitting'; startedAt: number }
   | { kind: 'done'; result: AuthoringResult };
 
-// Authoring is C only for now. Java and SQLite stay visible but disabled.
+// C is available for preparing a local draft; publishing stays disabled until backend judging is safe. Java and SQLite are not configured.
 const ENABLED: ProblemLanguage[] = ['C'];
 
 const fieldClass =
@@ -32,13 +31,11 @@ const sameAsTemplate = (code: ProblemTemplate, template: ProblemTemplate) =>
 export default function CreateProblemPage() {
   const navigate = useNavigate();
   const [language, setLanguage] = useState<ProblemLanguage>('C');
-  const [difficulty, setDifficulty] = useState<Difficulty>('Easy');
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [code, setCode] = useState<ProblemTemplate>(TEMPLATES.C);
   const [version, setVersion] = useState(0);
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' });
-  const [formError, setFormError] = useState<string | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const inFlight = useRef(false);
 
@@ -76,23 +73,12 @@ export default function CreateProblemPage() {
   const submitting = phase.kind === 'submitting';
 
   const handleCreate = async () => {
-    if (inFlight.current) return;
-    setFormError(null);
+    if (!PROBLEM_JUDGING_AVAILABLE || inFlight.current) return;
 
     const complete =
       title.trim() && body.trim() && code.boilerplate.trim() && code.harness.trim() && code.solution.trim();
     if (!complete) {
       setPhase({ kind: 'done', result: { kind: 'incomplete' } });
-      return;
-    }
-
-    // A C harness that never includes the student's file would accept every
-    // submission, because it would always run the same code.
-    if (language === 'C' && !/#\s*include\s*"solution\.c"/.test(code.harness)) {
-      setPhase({ kind: 'idle' });
-      setFormError(
-        'The harness must contain #include "solution.c". Without it, the harness never runs the student\'s code and every submission would be accepted.',
-      );
       return;
     }
 
@@ -104,7 +90,6 @@ export default function CreateProblemPage() {
     try {
       const res = await apiClient.problems.create({
         title: title.trim(),
-        difficulty,
         language,
         body,
         boilerplate: code.boilerplate,
@@ -130,19 +115,16 @@ export default function CreateProblemPage() {
         </Link>
         <h1 className="mt-2 font-display text-2xl text-chalk">New problem</h1>
         <p className="mt-2 max-w-2xl font-body text-sm text-graphite">
-          Students see the title, description and starter code. The harness and reference solution stay hidden. On
-          save, the server runs the harness with your reference solution, and the problem is only published if that
-          run succeeds. Title and language together must be unique.
+          Students see the title, description and starter code. The harness and reference solution are judge data.
+          Publishing stays disabled until the backend compiler integration can build the configured workspace and
+          compare submitted output against the reference output. Title and language together must be unique.
         </p>
         <p className="mt-2 max-w-2xl font-body text-sm text-graphite">
-          How a C problem works: students write functions, not <code className="font-mono">main</code>. Your harness
-          has the <code className="font-mono">main</code>, includes their file with{' '}
-          <code className="font-mono">#include "solution.c"</code>, calls their functions and prints results. A
-          submission is accepted when its printed output matches the reference solution's output exactly.
+          C problem drafts can be prepared, but publishing remains off until the updated protected hook, C workspace assumptions, and output comparison pass staging tests.
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-[1fr_10rem_10rem]">
+      <div className="grid gap-4 md:grid-cols-[1fr_10rem]">
         <label className="block">
           <span className="mb-1 block font-mono text-xs text-graphite">title</span>
           <input value={title} onChange={(e) => setTitle(e.target.value)} className={fieldClass} placeholder="Add Two Numbers" />
@@ -158,18 +140,6 @@ export default function CreateProblemPage() {
               <option key={l} value={l} disabled={!ENABLED.includes(l)}>
                 {ENABLED.includes(l) ? l : `${l} (soon)`}
               </option>
-            ))}
-          </select>
-        </label>
-        <label className="block">
-          <span className="mb-1 block font-mono text-xs text-graphite">difficulty</span>
-          <select
-            value={difficulty}
-            onChange={(e) => setDifficulty(e.target.value as Difficulty)}
-            className={`${fieldClass} bg-[#070a0f]`}
-          >
-            {DIFFICULTIES.map((d) => (
-              <option key={d} value={d}>{d}</option>
             ))}
           </select>
         </label>
@@ -201,9 +171,9 @@ export default function CreateProblemPage() {
         </div>
       </div>
 
-      {formError && (
-        <p role="alert" className="border border-fail px-4 py-3 font-mono text-sm text-fail">
-          {formError}
+      {!PROBLEM_JUDGING_AVAILABLE && (
+        <p role="status" className="border border-[#b58b38]/40 bg-[#b58b38]/5 px-4 py-3 font-mono text-xs leading-5 text-[#d6b46a]">
+          Publishing remains disabled until the updated protected hook, C workspace layout, and reference-output comparison are verified against the deployed PocketBase and compiler services.
         </p>
       )}
 
@@ -211,7 +181,7 @@ export default function CreateProblemPage() {
 
       <button
         onClick={() => void handleCreate()}
-        disabled={submitting}
+        disabled={!PROBLEM_JUDGING_AVAILABLE || submitting}
         className="border border-signal px-5 py-2 font-mono text-sm text-signal transition-colors hover:bg-signal hover:text-ink disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
       >
         {submitting ? `[ checking solution ${(elapsed / 1000).toFixed(1)}s ]` : '[ publish problem ]'}

@@ -1,23 +1,10 @@
+import type { AuthSession, LogoutResponse } from './auth'
 import type {
-  AuthSession,
-  ChangeEmailResponse,
-  ChangePasswordResponse,
-  LogoutResponse,
-  OtpRequest,
-  OtpResponse,
-  SigninResponse,
-  SignupResponse,
-} from './auth'
-import type {
-  CommunitySolution,
   CreateProblemInput,
-  Marks,
-  MarkKind,
   Problem,
   ProblemSubmitResponse,
   ProblemSummary,
   Profile,
-  LeaderboardEntry,
   SolvedInfo,
   UpdateProblemInput,
   UpdateProblemMetaInput,
@@ -25,33 +12,11 @@ import type {
 
 export interface ApiClient {
   auth: {
-    requestOtp(req: OtpRequest): Promise<OtpResponse>
-
-    signup(req: {
-      email: string
-      otp: string
-      pass: string
-      username: string
-    }): Promise<SignupResponse>
-
-    signin(req: { email: string; pass: string }): Promise<SigninResponse>
-
-    changePassword(req: { pass: string; otp: string }): Promise<ChangePasswordResponse>
-
-    resetPassword(req: { email: string; otp: string; pass: string }): Promise<ChangePasswordResponse>
-
-    changeEmail(req: {
-      email: string
-      otpOld: string
-      otpNew: string
-    }): Promise<ChangeEmailResponse>
-
     logout(): Promise<LogoutResponse>
 
     getSession(): Promise<AuthSession | null>
     setSession(session: AuthSession, persist: boolean): Promise<void>
     clearSession(): Promise<void>
-    updateSessionEmail(email: string): Promise<void>
   }
 
   problems: {
@@ -70,12 +35,6 @@ export interface ApiClient {
     saveAttempt(id: string, solution: string): Promise<void>
     getAttempt(id: string): Promise<string | null>
 
-    setPublic(id: string, isPublic: boolean): Promise<void>
-    community(id: string): Promise<CommunitySolution[]>
-    leaderboard(): Promise<LeaderboardEntry[]>
-
-    marks(): Promise<Marks>
-    setMark(kind: MarkKind, id: string, on: boolean): Promise<void>
   }
 
   profiles: {

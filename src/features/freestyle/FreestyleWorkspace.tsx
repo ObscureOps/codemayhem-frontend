@@ -3,6 +3,11 @@ import { Download, FileCode2, FileInput, FilePlus2, FolderOpen, Pencil, Trash2 }
 
 type WorkspaceFile = { name: string; content: string }
 
+// Compiler requests are capped at 16 KiB including JSON overhead. Keep the
+// workspace payload below that limit so imported files fail in the UI, not at
+// the compiler gateway.
+const MAX_WORKSPACE_BYTES = 12 * 1024
+
 type Props = {
   files: WorkspaceFile[]
   activeFile: string
@@ -23,7 +28,7 @@ function validPath(value: string): boolean {
 }
 
 async function readFiles(fileList: FileList | File[]): Promise<WorkspaceFile[]> {
-  const accepted = Array.from(fileList).filter((file) => file.size <= 2_000_000)
+  const accepted = Array.from(fileList).filter((file) => file.size <= MAX_WORKSPACE_BYTES)
   return Promise.all(accepted.map(async (file) => {
     const relative = 'webkitRelativePath' in file && file.webkitRelativePath
       ? file.webkitRelativePath
@@ -57,7 +62,14 @@ export function FreestyleWorkspace({ files, activeFile, onSelect, onAdd, onImpor
       if (validPath(entry.name)) unique.set(entry.name, entry)
     }
     if (!unique.size) {
-      setMessage('No supported files found. Use relative paths and files under 2 MB.')
+      setMessage('No supported files found. Use relative paths and keep each file under 12 KB.')
+      return
+    }
+    const replacedNames = new Set(unique.keys())
+    const nextFiles = [...files.filter((file) => !replacedNames.has(file.name)), ...unique.values()]
+    const totalBytes = nextFiles.reduce((total, file) => total + new TextEncoder().encode(file.content).byteLength, 0)
+    if (totalBytes > MAX_WORKSPACE_BYTES) {
+      setMessage('This workspace exceeds the 12 KB compiler request budget. Remove files or reduce their contents before importing.')
       return
     }
     onImport([...unique.values()])
@@ -144,7 +156,7 @@ export function FreestyleWorkspace({ files, activeFile, onSelect, onAdd, onImpor
       {message && <p role="status" className="px-4 pb-3 text-[10px] leading-4 text-white/55">{message}</p>}
       <div className="border-t border-white/10 px-4 py-4">
         <p className="font-mono text-[10px] text-white/35">WORKSPACE NOTES</p>
-        <p className="mt-2 text-[10px] leading-4 text-white/40">Drop files or folders here. Imported files replace same-path files. Files larger than 2 MB are skipped.</p>
+        <p className="mt-2 text-[10px] leading-4 text-white/40">Drop files or folders here. Imported files replace same-path files. The complete workspace must stay under 12 KB to fit the compiler request limit.</p>
       </div>
     </aside>
   )
