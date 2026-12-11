@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { ProblemLanguage, RunResult } from '../../api/types/problems';
 import type { SubmissionState } from './useProblemSubmissionFlow';
 import { VERDICT_LABEL } from './verdict';
