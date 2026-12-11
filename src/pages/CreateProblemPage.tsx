@@ -120,9 +120,7 @@ export default function CreateProblemPage() {
           compare submitted output against the reference output. Title and language together must be unique.
         </p>
         <p className="mt-2 max-w-2xl font-body text-sm text-graphite">
-          C problem drafts can be prepared, but are not safe to publish: the deployed compiler hook does not currently construct
-          the C workspace expected by the authoring templates, and its solved validation does not compare candidate
-          output with the reference output.
+          C problem drafts can be prepared, but publishing remains off until the updated protected hook, C workspace assumptions, and output comparison pass staging tests.
         </p>
       </div>
 
