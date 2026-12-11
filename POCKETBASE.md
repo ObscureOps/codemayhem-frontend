@@ -133,3 +133,18 @@ A deployable PocketBase JSVM hook and migration are now included in this reposit
 The migration creates a locked `problem_judges` collection, copies existing `harness` and `solution` values into it, removes those fields from `problems`, and locks direct CRUD access to `problems`. The hook adds authenticated field-whitelisting read routes plus author-only create/judge-update routes and a submit route that compares candidate output with the stored reference output.
 
 **Do not activate without a database backup and staging test.** The migration is intentionally not reversible automatically because a rollback that restores public judge fields would recreate the confidentiality vulnerability. The current frontend still needs to be switched from direct collection calls to these custom routes before the migration is enabled. The hook/migration have not been executed against the live PocketBase version or compiler.
+
+
+## Current deployment path (supersedes the earlier migration proposal)
+
+The project owner explicitly requires the **PocketBase Admin UI → Settings → Import collections** workflow. Do not use `pb_migrations` for this setup. The repository's former migration file is not part of the deployment procedure.
+
+- Import `problem_judges` with **Merge with the existing collections** enabled. Confirm the import preview adds only `problem_judges`; never apply a preview that deletes existing or system collections.
+- Verify the new collection's five API rules are locked/null and its unique index is on `problem`.
+- Copy existing judge values from `problems` to `problem_judges` before deleting the old `harness` and `solution` fields.
+- Then remove those two fields from `problems` and lock all five direct API rules in the Admin UI.
+- Install only `backend/pocketbase/pb_hooks/codemayhem.pb.js` in the PocketBase server's `pb_hooks` directory and restart PocketBase.
+
+The hook now exposes authenticated routes for list/detail/create, metadata update, judge update, delete, and submit. The detail route includes judge fields only when the authenticated user is the problem author. The frontend adapter has been changed to use those protected routes for problem operations. Attempt and solved records continue to use their existing owner-scoped collections.
+
+**Do not lock the `problems` collection until the updated hook is installed and the updated frontend is deployed.** Otherwise the current production frontend will lose access. The export shared by the owner still showed `harness` and `solution` on `problems`, with authenticated list/view rules; those fields/rules must be changed manually after verifying that judge data has been copied successfully.
