@@ -6,7 +6,9 @@ export type Language = 'c' | 'java' | 'sql';
 // Backend language value stored on the `problems` table.
 export type ProblemLanguage = 'C' | 'Java' | 'SQLite';
 
-export const PROBLEM_LANGUAGES: ProblemLanguage[] = ['C', 'Java', 'SQLite'];
+// Only C is enabled for authoring until the deployed compiler workspace and
+// PocketBase judge hook are verified for the other editor languages.
+export const PROBLEM_LANGUAGES: ProblemLanguage[] = ['C'];
 export const DIFFICULTIES: Difficulty[] = ['Easy', 'Medium', 'Hard'];
 
 export const EDITOR_LANGUAGE: Record<ProblemLanguage, Language> = {
