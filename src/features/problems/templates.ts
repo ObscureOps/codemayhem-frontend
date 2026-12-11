@@ -13,7 +13,7 @@ export interface ProblemTemplate {
 // candidate symbols rather than including solution.c directly.
 export const TEMPLATES: Record<ProblemLanguage, ProblemTemplate> = {
   C: {
-    boilerplate: `int add(int a, int b) {
+    boilerplate: `int add(int a, int b);\n\nint add(int a, int b) {
     /* write your code here */
     (void)a;
     (void)b;
@@ -32,7 +32,7 @@ int main(void) {
     return 0;
 }
 `,
-    solution: `int add(int a, int b) {
+    solution: `int add(int a, int b);\n\nint add(int a, int b) {
     return a + b;
 }
 `,
