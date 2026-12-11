@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useReducer, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useReducer, type ReactNode } from 'react'
 import { apiClient } from '../api/client'
 import type { AuthSession } from '../api/types/auth'
 
@@ -47,16 +47,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  async function signIn(user: AuthSession, persist = true) {
+  const signIn = useCallback(async (user: AuthSession, persist = true) => {
     await apiClient.auth.setSession(user, persist)
     dispatch({ type: 'signed_in', user })
-  }
+  }, [])
 
-  async function signOut() {
+  const signOut = useCallback(async () => {
     await apiClient.auth.logout()
     await apiClient.auth.clearSession()
     dispatch({ type: 'signed_out' })
-  }
+  }, [])
 
   return (
     <AuthContext.Provider value={{ ...state, signIn, signOut }}>
