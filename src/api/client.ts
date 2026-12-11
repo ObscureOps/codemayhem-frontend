@@ -50,7 +50,8 @@ async function request<T>(path: string, init: RequestInit = {}, authenticated = 
 }
 
 function mapProblem(row: PbRecord): Problem {
-  const language = String(row.language ?? 'C') as ProblemSummary['language']
+  const rawLanguage = String(row.language ?? 'C')
+  const language = (rawLanguage.toLowerCase() === 'c' ? 'C' : rawLanguage) as ProblemSummary['language']
   const createdAt = String(row.created ?? '')
   const authorId = typeof row.author === 'string' ? row.author : null
   const isAuthor = !!authorId && authorId === readSession()?.record.id
