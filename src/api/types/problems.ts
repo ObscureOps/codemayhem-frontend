@@ -44,7 +44,7 @@ export interface RunResult {
 
 export type Verdict =
   | { kind: 'accepted'; solvedId: string }
-  | { kind: 'wrong_answer'; expected: RunResult; got: RunResult; truncated: boolean }
+  | { kind: 'wrong_answer'; got: RunResult; truncated: boolean }
   | { kind: 'execution_error'; got: RunResult }
   | { kind: 'already_solved' }
   | { kind: 'invalid' }
