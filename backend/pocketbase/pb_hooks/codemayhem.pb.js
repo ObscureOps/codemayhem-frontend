@@ -144,9 +144,9 @@ routerAdd("DELETE", "/api/codemayhem/problems/{id}", (e) => {
 
   // Remove dependent user records explicitly because solved.problem is not
   // configured for cascade deletion in the current collection schema.
-  const attempted = $app.findRecordsByFilter("attempted", "problem = {:problem}", { problem: problem.id });
+  const attempted = $app.findRecordsByFilter("attempted", "problem = {:problem}", "", 0, 0, { problem: problem.id });
   for (const record of attempted) $app.delete(record);
-  const solved = $app.findRecordsByFilter("solved", "problem = {:problem}", { problem: problem.id });
+  const solved = $app.findRecordsByFilter("solved", "problem = {:problem}", "", 0, 0, { problem: problem.id });
   for (const record of solved) $app.delete(record);
   const judge = cmFindJudge(problem.id);
   $app.delete(judge);
