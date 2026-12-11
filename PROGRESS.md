@@ -6,6 +6,8 @@ Last updated: 2026-12-11
 
 **Next-chat instructions:** Start with [`NEXT_CHAT_HANDOFF.md`](./NEXT_CHAT_HANDOFF.md). It contains the required fresh-audit checklist, branch/ownership rules, current progress estimates, prioritized gaps, and verification boundaries.
 
+**Backend implementation specification:** [`BACKEND_IMPLEMENTATION_HANDOFF.md`](./BACKEND_IMPLEMENTATION_HANDOFF.md) contains the current-hook/client/compiler findings, supplied collection-rule baseline, proposed backend JS draft, API/error contracts, rate-limit design, migration sequence, tests, release gates, and unverified assumptions. Backend owner must review/adapt it; it is not deployed.
+
 **Status: frontend changes committed to `fix/production-hardening`; CI and integration verification pending.**
 
 ### Implemented in this branch
