@@ -285,6 +285,7 @@ a { color: inherit; text-decoration: none; }
 .add-file-trigger:hover { color: var(--accent); }
 .editor-language { align-self: center; margin: 0 10px; color: var(--quiet); font: 8px "JetBrains Mono",monospace; text-transform: uppercase; }
 .monaco-host { min-width: 0; background: #1e1e1e; }
+.editor-loading { min-height: 430px; display: flex; align-items: center; justify-content: center; gap: 10px; color: #969cad; background: #1e1e1e; font-size: 10px; }
 .stdin-panel { padding: 11px 13px 12px; border-top: 1px solid var(--line); background: var(--surface-2); }
 .stdin-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
 .stdin-heading span { display: inline-flex; align-items: center; gap: 7px; color: var(--ink-soft); font-size: 9px; font-weight: 650; }

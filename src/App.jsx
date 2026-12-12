@@ -1,10 +1,9 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, lazy, Suspense, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, NavLink, Outlet, Route, Routes, Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import Editor from "@monaco-editor/react";
 import * as Dialog from "@radix-ui/react-dialog";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { motion } from "motion/react";
@@ -20,6 +19,8 @@ import {
   encodeWorkspace, friendlyError, getCompilerInfo, getMyAttempt, getMyRecords,
   getProblemList, pb, problemFields, runCompiler
 } from "./backend";
+
+const Editor = lazy(() => import("@monaco-editor/react"));
 
 const AuthContext = createContext(null);
 const ThemeContext = createContext(null);
@@ -50,7 +51,7 @@ export default function App() {
   useEffect(() => {
     if (!user) return;
     setTheme(user.colorscheme === "light" ? "light" : "dark");
-  }, [user?.id, user?.colorscheme]);
+  }, [user]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -559,6 +560,7 @@ function ProblemPage() {
               <span className="editor-language">{languageNames[record.language] || record.language}</span>
             </div>
             <div className="monaco-host">
+            <Suspense fallback={<div className="editor-loading"><span className="spinner" /> Loading code editor…</div>}>
               <Editor
                 height="430px"
                 path={activeFile}
@@ -576,6 +578,7 @@ function ProblemPage() {
                   suggestOnTriggerCharacters: true
                 }}
               />
+            </Suspense>
             </div>
             <div className="stdin-panel">
               <div className="stdin-heading"><span><Terminal size={14} /> {isSqlite ? "SQL query" : "Standard input"}</span><small>{isSqlite ? "The SQL editor content is sent as input" : "Optional · passed to stdin"}</small></div>
