@@ -1,0 +1,1330 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+languages/
+  bash.jsonnet
+  c.jsonnet
+  cpp.jsonnet
+  js.jsonnet
+  php.jsonnet
+  python.jsonnet
+  sqlite.jsonnet
+compilerms.libsonnet
+config.jsonnet
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="languages/bash.jsonnet">
+local compilerms = import '../compilerms.libsonnet';
+
+{
+  allowedFiles: ['*.sh'],
+
+  toolchain: {
+    bash: {
+      name: '/usr/bin/bash',
+      args: ['--version'],
+    },
+  },
+
+  tests: {
+    nothing: {
+      input: '',
+      output: '',
+      files: { 'main.sh': '' },
+    },
+
+    hello: {
+      input: '',
+      output: 'Hello World!\n',
+      files: { 'main.sh': 'echo "Hello World!"' },
+    },
+
+    input: {
+      input: 'Hello World!\n',
+      output: 'Hello World!\n',
+      files: { 'main.sh': 'read greeting\necho "$greeting"' },
+    },
+
+    source: {
+      input: '',
+      output: 'Hello World!\n',
+
+      files: {
+        'hello.sh': 'echo "Hello World!"',
+        'main.sh': 'source /rodir/hello.sh',
+      },
+    },
+  },
+
+  compiler: null,
+
+  program: compilerms.MkStep({
+    shliteEnvs: ['PATH'],
+    maxBytesInput: 8 << 10,
+    maxBytesOutput: 16 << 10,
+
+    systemdRunFlags: std.flattenArrays([
+      ['--property', 'BindPaths={{ COMPILERMS_RUNDIR }}:/rundir'],
+      ['--property', 'BindReadOnlyPaths=' + self.args[0]],
+      ['--property', 'BindReadOnlyPaths=/lib'],
+      ['--property', 'BindReadOnlyPaths=/lib64'],
+      ['--property', 'BindReadOnlyPaths=/usr/lib'],
+      ['--property', 'BindReadOnlyPaths=/usr/lib64'],
+      ['--property', 'BindReadOnlyPaths={{ COMPILERMS_RODIR }}:/rodir'],
+      ['--property', 'Environment=PATH=/usr/bin'],
+      ['--property', 'WorkingDirectory=/rundir'],
+      ['--property', |||
+        SystemCallFilter=
+          access
+          arch_prctl
+          brk
+          clone
+          close
+          connect
+          execve
+          fcntl
+          fstat
+          futex
+          getcwd
+          getegid
+          geteuid
+          getgid
+          getpgrp
+          getpid
+          getppid
+          getrandom
+          gettid
+          getuid
+          ioctl
+          lseek
+          madvise
+          mmap
+          mprotect
+          nanosleep
+          newfstatat
+          openat
+          pidfd_open
+          pidfd_send_signal
+          pipe2
+          prctl
+          pread64
+          prlimit64
+          read
+          rseq
+          rt_sigaction
+          rt_sigprocmask
+          rt_sigreturn
+          sched_getaffinity
+          set_robust_list
+          set_tid_address
+          sigaltstack
+          socket
+          uname
+          wait4
+          waitid
+          write
+      |||],
+    ]),
+
+    args: [
+      '/usr/bin/bash',
+      '--noprofile',
+      '--norc',
+      '/rodir/main.sh',
+    ],
+  }),
+}
+</file>
+
+<file path="languages/c.jsonnet">
+local compilerms = import '../compilerms.libsonnet';
+
+{
+  allowedFiles: ['src/*.c', 'include/*.h'],
+
+  toolchain: {
+    as: {
+      name: '/usr/bin/as',
+      args: ['--version'],
+    },
+
+    gcc: {
+      name: '/usr/bin/gcc',
+      args: ['--version'],
+    },
+
+    ldd: {
+      name: '/usr/bin/ldd',
+      args: ['--version'],
+    },
+  },
+
+  tests: {
+    nothing: {
+      input: '',
+      output: '',
+      files: { 'src/main.c': 'int main(void) { return 0; }' },
+    },
+
+    hello: {
+      input: '',
+      output: 'Hello World!\n',
+
+      files: {
+        'src/main.c': |||
+          #include <stdio.h>
+
+          int main(void) {
+            puts("Hello World!");
+
+            return 0;
+          }
+        |||,
+      },
+    },
+
+    header: {
+      input: '4\n',
+      output: 'Hello Number 4!\n',
+
+      files: {
+        'include/hello.h': |||
+          #include <stdio.h>
+          #include <stdlib.h>
+
+          void hello(void);
+
+          void hello(void) {
+            int n;
+
+            if (scanf("%d", &n) != 1) {
+              exit(1);
+            }
+
+            printf("Hello Number %d!\n", n);
+          }
+        |||,
+
+        'src/main.c': |||
+          #include "hello.h"
+
+          int main(void) {
+            hello();
+
+            return 0;
+          }
+        |||,
+      },
+    },
+  },
+
+  compiler: compilerms.MkStep({
+    shliteEnvs: ['PATH'],
+    maxBytesInput: 0,
+    maxBytesOutput: 8 << 10,
+
+    systemdRunFlags: std.flattenArrays([
+      ['--property', 'BindPaths={{ COMPILERMS_RUNDIR }}:/rundir'],
+      ['--property', 'BindReadOnlyPaths=' + self.args[0]],
+      ['--property', 'BindReadOnlyPaths=/lib'],
+      ['--property', 'BindReadOnlyPaths=/lib64'],
+      ['--property', 'BindReadOnlyPaths=/usr/bin/as'],
+      ['--property', 'BindReadOnlyPaths=/usr/bin/ld'],
+      ['--property', 'BindReadOnlyPaths=/usr/include'],
+      ['--property', 'BindReadOnlyPaths=/usr/lib'],
+      ['--property', 'BindReadOnlyPaths=/usr/lib64'],
+      ['--property', 'BindReadOnlyPaths=/usr/libexec/gcc'],
+      ['--property', 'BindReadOnlyPaths={{ COMPILERMS_RODIR }}:/rodir'],
+      ['--property', 'Environment=PATH=/usr/bin'],
+      ['--property', 'WorkingDirectory=/rodir'],
+      ['--property', |||
+        SystemCallFilter=
+          access
+          arch_prctl
+          brk
+          chmod
+          clone
+          clone3
+          close
+          epoll_create1
+          epoll_ctl
+          epoll_pwait
+          eventfd2
+          execve
+          faccessat2
+          fcntl
+          fstat
+          futex
+          getcwd
+          getdents64
+          getpid
+          getppid
+          getrandom
+          getrusage
+          gettid
+          ioctl
+          lseek
+          madvise
+          mmap
+          mprotect
+          munmap
+          nanosleep
+          newfstatat
+          openat
+          pidfd_open
+          pidfd_send_signal
+          pipe2
+          prctl
+          pread64
+          prlimit64
+          read
+          readlink
+          rseq
+          rt_sigaction
+          rt_sigprocmask
+          rt_sigreturn
+          sched_getaffinity
+          set_robust_list
+          set_tid_address
+          sigaltstack
+          sysinfo
+          umask
+          unlink
+          wait4
+          waitid
+          write
+      |||],
+    ]),
+
+    args: std.flattenArrays([
+      ['/usr/bin/gcc'],
+      ['-D_FORTIFY_SOURCE=3'],
+      ['-I', '/rodir/include'],
+      ['-O2'],
+      ['-Wall'],
+      ['-Walloc-zero'],
+      ['-Walloca'],
+      ['-Warray-bounds=2'],
+      ['-Wbad-function-cast'],
+      ['-Wcast-qual'],
+      ['-Wconversion'],
+      ['-Wdouble-promotion'],
+      ['-Wduplicated-branches'],
+      ['-Wduplicated-cond'],
+      ['-Wenum-conversion'],
+      ['-Werror'],
+      ['-Wextra'],
+      ['-Wformat-overflow=2'],
+      ['-Wformat-truncation=2'],
+      ['-Wformat=2'],
+      ['-Wimplicit-fallthrough=5'],
+      ['-Wjump-misses-init'],
+      ['-Wl,-z,noexecstack'],
+      ['-Wl,-z,now'],
+      ['-Wl,-z,relro'],
+      ['-Wlogical-op'],
+      ['-Wmissing-declarations'],
+      ['-Wmissing-prototypes'],
+      ['-Wmissing-variable-declarations'],
+      ['-Wnull-dereference'],
+      ['-Wold-style-declaration'],
+      ['-Wold-style-definition'],
+      ['-Wpedantic'],
+      ['-Wpointer-arith'],
+      ['-Wpointer-sign'],
+      ['-Wshadow'],
+      ['-Wsign-conversion'],
+      ['-Wstack-protector'],
+      ['-Wstrict-prototypes'],
+      ['-Wswitch-enum'],
+      ['-Wundef'],
+      ['-Wvla'],
+      ['-Wvla-parameter'],
+      ['-Wwrite-strings'],
+      ['-fPIE'],
+      ['-fanalyzer'],
+      ['-fno-omit-frame-pointer'],
+      ['-fno-sanitize-recover=all'],
+      ['-fsanitize=undefined'],
+      ['-fstack-clash-protection'],
+      ['-fstack-protector-strong'],
+      ['-g'],
+      ['-lm'],
+      ['-o', '/rundir/program'],
+      ['-pie'],
+      ['-std=c23'],
+      ['/rodir/src/*'],
+    ]),
+  }),
+
+  program: compilerms.MkStep({
+    shliteEnvs: [],
+    maxBytesInput: 8 << 10,
+    maxBytesOutput: 8 << 10,
+    args: ['/rundir/program'],
+
+    systemdRunFlags: std.flattenArrays([
+      ['--property', 'BindReadOnlyPaths=/lib'],
+      ['--property', 'BindReadOnlyPaths=/lib64'],
+      ['--property', 'BindReadOnlyPaths=/usr/lib'],
+      ['--property', 'BindReadOnlyPaths=/usr/lib64'],
+      ['--property', 'BindReadOnlyPaths={{ COMPILERMS_RUNDIR }}:/rundir'],
+      ['--property', 'WorkingDirectory=/rundir'],
+      ['--property', |||
+        SystemCallFilter=
+          access
+          arch_prctl
+          brk
+          clone
+          close
+          execve
+          fcntl
+          fstat
+          futex
+          getpid
+          getppid
+          getrandom
+          gettid
+          madvise
+          mmap
+          mprotect
+          nanosleep
+          newfstatat
+          openat
+          pidfd_open
+          pidfd_send_signal
+          pipe2
+          prctl
+          pread64
+          prlimit64
+          read
+          rseq
+          rt_sigaction
+          rt_sigprocmask
+          rt_sigreturn
+          sched_getaffinity
+          set_robust_list
+          set_tid_address
+          sigaltstack
+          waitid
+      |||],
+    ]),
+  }),
+}
+</file>
+
+<file path="languages/cpp.jsonnet">
+local compilerms = import '../compilerms.libsonnet';
+
+{
+  allowedFiles: ['src/*.cpp', 'include/*.hpp'],
+
+  toolchain: {
+    as: {
+      name: '/usr/bin/as',
+      args: ['--version'],
+    },
+
+    gpp: {
+      name: '/usr/bin/g++',
+      args: ['--version'],
+    },
+
+    ldd: {
+      name: '/usr/bin/ldd',
+      args: ['--version'],
+    },
+  },
+
+  tests: {
+    nothing: {
+      input: '',
+      output: '',
+      files: { 'src/main.cpp': 'int main(void) { return 0; }' },
+    },
+
+    hello: {
+      input: '',
+      output: 'Hello World!\n',
+
+      files: {
+        'src/main.cpp': |||
+          #include <iostream>
+
+          int main() {
+            std::cout << "Hello World!" << std::endl;
+
+            return 0;
+          }
+        |||,
+      },
+    },
+
+    header: {
+      input: '4\n',
+      output: 'Hello Number 4!\n',
+
+      files: {
+        'include/hello.hpp': |||
+          #include <cstdlib>
+          #include <iostream>
+
+          void hello();
+
+          void hello() {
+            int n;
+
+            if (!(std::cin >> n)) {
+              std::exit(1);
+            }
+
+            std::cout << "Hello Number " << n << "!\n";
+          }
+        |||,
+
+        'src/main.cpp': |||
+          #include "hello.hpp"
+
+          int main(void) {
+            hello();
+
+            return 0;
+          }
+        |||,
+      },
+    },
+  },
+
+  compiler: compilerms.MkStep({
+    shliteEnvs: ['PATH'],
+    maxBytesInput: 0,
+    maxBytesOutput: 8 << 10,
+
+    systemdRunFlags: std.flattenArrays([
+      ['--property', 'BindPaths={{ COMPILERMS_RUNDIR }}:/rundir'],
+      ['--property', 'BindReadOnlyPaths=' + self.args[0]],
+      ['--property', 'BindReadOnlyPaths=/lib'],
+      ['--property', 'BindReadOnlyPaths=/lib64'],
+      ['--property', 'BindReadOnlyPaths=/usr/bin/as'],
+      ['--property', 'BindReadOnlyPaths=/usr/bin/ld'],
+      ['--property', 'BindReadOnlyPaths=/usr/include'],
+      ['--property', 'BindReadOnlyPaths=/usr/lib'],
+      ['--property', 'BindReadOnlyPaths=/usr/lib64'],
+      ['--property', 'BindReadOnlyPaths=/usr/libexec/gcc'],
+      ['--property', 'BindReadOnlyPaths={{ COMPILERMS_RODIR }}:/rodir'],
+      ['--property', 'Environment=PATH=/usr/bin'],
+      ['--property', 'WorkingDirectory=/rodir'],
+      ['--property', |||
+        SystemCallFilter=
+          access
+          arch_prctl
+          brk
+          chmod
+          clone
+          clone3
+          close
+          epoll_create1
+          epoll_ctl
+          epoll_pwait
+          eventfd2
+          execve
+          faccessat2
+          fcntl
+          fstat
+          futex
+          getcwd
+          getdents64
+          getpid
+          getppid
+          getrandom
+          getrusage
+          gettid
+          ioctl
+          lseek
+          madvise
+          mmap
+          mprotect
+          munmap
+          nanosleep
+          newfstatat
+          openat
+          pidfd_open
+          pidfd_send_signal
+          pipe2
+          prctl
+          pread64
+          prlimit64
+          read
+          readlink
+          rseq
+          rt_sigaction
+          rt_sigprocmask
+          rt_sigreturn
+          sched_getaffinity
+          set_robust_list
+          set_tid_address
+          sigaltstack
+          sysinfo
+          tgkill
+          umask
+          unlink
+          wait4
+          waitid
+          write
+      |||],
+    ]),
+
+    args: std.flattenArrays([
+      ['/usr/bin/g++'],
+      ['-D_FORTIFY_SOURCE=3'],
+      ['-I', '/rodir/include'],
+      ['-O2'],
+      ['-Wall'],
+      ['-Wcast-align'],
+      ['-Wcast-qual'],
+      ['-Wconversion'],
+      ['-Wdouble-promotion'],
+      ['-Wduplicated-branches'],
+      ['-Wduplicated-cond'],
+      ['-Werror'],
+      ['-Wextra'],
+      ['-Wextra-semi'],
+      ['-Wformat=2'],
+      ['-Wl,-z,noexecstack'],
+      ['-Wl,-z,now'],
+      ['-Wl,-z,relro'],
+      ['-Wlogical-op'],
+      ['-Wmissing-declarations'],
+      ['-Wnon-virtual-dtor'],
+      ['-Wnull-dereference'],
+      ['-Wold-style-cast'],
+      ['-Woverloaded-virtual'],
+      ['-Wpedantic'],
+      ['-Wshadow'],
+      ['-Wsign-conversion'],
+      ['-Wundef'],
+      ['-Wuseless-cast'],
+      ['-Wzero-as-null-pointer-constant'],
+      ['-fPIE'],
+      ['-fanalyzer'],
+      ['-fno-omit-frame-pointer'],
+      ['-fno-sanitize-recover=all'],
+      ['-fsanitize=undefined'],
+      ['-fstack-clash-protection'],
+      ['-fstack-protector-strong'],
+      ['-g'],
+      ['-lm'],
+      ['-o', '/rundir/program'],
+      ['-pie'],
+      ['-std=c++23'],
+      ['/rodir/src/*'],
+    ]),
+  }),
+
+  program: compilerms.MkStep({
+    shliteEnvs: [],
+    maxBytesInput: 8 << 10,
+    maxBytesOutput: 8 << 10,
+    args: ['/rundir/program'],
+
+    systemdRunFlags: std.flattenArrays([
+      ['--property', 'BindReadOnlyPaths=/lib'],
+      ['--property', 'BindReadOnlyPaths=/lib64'],
+      ['--property', 'BindReadOnlyPaths=/usr/lib'],
+      ['--property', 'BindReadOnlyPaths=/usr/lib64'],
+      ['--property', 'BindReadOnlyPaths={{ COMPILERMS_RUNDIR }}:/rundir'],
+      ['--property', 'WorkingDirectory=/rundir'],
+      ['--property', |||
+        SystemCallFilter=
+          access
+          arch_prctl
+          brk
+          clone
+          close
+          execve
+          fcntl
+          fstat
+          futex
+          getpid
+          getppid
+          getrandom
+          gettid
+          lseek
+          madvise
+          mmap
+          mprotect
+          nanosleep
+          newfstatat
+          openat
+          pidfd_open
+          pidfd_send_signal
+          pipe2
+          prctl
+          pread64
+          prlimit64
+          read
+          rseq
+          rt_sigaction
+          rt_sigprocmask
+          rt_sigreturn
+          sched_getaffinity
+          set_robust_list
+          set_tid_address
+          sigaltstack
+          waitid
+          write
+      |||],
+    ]),
+  }),
+}
+</file>
+
+<file path="languages/js.jsonnet">
+local compilerms = import '../compilerms.libsonnet';
+
+{
+  allowedFiles: ['*.js'],
+
+  toolchain: {
+    node: {
+      name: '/usr/bin/node',
+      args: ['--version'],
+    },
+  },
+
+  tests: {
+    nothing: {
+      input: '',
+      output: '',
+      files: { 'main.js': '' },
+    },
+
+    hello: {
+      input: '',
+      output: 'Hello World!\n',
+      files: { 'main.js': 'console.log("Hello World!");' },
+    },
+
+    importing: {
+      input: '',
+      output: 'Hello World!\n',
+
+      files: {
+        'hello.js': |||
+          export function hello() {
+            console.log("Hello World!");
+          }
+        |||,
+
+        'main.js': |||
+          import * as hello from './hello.js';
+          hello.hello();
+        |||,
+      },
+    },
+  },
+
+  compiler: null,
+
+  program: compilerms.MkStep({
+    shliteEnvs: [],
+    maxBytesInput: 8 << 10,
+    maxBytesOutput: 16 << 10,
+
+    systemdRunFlags: std.flattenArrays([
+      ['--property', 'BindReadOnlyPaths=' + self.args[0]],
+      ['--property', 'BindReadOnlyPaths=/lib'],
+      ['--property', 'BindReadOnlyPaths=/lib64'],
+      ['--property', 'BindReadOnlyPaths=/usr/lib'],
+      ['--property', 'BindReadOnlyPaths=/usr/lib64'],
+      ['--property', 'BindReadOnlyPaths={{ COMPILERMS_RODIR }}:/rodir'],
+      ['--property', 'WorkingDirectory=/rodir'],
+      ['--property', |||
+        SystemCallFilter=
+          access
+          arch_prctl
+          brk
+          capget
+          clock_nanosleep
+          clone
+          clone3
+          close
+          epoll_create1
+          epoll_ctl
+          epoll_pwait
+          eventfd2
+          execve
+          fcntl
+          fstat
+          futex
+          getcwd
+          getegid
+          geteuid
+          getgid
+          getpid
+          getppid
+          getrandom
+          gettid
+          getuid
+          io_uring_enter
+          io_uring_setup
+          ioctl
+          madvise
+          mmap
+          mprotect
+          munmap
+          nanosleep
+          newfstatat
+          openat
+          pidfd_open
+          pidfd_send_signal
+          pipe2
+          prctl
+          pread64
+          prlimit64
+          read
+          readlink
+          rseq
+          rt_sigaction
+          rt_sigprocmask
+          rt_sigreturn
+          sched_getaffinity
+          sched_getparam
+          sched_getscheduler
+          set_robust_list
+          set_tid_address
+          sigaltstack
+          statx
+          sysinfo
+          uname
+          waitid
+          write
+      |||],
+    ]),
+
+    args: [
+      '/usr/bin/node',
+      '--throw-deprecation',
+      '--trace-uncaught',
+      '--trace-warnings',
+      '--unhandled-rejections=strict',
+      '/rodir/main.js',
+    ],
+  }),
+}
+</file>
+
+<file path="languages/php.jsonnet">
+local compilerms = import '../compilerms.libsonnet';
+
+{
+  allowedFiles: ['*.php'],
+
+  toolchain: {
+    php: {
+      name: '/usr/bin/php',
+      args: ['--version'],
+    },
+  },
+
+  tests: {
+    nothing: {
+      input: '',
+      output: '',
+      files: { 'main.php': '' },
+    },
+
+    hello: {
+      input: '',
+      output: 'Hello World!',
+      files: { 'main.php': '<?php echo "Hello World!"; ?>' },
+    },
+
+    importing: {
+      input: '',
+      output: 'Hello World!',
+
+      files: {
+        'hello.php': '<?php echo "Hello World!"; ?>',
+        'main.php': '<?php require "/rodir/hello.php"; ?>',
+      },
+    },
+  },
+
+  compiler: null,
+
+  program: compilerms.MkStep({
+    shliteEnvs: [],
+    maxBytesInput: 8 << 10,
+    maxBytesOutput: 16 << 10,
+
+    systemdRunFlags: std.flattenArrays([
+      ['--property', 'BindReadOnlyPaths=/lib'],
+      ['--property', 'BindReadOnlyPaths=/lib64'],
+      ['--property', 'BindReadOnlyPaths=/usr/bin/php'],
+      ['--property', 'BindReadOnlyPaths=/usr/lib'],
+      ['--property', 'BindReadOnlyPaths=/usr/lib64'],
+      ['--property', 'BindReadOnlyPaths=/usr/share/zoneinfo/UTC'],
+      ['--property', 'BindReadOnlyPaths={{ COMPILERMS_RODIR }}:/rodir'],
+      ['--property', 'WorkingDirectory=/rodir'],
+      ['--property', |||
+        SystemCallFilter=
+          access
+          arch_prctl
+          brk
+          clone
+          clone3
+          close
+          connect
+          dup
+          dup2
+          execve
+          fcntl
+          fstat
+          futex
+          getcwd
+          getdents64
+          getegid
+          geteuid
+          getgid
+          getpid
+          getppid
+          getrandom
+          gettid
+          getuid
+          ioctl
+          kill
+          lseek
+          madvise
+          mmap
+          mprotect
+          munmap
+          nanosleep
+          newfstatat
+          openat
+          pidfd_open
+          pidfd_send_signal
+          pipe2
+          poll
+          prctl
+          pread64
+          prlimit64
+          pselect6
+          read
+          recvfrom
+          rseq
+          rt_sigaction
+          rt_sigprocmask
+          rt_sigreturn
+          sched_getaffinity
+          sendto
+          set_robust_list
+          set_tid_address
+          sigaltstack
+          socket
+          socketpair
+          uname
+          wait4
+          waitid
+          write
+      |||],
+    ]),
+
+    args: std.flattenArrays([
+      ['/usr/bin/php'],
+      ['-d', 'error_reporting=E_ALL'],
+      ['/rodir/main.php'],
+    ]),
+  }),
+}
+</file>
+
+<file path="languages/python.jsonnet">
+local compilerms = import '../compilerms.libsonnet';
+
+{
+  allowedFiles: ['*.py'],
+
+  toolchain: {
+    python: {
+      name: '/usr/bin/python3',
+      args: ['-VV'],
+    },
+  },
+
+  tests: {
+    nothing: {
+      input: '',
+      output: '',      files: { 'main.py': '' },
+    },
+
+    hello: {
+      input: '',
+      output: 'Hello World!\n',
+      files: { 'main.py': 'print("Hello World!")' },
+    },
+
+    importing: {
+      input: 'Hello World!\n',
+      output: 'Hello World!\n',
+
+      files: {
+        'hello.py': 'def hello(): print(input(""))',
+        'main.py': 'import hello\nhello.hello()',
+      },
+    },
+  },
+
+  compiler: null,
+
+  program: compilerms.MkStep({
+    shliteEnvs: [],
+    maxBytesInput: 8 << 10,
+    maxBytesOutput: 16 << 10,
+
+    systemdRunFlags: std.flattenArrays([
+      ['--property', 'BindReadOnlyPaths=' + self.args[0]],
+      ['--property', 'BindReadOnlyPaths=/lib'],
+      ['--property', 'BindReadOnlyPaths=/lib64'],
+      ['--property', 'BindReadOnlyPaths=/usr/lib'],
+      ['--property', 'BindReadOnlyPaths=/usr/lib64'],
+      ['--property', 'BindReadOnlyPaths={{ COMPILERMS_RODIR }}:/rodir'],
+      ['--property', 'WorkingDirectory=/rodir'],
+      ['--property', |||
+        SystemCallFilter=
+          access
+          arch_prctl
+          brk
+          clone
+          close
+          connect
+          execve
+          fcntl
+          fstat
+          futex
+          getcwd
+          getdents64
+          getegid
+          geteuid
+          getgid
+          getpid
+          getppid
+          getrandom
+          gettid
+          getuid
+          ioctl
+          lseek
+          madvise
+          mmap
+          mprotect
+          munmap
+          nanosleep
+          newfstatat
+          open
+          openat
+          pidfd_open
+          pidfd_send_signal
+          pipe2
+          prctl
+          pread64
+          prlimit64
+          read
+          readlink
+          rseq
+          rt_sigaction
+          rt_sigprocmask
+          rt_sigreturn
+          sched_getaffinity
+          set_robust_list
+          set_tid_address
+          sigaltstack
+          socket
+          waitid
+          write
+      |||],
+    ]),
+
+    args: std.flattenArrays([
+      ['/usr/bin/python3'],
+      ['-B'],
+      ['-E'],
+      ['-W', 'error'],
+      ['-X', 'dev'],
+      ['-X', 'warn_default_encoding'],
+      ['-bb'],
+      ['/rodir/main.py'],
+    ]),
+  }),
+}
+</file>
+
+<file path="languages/sqlite.jsonnet">
+local compilerms = import '../compilerms.libsonnet';
+local sqlite = '/data/users/s25101270/compilerms.dcism.org/bin/sqlite3';
+
+{
+  allowedFiles: [],
+
+  toolchain: {
+    sqlite: {
+      name: sqlite,
+      args: ['--version'],
+    },
+  },
+
+  tests: {
+    nothing: {
+      input: '',
+      output: '',
+      files: {},
+    },
+
+    hello: {
+      input: "SELECT 'Hello World!'",
+      output: '[{"\'Hello World!\'":"Hello World!"}]\n',
+      files: {},
+    },
+  },
+
+  compiler: null,
+
+  program: compilerms.MkStep({
+    shliteEnvs: [],
+    maxBytesInput: 8 << 10,
+    maxBytesOutput: 16 << 10,
+
+    systemdRunFlags: std.flattenArrays([
+      ['--property', 'BindReadOnlyPaths=' + sqlite],
+      ['--property', 'BindReadOnlyPaths={{ COMPILERMS_RODIR }}:/rodir'],
+      ['--property', 'WorkingDirectory=/rodir'],
+      ['--property', |||
+        SystemCallFilter=
+          access
+          arch_prctl
+          brk
+          clone
+          close
+          execve
+          fcntl
+          futex
+          getpid
+          getppid
+          gettid
+          ioctl
+          madvise
+          mmap
+          munmap
+          nanosleep
+          newfstatat
+          open
+          openat
+          pidfd_open
+          pidfd_send_signal
+          pipe2
+          prctl
+          pread64
+          prlimit64
+          read
+          rt_sigaction
+          rt_sigprocmask
+          rt_sigreturn
+          sched_getaffinity
+          set_tid_address
+          sigaltstack
+          stat
+          waitid
+          writev
+      |||],
+    ]),
+
+    args: std.flattenArrays([
+      [sqlite],
+      ['-bail'],
+      ['-batch'],
+      ['-json'],
+      ['-nofollow'],
+      ['-noinit'],
+      ['-safe'],
+      [':memory:'],
+    ]),
+  }),
+}
+</file>
+
+<file path="compilerms.libsonnet">
+local systemdRun = {
+  name: '/usr/bin/systemd-run',
+
+  args: std.flattenArrays([
+    ['--collect'],
+    ['--nice', '19'],
+    ['--no-ask-password'],
+    ['--pipe'],
+    ['--property', 'CPUQuota=100%'],
+    ['--property', 'CapabilityBoundingSet='],
+    ['--property', 'IgnoreSIGPIPE=false'],
+    ['--property', 'KeyringMode=private'],
+    ['--property', 'LimitCORE=0'],
+    ['--property', 'LimitCPU=5'],
+    ['--property', 'LimitFSIZE=25M'],
+    ['--property', 'LimitLOCKS=0'],
+    ['--property', 'LimitMEMLOCK=0'],
+    ['--property', 'LimitMSGQUEUE=0'],
+    ['--property', 'LimitNICE=19'],
+    ['--property', 'LimitRTPRIO=0'],
+    ['--property', 'LimitRTTIME=0'],
+    ['--property', 'LimitSIGPENDING=64'],
+    ['--property', 'LockPersonality=true'],
+    ['--property', 'MemoryHigh=950M'],
+    ['--property', 'MemoryMax=1024M'],
+    ['--property', 'MountAPIVFS=false'],
+    ['--property', 'NoNewPrivileges=true'],
+    ['--property', 'PrivateDevices=true'],
+    ['--property', 'PrivateIPC=true'],
+    ['--property', 'PrivateMounts=true'],
+    ['--property', 'PrivateNetwork=true'],
+    ['--property', 'PrivatePIDs=true'],
+    ['--property', 'PrivateTmp=true'],
+    ['--property', 'PrivateUsers=true'],
+    ['--property', 'ProcSubset=pid'],
+    ['--property', 'ProtectClock=true'],
+    ['--property', 'ProtectControlGroups=true'],
+    ['--property', 'ProtectHostname=true'],
+    ['--property', 'ProtectKernelLogs=true'],
+    ['--property', 'ProtectKernelModules=true'],
+    ['--property', 'ProtectKernelTunables=true'],
+    ['--property', 'ProtectProc=noaccess'],
+    ['--property', 'RemoveIPC=true'],
+    ['--property', 'RestrictNamespaces=true'],
+    ['--property', 'RestrictRealtime=true'],
+    ['--property', 'RestrictSUIDSGID=true'],
+    ['--property', 'RuntimeMaxSec=5'],
+    ['--property', 'SystemCallArchitectures=native'],
+    ['--property', 'SystemCallErrorNumber=EPERM'],
+    ['--property', 'SystemCallFilter=access'],
+    ['--property', 'TasksMax=64'],
+    ['--property', 'TemporaryFileSystem=/:ro'],
+    ['--property', 'UMask=0077'],
+    ['--property', 'WorkingDirectory=/'],
+    ['--quiet'],
+    ['--user'],
+  ]),
+};
+
+local strace = {
+  name: '/data/users/s25101270/compilerms.dcism.org/bin/strace',
+
+  systemdRunFlags: std.flattenArrays([
+    ['--property', 'BindReadOnlyPaths=' + self.name],
+    ['--property', 'SystemCallFilter='],
+  ]),
+
+  args: std.flattenArrays([
+    ['--follow-forks'],
+    ['--summary-columns', 'name'],
+    ['--summary-only'],
+    ['--summary-sort-by', 'name'],
+  ]),
+};
+
+local shlite = {
+  name: '/data/users/s25101270/compilerms.dcism.org/bin/shlite',
+  systemdRunFlags: ['--property', 'BindReadOnlyPaths=' + self.name],
+};
+
+{
+  MkStep(cfg):: {
+    assert std.isObject(cfg),
+    assert std.isArray(cfg.shliteEnvs),
+    assert std.isNumber(cfg.maxBytesInput),
+    assert std.isNumber(cfg.maxBytesOutput),
+    assert std.isArray(cfg.systemdRunFlags),
+    assert std.isArray(cfg.args),
+
+    local mkArgs(debug) = std.flattenArrays([
+      systemdRun.args,
+      shlite.systemdRunFlags,
+      cfg.systemdRunFlags,
+      if debug then strace.systemdRunFlags else [],
+      ['--'],
+      if debug then [strace.name] + strace.args + ['--'] else [],
+      [shlite.name, std.join(':', cfg.shliteEnvs)],
+      cfg.args,
+    ]),
+
+    displayName: cfg.args[0],
+    name: systemdRun.name,
+    maxBytesInput: cfg.maxBytesInput,
+    maxBytesOutput: cfg.maxBytesOutput,
+
+    args: {
+      prod: mkArgs(false),
+      debug: mkArgs(true),
+    },
+  },
+}
+</file>
+
+<file path="config.jsonnet">
+{
+  maxRunningSteps: 8,
+
+  http: {
+    address: 'localhost:20266',
+  },
+
+  languages: {
+    bash: import 'languages/bash.jsonnet',
+    c: import 'languages/c.jsonnet',
+    cpp: import 'languages/cpp.jsonnet',
+    js: import 'languages/js.jsonnet',
+    php: import 'languages/php.jsonnet',
+    python: import 'languages/python.jsonnet',
+    sqlite: import 'languages/sqlite.jsonnet',
+  },
+}
+</file>
+
+</files>
