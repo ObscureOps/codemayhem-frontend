@@ -40,7 +40,7 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - [x] Run JavaScript lint, unit tests, and production build through GitHub Actions on the application commit.
 - [x] Add a GitHub Actions workflow to repeat those checks on pushes and pull requests.
 - [x] Record the application commit and CI run below.
-- [ ] Run a full browser / end-to-end session against the configured live PocketBase and compiler services; not yet verified from a real browser session.
+- [ ] Run a full browser / end-to-end session against the configured live PocketBase and compiler services; Google OAuth login has been manually confirmed by the user, but PocketBase reads/writes and compiler execution still need verification.
 
 ## UI and interaction implementation
 
@@ -60,7 +60,8 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 
 - [x] GitHub Actions run `49000623380` on application commit `e38c307ae5b5ab994dd2a2c251746510128b0a6a`: lint passed, 4 unit tests passed, and Vite production build passed.
 - [x] Earlier CI run `49000569023` also passed after introducing lazy-loaded Monaco.
-- [ ] Browser E2E, Google OAuth popup/redirect, real PocketBase read/write, compiler POST from the deployed origin, and actual CORS behavior still need manual browser verification.
+- [x] Google OAuth sign-in manually confirmed working by the user in their browser.
+- [ ] Verify real PocketBase reads/writes, compiler POST from the deployed origin, and actual CORS behavior in the browser.
 - [ ] Production deployment / live backend configuration has not been changed or verified.
 
 ## Implementation notes / known limitations
