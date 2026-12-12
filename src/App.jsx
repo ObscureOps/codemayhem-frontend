@@ -77,8 +77,14 @@ export default function App() {
   const appearance = useMemo(() => ({
     theme,
     setTheme(next) { setTheme(next === "light" ? "light" : "dark"); },
-    toggleTheme() { setTheme((current) => current === "dark" ? "light" : "dark"); }
-  }), [theme]);
+    toggleTheme() {
+      const next = theme === "dark" ? "light" : "dark";
+      setTheme(next);
+      if (user?.id) {
+        pb.collection("users").update(user.id, { colorscheme: next }).catch(() => {});
+      }
+    }
+  }), [theme, user]);
 
   return (
     <AuthContext.Provider value={auth}>
