@@ -7,11 +7,11 @@ import { z } from "zod";
 import Editor from "@monaco-editor/react";
 import * as Dialog from "@radix-ui/react-dialog";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { motion, AnimatePresence } from "motion/react";
+import { motion } from "motion/react";
 import {
-  Activity, ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check,
-  CheckCircle2, ChevronDown, CircleAlert, Code2, Command, Copy, FileCode2,
-  FilePlus2, Flame, LayoutDashboard, LogOut, Menu, Moon, MoreHorizontal,
+  Activity, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check,
+  CheckCircle2, ChevronDown, CircleAlert, Code2, Copy, FileCode2,
+  FilePlus2, LayoutDashboard, LogOut, Menu, Moon, MoreHorizontal,
   Play, Search, Settings2, SlidersHorizontal, Sparkles, Sun, Terminal,
   UserRound, X, Zap
 } from "lucide-react";
@@ -346,6 +346,7 @@ function ProblemsPage() {
   const [filter, setFilter] = useState("all");
   const problems = useQuery({ queryKey: ["problems"], queryFn: getProblemList });
   const solved = useQuery({ queryKey: ["solved", user.id], queryFn: () => getMyRecords("solved", user.id) });
+  const compiler = useQuery({ queryKey: ["compiler-info"], queryFn: getCompilerInfo, staleTime: 120_000 });
   const solvedIds = new Set((solved.data?.items || []).map((item) => item.problem));
 
   const visible = (problems.data?.items || []).filter((problem) => {
@@ -362,7 +363,7 @@ function ProblemsPage() {
     <div className="filter-toolbar">
       <label className="search-box"><Search size={16} /><input aria-label="Search problems" placeholder="Search by title or description…" value={search} onChange={(event) => setSearch(event.target.value)} /><kbd>⌘ K</kbd></label>
       <label className="filter-select"><SlidersHorizontal size={15} /><select aria-label="Filter by language" value={language} onChange={(event) => setLanguage(event.target.value)}>
-        <option value="all">All languages</option>{Object.entries(languageNames).map(([key, value]) => <option key={key} value={key}>{value}</option>)}
+        <option value="all">All languages</option>{Object.keys(compiler.data || {}).map((key) => <option key={key} value={key}>{languageNames[key] || key}</option>)}
       </select><ChevronDown size={13} /></label>
       <div className="filter-tabs" role="group" aria-label="Problem status">
         {["all", "unsolved", "solved"].map((item) => <button key={item} onClick={() => setFilter(item)} className={filter === item ? "filter-active" : ""}>{item[0].toUpperCase() + item.slice(1)}</button>)}
@@ -537,7 +538,7 @@ function ProblemPage() {
                 value={files[activeFile] || ""}
                 onChange={(value) => setFiles((current) => ({ ...current, [activeFile]: value || "" }))}
                 options={{
-                  automaticLayout: true, minimap: { enabled: false }, fontSize: 13, lineHeight: 23,
+                  automaticLayout: true, minimap: { enabled: false }, fontSize: Number(user?.fontSize) || 13, lineHeight: 23,
                   fontFamily: "'JetBrains Mono', 'SFMono-Regular', Consolas, monospace",
                   padding: { top: 18, bottom: 18 }, scrollBeyondLastLine: false,
                   tabSize: 2, wordWrap: "on", roundedSelection: false,
@@ -652,7 +653,7 @@ function SettingsPage() {
         {errors.name && <span className="field-error">{errors.name.message}</span>}
         <label className="field-label">Editor font size<select className="field-control" {...register("fontSize")}>{[12,13,14,15,16,17,18,20,22,24].map((size) => <option value={size} key={size}>{size}px</option>)}</select></label>
         {errors.fontSize && <span className="field-error">{errors.fontSize.message}</span>}
-        <p className="field-caption">Font size is stored in your existing PocketBase user profile. It will be applied to the editor in a future preference pass.</p>
+        <p className="field-caption">Font size is stored in your PocketBase profile and applied to the code editor.</p>
       </section>
       <section className="settings-card">
         <div className="settings-section-heading"><span className="settings-icon"><Sun size={17} /></span><div><h2>Appearance</h2><p>Choose the canvas that feels right for your eyes.</p></div></div>

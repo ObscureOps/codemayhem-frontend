@@ -35,9 +35,9 @@ The frontend consumes the backend documented in \`Source_backend/\`. Backend beh
 - [x] Extracted PocketBase collection names, fields, relation structure, and relevant user-facing rules.
 - [x] Extracted compiler endpoints, request/response shapes, configured languages, and filename rules.
 - [x] Chose original premium developer-product visual direction; documented it in \`DESIGN.md\`.
-- [ ] Build and connect the React + Vite + JavaScript application.
-- [ ] Implement Google OAuth, dashboard, problem library, code workspace, run output, saved attempts, progress, and preferences.
-- [ ] Run lint, unit tests, production build, and browser-level checks where available.
+- [x] Build and connect the React + Vite + JavaScript application.
+- [x] Implement Google OAuth, dashboard, problem library, code workspace, run output, saved attempts, progress, and preferences.
+- [ ] Run lint, unit tests, production build, and browser-level checks where available. (CI workflow is being added; local environment cannot reach GitHub/npm.)
 - [ ] Verify GitHub commit and record the resulting SHA below.
 
 ## Implementation notes / known limitations
