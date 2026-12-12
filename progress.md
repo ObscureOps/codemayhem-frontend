@@ -37,8 +37,31 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - [x] Chose original premium developer-product visual direction; documented it in `DESIGN.md`.
 - [x] Build and connect the React + Vite + JavaScript application.
 - [x] Implement Google OAuth, dashboard, problem library, code workspace, run output, saved attempts, progress, and preferences.
-- [ ] Run lint, unit tests, production build, and browser-level checks where available. (CI workflow is being added; local environment cannot reach GitHub/npm.)
-- [ ] Verify GitHub commit and record the resulting SHA below.
+- [x] Run JavaScript lint, unit tests, and production build through GitHub Actions on the application commit.
+- [x] Add a GitHub Actions workflow to repeat those checks on pushes and pull requests.
+- [x] Record the application commit and CI run below.
+- [ ] Run a full browser / end-to-end session against the configured live PocketBase and compiler services; not yet verified from a real browser session.
+
+## UI and interaction implementation
+
+- [x] Premium dark-first CodeMayhem UI with light theme, responsive sidebar navigation, account menu, and settings page.
+- [x] Google OAuth sign-in through the existing PocketBase `users` auth collection.
+- [x] Dashboard metrics read from PocketBase and compiler metadata.
+- [x] Problem library with search, live compiler-language filters, and backend-recorded solved filtering.
+- [x] Problem workspace with Monaco, file tabs, add-file dialog, standard input, run output, toolchain details, and output copy.
+- [x] Dynamic editor language and file naming from the compiler's advertised language/allow-file catalog.
+- [x] Save / restore workspace attempts, including multiple files and stdin.
+- [x] Attempts history and read-only solved-progress views.
+- [x] User name, font size, and color-scheme preferences.
+- [x] Keyboard shortcuts: Cmd/Ctrl+P for problem library, Cmd/Ctrl+K for problem search, Cmd/Ctrl+Enter to run, Cmd/Ctrl+S to save.
+- [x] Lazy-load Monaco when opening the coding workspace rather than loading it on the login/dashboard route.
+
+## Verification
+
+- [x] GitHub Actions run `49000623380` on application commit `e38c307ae5b5ab994dd2a2c251746510128b0a6a`: lint passed, 4 unit tests passed, and Vite production build passed.
+- [x] Earlier CI run `49000569023` also passed after introducing lazy-loaded Monaco.
+- [ ] Browser E2E, Google OAuth popup/redirect, real PocketBase read/write, compiler POST from the deployed origin, and actual CORS behavior still need manual browser verification.
+- [ ] Production deployment / live backend configuration has not been changed or verified.
 
 ## Implementation notes / known limitations
 
@@ -46,10 +69,13 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - Keep all compiler languages and allowed filename patterns dynamic from `GET /`; the checked-in Jsonnet config is useful context, but live service metadata wins.
 - Do not hard-code a language as available if the compiler root endpoint does not advertise it.
 - Do not claim the frontend was tested against production unless a live request actually succeeded.
+- The successful production build reports a remaining large JavaScript chunk (about 727 kB minified); Monaco is lazy-loaded, but further bundle splitting is a future optimization.
 - Confirm deployed-origin CORS and the configured Google OAuth provider redirect with the backend owner during deployment.
 
 ## Git history
 
 - Target branch: `main`
-- Backend reference files are preserved under `Source_backend/`.
+- Application commit: `e38c307ae5b5ab994dd2a2c251746510128b0a6a`
+- CI run: `49000623380` (success)
+- Backend reference files are preserved under `Source_backend/`; none were edited in this frontend pass.
 - This tracker should be updated after each meaningful implementation / verification pass.
