@@ -21,6 +21,7 @@ import {
 } from "./backend";
 
 const Editor = lazy(() => import("@monaco-editor/react"));
+const Playground = lazy(() => import("./Playground.jsx"));
 
 const AuthContext = createContext(null);
 const ThemeContext = createContext(null);
@@ -91,6 +92,7 @@ export default function App() {
       <ThemeContext.Provider value={appearance}>
         <Routes>
           <Route path="/login" element={<LoginRoute />} />
+          <Route path="/playground" element={<PlaygroundRoute />} />
           <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
             <Route index element={<DashboardPage />} />
             <Route path="problems" element={<ProblemsPage />} />
@@ -104,6 +106,28 @@ export default function App() {
       </ThemeContext.Provider>
     </AuthContext.Provider>
   );
+}
+
+
+function PlaygroundRoute() {
+  const { user } = useAuth();
+  const { theme, toggleTheme } = useTheme();
+  return <main className="public-playground-shell">
+    <header className="public-playground-header">
+      <Brand />
+      <div className="public-playground-header-actions">
+        <span className="public-playground-tag"><span className="connected-dot" /> Independent coding space</span>
+        <button className="icon-action" onClick={toggleTheme} aria-label="Toggle theme" title="Toggle theme">{theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}</button>
+        {user ? <Link className="button button-secondary button-compact" to="/">Back to CodeMayhem <ArrowUpRight size={13} /></Link> : <Link className="button button-primary button-compact" to="/login">Sign in <ArrowRight size={13} /></Link>}
+      </div>
+    </header>
+    <div className="public-playground-content">
+      <Suspense fallback={<div className="loading-page"><span className="spinner" /> Opening Playground…</div>}>
+        <Playground user={user} theme={theme} />
+      </Suspense>
+    </div>
+    <footer className="public-playground-footer"><span>CODEMAYHEM · PLAYGROUND</span><span>Powered by the existing compiler service</span></footer>
+  </main>;
 }
 
 function ProtectedRoute({ children }) {
@@ -210,12 +234,13 @@ function AppLayout() {
   const navItems = [
     { to: "/", label: "Overview", icon: LayoutDashboard, end: true },
     { to: "/problems", label: "Problem library", icon: BookOpen },
+    { to: "/playground", label: "Playground", icon: Code2 },
     { to: "/attempts", label: "My attempts", icon: Terminal },
     { to: "/progress", label: "Progress", icon: CheckCircle2 }
   ];
 
   const title = location.pathname.startsWith("/problems/") ? "Workspace" :
-    ({ "/": "Overview", "/problems": "Problem library", "/attempts": "My attempts", "/progress": "Progress", "/settings": "Preferences" })[location.pathname] || "Workspace";
+    ({ "/": "Overview", "/problems": "Problem library", "/playground": "Playground", "/attempts": "My attempts", "/progress": "Progress", "/settings": "Preferences" })[location.pathname] || "Workspace";
 
   function signOut() {
     logout();
