@@ -41,6 +41,7 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - [x] Add a GitHub Actions workflow to repeat those checks on pushes and pull requests.
 - [x] Record the application commit and CI run below.
 - [ ] Run a full browser / end-to-end session against the configured live PocketBase and compiler services; Google OAuth login has been manually confirmed by the user, but PocketBase reads/writes and compiler execution still need verification.
+- [x] Add a standalone `/playground` route outside the authenticated app shell; it is independent of problem records and uses the existing compiler API. Unauthenticated live compiler access and deployed-origin CORS remain to be verified.
 
 ## UI and interaction implementation
 
@@ -55,6 +56,7 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - [x] User name, font size, and color-scheme preferences.
 - [x] Keyboard shortcuts: Cmd/Ctrl+P for problem library, Cmd/Ctrl+K for problem search, Cmd/Ctrl+Enter to run, Cmd/Ctrl+S to save.
 - [x] Lazy-load Monaco when opening the coding workspace rather than loading it on the login/dashboard route.
+- [x] Add a public standalone Playground with dynamic language selection, compiler-allowed file creation, stdin, execution output, toolchain metadata, and browser-local workspace persistence.
 
 ## Verification
 
@@ -62,6 +64,7 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - [x] Earlier CI run `49000569023` also passed after introducing lazy-loaded Monaco.
 - [x] Google OAuth sign-in manually confirmed working by the user in their browser.
 - [ ] Verify real PocketBase reads/writes, compiler POST from the deployed origin, and actual CORS behavior in the browser.
+- [ ] Verify `/playground` compiler requests from an unauthenticated browser session and the deployed origin's CORS policy.
 - [ ] Production deployment / live backend configuration has not been changed or verified.
 
 ## Implementation notes / known limitations
