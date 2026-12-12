@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, NavLink, Outlet, Route, Routes, Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -180,6 +180,17 @@ function AppLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    function handleWorkspaceShortcut(event) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "p") {
+        event.preventDefault();
+        navigate("/problems");
+      }
+    }
+    window.addEventListener("keydown", handleWorkspaceShortcut);
+    return () => window.removeEventListener("keydown", handleWorkspaceShortcut);
+  }, [navigate]);
   const avatar = avatarUrl(user);
 
   useEffect(() => setMobileOpen(false), [location.pathname]);
@@ -344,10 +355,22 @@ function ProblemsPage() {
   const [search, setSearch] = useState("");
   const [language, setLanguage] = useState("all");
   const [filter, setFilter] = useState("all");
+  const searchRef = useRef(null);
   const problems = useQuery({ queryKey: ["problems"], queryFn: getProblemList });
   const solved = useQuery({ queryKey: ["solved", user.id], queryFn: () => getMyRecords("solved", user.id) });
   const compiler = useQuery({ queryKey: ["compiler-info"], queryFn: getCompilerInfo, staleTime: 120_000 });
   const solvedIds = new Set((solved.data?.items || []).map((item) => item.problem));
+
+  useEffect(() => {
+    function handleSearchShortcut(event) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        searchRef.current?.focus();
+      }
+    }
+    window.addEventListener("keydown", handleSearchShortcut);
+    return () => window.removeEventListener("keydown", handleSearchShortcut);
+  }, []);
 
   const visible = (problems.data?.items || []).filter((problem) => {
     const needle = search.trim().toLowerCase();
@@ -361,7 +384,7 @@ function ProblemsPage() {
   return <div className="problems-page">
     <PageIntro kicker="THE CHALLENGE LIBRARY" title={<>Find your next <em>challenge.</em></>} description="A collection of problems to sharpen your thinking and strengthen your fundamentals." count={problems.data?.items?.length} countLabel="published problems" />
     <div className="filter-toolbar">
-      <label className="search-box"><Search size={16} /><input aria-label="Search problems" placeholder="Search by title or description…" value={search} onChange={(event) => setSearch(event.target.value)} /><kbd>⌘ K</kbd></label>
+      <label className="search-box"><Search size={16} /><input ref={searchRef} aria-label="Search problems" placeholder="Search by title or description…" value={search} onChange={(event) => setSearch(event.target.value)} /><kbd>⌘ K</kbd></label>
       <label className="filter-select"><SlidersHorizontal size={15} /><select aria-label="Filter by language" value={language} onChange={(event) => setLanguage(event.target.value)}>
         <option value="all">All languages</option>{Object.keys(compiler.data || {}).map((key) => <option key={key} value={key}>{languageNames[key] || key}</option>)}
       </select><ChevronDown size={13} /></label>
@@ -384,6 +407,7 @@ function PageIntro({ kicker, title, description, count, countLabel }) {
 function ProblemPage() {
   const { id } = useParams();
   const { user } = useAuth();
+  const { theme } = useTheme();
   const queryClient = useQueryClient();
   const [files, setFiles] = useState({});
   const [activeFile, setActiveFile] = useState("");
@@ -534,7 +558,7 @@ function ProblemPage() {
                 height="430px"
                 path={activeFile}
                 language={editorLanguage(record.language)}
-                theme="vs-dark"
+                theme={theme === "light" ? "light" : "vs-dark"}
                 value={files[activeFile] || ""}
                 onChange={(value) => setFiles((current) => ({ ...current, [activeFile]: value || "" }))}
                 options={{
