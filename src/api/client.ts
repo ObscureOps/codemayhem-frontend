@@ -276,7 +276,7 @@ type OAuthMethodsResponse = { oauth2?: { providers?: OAuthProviderInfo[] } }
 export async function beginGoogleOAuth(): Promise<void> {
   const redirectURL = window.location.origin + '/auth/callback'
   const methods = await request<OAuthMethodsResponse>(
-    '/collections/users/auth-methods?redirectUrl=' + encodeURIComponent(redirectURL),
+    '/collections/users/auth-methods',
     {},
     false,
   )
@@ -289,7 +289,11 @@ export async function beginGoogleOAuth(): Promise<void> {
     codeVerifier: provider.codeVerifier,
     redirectURL,
   }))
-  window.location.assign(provider.authUrl)
+  // PocketBase returns the provider URL with an empty redirect_uri placeholder.
+  // The manual OAuth flow requires the frontend callback URL to be appended here.
+  const authorizationURL = new URL(provider.authUrl)
+  authorizationURL.searchParams.set('redirect_uri', redirectURL)
+  window.location.assign(authorizationURL.toString())
 }
 
 export async function completeGoogleOAuth(search: string): Promise<AuthSession> {
