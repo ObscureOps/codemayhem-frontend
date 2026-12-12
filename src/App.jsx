@@ -48,6 +48,11 @@ export default function App() {
 
   useEffect(() => pb.authStore.onChange((_token, record) => setUser(record || null), true), []);
   useEffect(() => {
+    if (!user) return;
+    setTheme(user.colorscheme === "light" ? "light" : "dark");
+  }, [user?.id, user?.colorscheme]);
+
+  useEffect(() => {
     document.documentElement.dataset.theme = theme;
     try { localStorage.setItem("codemayhem-theme", theme); } catch { /* optional preference */ }
   }, [theme]);
