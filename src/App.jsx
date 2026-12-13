@@ -203,12 +203,7 @@ function LoginPage() {
 
         <motion.section className="login-card login-arena-card" initial={{ opacity: 0, y: 18, scale: .985 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: .12 }}>
           <div className="login-arena-card-heading">
-            <span className="login-arena-crest brand-mark brand-temple-mark" aria-hidden="true">
-              <svg viewBox="0 0 40 40" role="img">
-                <path d="M5 14 20 5l15 9H5Z M8 16h24 M10 17v13m6-13v13m8-13v13m6-13v13M6 32h28M4 35h32" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square"/>
-                <path d="M3 12Q1 25 10 33M37 12q2 13-7 21M5 20l4-2m-5 8 5-1m26-7-4-2m5 8-5-1" fill="none" stroke="#d7b16f" strokeWidth="1.5"/>
-              </svg>
-            </span>
+            <BrandMark className="login-arena-crest" />
             <span>ARENA ACCESS</span>
           </div>
           <h2>Welcome Back</h2>
@@ -240,11 +235,18 @@ function GoogleGlyph() {
   </svg>;
 }
 
+function BrandMark({ className = "" }) {
+  return <span className={`brand-mark brand-temple-mark ${className}`.trim()} aria-hidden="true">
+    <svg viewBox="0 0 40 40" role="img">
+      <path d="M5 14 20 5l15 9H5Z M8 16h24 M10 17v13m6-13v13m8-13v13m6-13v13M6 32h28M4 35h32" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square"/>
+      <path d="M3 12Q1 25 10 33M37 12q2 13-7 21M5 20l4-2m-5 8 5-1m26-7-4-2m5 8-5-1" fill="none" stroke="#d7b16f" strokeWidth="1.5"/>
+    </svg>
+  </span>;
+}
+
 function Brand({ compact = false }) {
   return <Link to="/" className={"brand" + (compact ? " brand-compact" : "")}>
-    <span className="brand-mark brand-temple-mark" aria-hidden="true">
-      <svg viewBox="0 0 40 40" role="img"><path d="M5 14 20 5l15 9H5Z M8 16h24 M10 17v13m6-13v13m8-13v13m6-13v13M6 32h28M4 35h32" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square"/><path d="M3 12Q1 25 10 33M37 12q2 13-7 21M5 20l4-2m-5 8 5-1m26-7-4-2m5 8-5-1" fill="none" stroke="#d7b16f" strokeWidth="1.5"/></svg>
-    </span>
+    <BrandMark />
     <span>Code<span className="brand-accent">Mayhem</span></span>
   </Link>;
 }
