@@ -16,6 +16,7 @@ import {
 import {
   avatarUrl, friendlyError, getCompilerInfo, getMyRecords, getProblemList, pb
 } from "./backend";
+import { editorThemeBase, normalizeEditorTheme, editorThemes } from "./editorThemes";
 
 const Playground = lazy(() => import("./Playground.jsx"));
 const ProblemStudio = lazy(() => import("./ProblemStudio.jsx"));
@@ -38,19 +39,21 @@ const languageColors = {
 
 export default function App() {
   const [user, setUser] = useState(pb.authStore.record || null);
-  const [theme, setTheme] = useState(() => {
-    try {
-      return localStorage.getItem("codemayhem-theme") || "dark";
-    } catch {
-      return "dark";
-    }
-  });
+  const [editorTheme, setEditorThemeState] = useState(() => normalizeEditorTheme(pb.authStore.record?.colorscheme || (() => {
+    try { return localStorage.getItem("codemayhem-editor-theme"); } catch { return "github-dark"; }
+  })()));
+  const [theme, setTheme] = useState(() => editorThemeBase(editorTheme));
+  const [fontSize, setFontSizeState] = useState(() => Number(pb.authStore.record?.fontSize) || 16);
 
-  useEffect(() => pb.authStore.onChange((_token, record) => setUser(record || null), true), []);
-  useEffect(() => {
-    if (!user) return;
-    setTheme(user.colorscheme === "light" ? "light" : "dark");
-  }, [user]);
+  useEffect(() => pb.authStore.onChange((_token, record) => {
+    setUser(record || null);
+    if (record) {
+      const nextEditorTheme = normalizeEditorTheme(record.colorscheme);
+      setEditorThemeState(nextEditorTheme);
+      setTheme(editorThemeBase(nextEditorTheme));
+      setFontSizeState(Number(record.fontSize) || 16);
+    }
+  }, true), []);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -75,15 +78,33 @@ export default function App() {
 
   const appearance = useMemo(() => ({
     theme,
-    setTheme(next) { setTheme(next === "light" ? "light" : "dark"); },
-    toggleTheme() {
-      const next = theme === "dark" ? "light" : "dark";
-      setTheme(next);
+    editorTheme,
+    fontSize,
+    async setEditorTheme(next) {
+      const normalized = normalizeEditorTheme(next);
+      setEditorThemeState(normalized);
+      setTheme(editorThemeBase(normalized));
+      try { localStorage.setItem("codemayhem-editor-theme", normalized); } catch { /* optional preference */ }
       if (user?.id) {
-        pb.collection("users").update(user.id, { colorscheme: next }).catch(() => {});
+        pb.collection("users").update(user.id, { colorscheme: normalized }).then(setUser).catch(() => {});
       }
+    },
+    setFontSize(next) {
+      const size = Math.min(28, Math.max(12, Number(next) || 16));
+      setFontSizeState(size);
+      if (user?.id) {
+        pb.collection("users").update(user.id, { fontSize: size }).then(setUser).catch(() => {});
+      }
+    },
+    toggleTheme() {
+      const next = theme === "dark" ? "github-light" : "github-dark";
+      const normalized = normalizeEditorTheme(next);
+      setEditorThemeState(normalized);
+      setTheme(editorThemeBase(normalized));
+      try { localStorage.setItem("codemayhem-editor-theme", normalized); } catch { /* optional preference */ }
+      if (user?.id) pb.collection("users").update(user.id, { colorscheme: normalized }).then(setUser).catch(() => {});
     }
-  }), [theme, user]);
+  }), [theme, editorTheme, fontSize, user]);
 
   return (
     <AuthContext.Provider value={auth}>
@@ -110,7 +131,7 @@ export default function App() {
 
 function PlaygroundRoute() {
   const { user } = useAuth();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, editorTheme, fontSize, setEditorTheme, setFontSize, toggleTheme } = useTheme();
   return <main className="public-playground-shell">
     <header className="public-playground-header">
       <Brand />
@@ -122,7 +143,7 @@ function PlaygroundRoute() {
     </header>
     <div className="public-playground-content">
       <Suspense fallback={<div className="loading-page"><span className="spinner" /> Opening Playground…</div>}>
-        <Playground user={user} theme={theme} />
+        <Playground user={user} theme={theme} editorTheme={editorTheme} fontSize={fontSize} setEditorTheme={setEditorTheme} setFontSize={setFontSize} />
       </Suspense>
     </div>
     <footer className="public-playground-footer"><span>CODEMAYHEM · PLAYGROUND</span><span>Powered by the existing compiler service</span></footer>
@@ -131,7 +152,7 @@ function PlaygroundRoute() {
 
 function StudioRoute() { const { user } = useAuth(); return <Suspense fallback={<div className="loading-page">Opening Problem Studio…</div>}><ProblemStudio user={user} /></Suspense>; }
 
-function ProblemWorkspaceRoute() { const { user } = useAuth(); const { theme } = useTheme(); return <Suspense fallback={<div className="loading-page">Preparing your workspace…</div>}><ProblemWorkspace user={user} theme={theme} /></Suspense>; }
+function ProblemWorkspaceRoute() { const { user } = useAuth(); const { theme, editorTheme, fontSize, setEditorTheme, setFontSize } = useTheme(); return <Suspense fallback={<div className="loading-page">Preparing your workspace…</div>}><ProblemWorkspace user={user} theme={theme} editorTheme={editorTheme} fontSize={fontSize} setEditorTheme={setEditorTheme} setFontSize={setFontSize} /></Suspense>; }
 
 function ProtectedRoute({ children }) {
   const { user } = useAuth();
@@ -261,7 +282,6 @@ function AppLayout() {
           </NavLink>)}
         </nav>
         <div className="sidebar-bottom">
-          <div className="sidebar-callout"><span className="callout-glyph"><Zap size={15} /></span><div><b>Stay curious.</b><small>Progress is built one run at a time.</small></div></div>
           <NavLink to="/settings" className={({ isActive }) => "nav-item" + (isActive ? " nav-item-active" : "")}><Settings2 size={17} /><span>Preferences</span></NavLink>
           <div className="account-row">
             <div className="avatar">{avatar ? <img src={avatar} alt="" /> : <UserRound size={16} />}</div>
@@ -473,27 +493,26 @@ function ProgressPage() {
         <span className="activity-icon activity-icon-green"><CheckCircle2 size={17} /></span><span className="activity-copy"><strong>{item.expand?.problem?.title || "Solved problem"}</strong><small>{languageNames[item.expand?.problem?.language] || "Code challenge"} · Recorded {formatDate(item.created)}</small></span><span className="solved-state"><Check size={13} /> Solved</span><ArrowUpRight size={16} />
       </Link>)}
     </div> : <EmptyState icon={Sparkles} title="Your first milestone is waiting" text="Solve a challenge to record your progress here." action={<Link to="/problems" className="button button-primary">Explore problems <ArrowRight size={14} /></Link>} />}
-    <div className="backend-note"><Sparkles size={15} /><span>This page reflects the PocketBase <code>solved</code> collection. A solved record is created only after the reference and submitted implementations both exit successfully and produce matching output.</span></div>
   </div>;
 }
 
 const settingsSchema = z.object({
   name: z.string().trim().min(2, "Please enter at least two characters.").max(80, "Name is too long."),
-  fontSize: z.coerce.number().int().min(12).max(24)
+  fontSize: z.coerce.number().int().min(12).max(28)
 });
 
 function SettingsPage() {
   const { user, refreshUser } = useAuth();
-  const { theme, setTheme } = useTheme();
+  const { editorTheme, setEditorTheme } = useTheme();
   const [status, setStatus] = useState(null);
   const [saving, setSaving] = useState(false);
   const avatar = avatarUrl(user);
   const { register, handleSubmit, reset, formState: { errors } } = useForm({
     resolver: zodResolver(settingsSchema),
-    defaultValues: { name: user?.name || "", fontSize: user?.fontSize || 14 }
+    defaultValues: { name: user?.name || "", fontSize: user?.fontSize || 16 }
   });
 
-  useEffect(() => reset({ name: user?.name || "", fontSize: user?.fontSize || 14 }), [user, reset]);
+  useEffect(() => reset({ name: user?.name || "", fontSize: user?.fontSize || 16 }), [user, reset]);
 
   async function save(values) {
     setSaving(true);
@@ -502,7 +521,7 @@ function SettingsPage() {
       await pb.collection("users").update(user.id, {
         name: values.name,
         fontSize: Number(values.fontSize),
-        colorscheme: theme
+        colorscheme: editorTheme
       });
       await refreshUser();
       setStatus({ type: "success", text: "Your preferences have been saved." });
@@ -513,14 +532,7 @@ function SettingsPage() {
     }
   }
 
-  async function changeTheme(nextTheme) {
-    setTheme(nextTheme);
-    try {
-      await pb.collection("users").update(user.id, { colorscheme: nextTheme });
-    } catch (error) {
-      setStatus({ type: "error", text: friendlyError(error) });
-    }
-  }
+  function changeTheme(nextTheme) { setEditorTheme(nextTheme); }
 
   return <div className="settings-page">
     <PageIntro kicker="MAKE IT YOURS" title={<>Your space, <em>your flow.</em></>} description="A few thoughtful adjustments to make the workspace feel like yours." />
@@ -530,16 +542,14 @@ function SettingsPage() {
         <div className="profile-summary"><div className="profile-photo">{avatar ? <img src={avatar} alt="" /> : <UserRound size={22} />}</div><div><strong>{user?.email}</strong><small>Google account</small></div>{user?.verified && <span className="verified-mark"><Check size={12} /> Verified</span>}</div>
         <label className="field-label">Display name<input className="field-control" {...register("name")} placeholder="Your display name" /></label>
         {errors.name && <span className="field-error">{errors.name.message}</span>}
-        <label className="field-label">Editor font size<select className="field-control" {...register("fontSize")}>{[12,13,14,15,16,17,18,20,22,24].map((size) => <option value={size} key={size}>{size}px</option>)}</select></label>
+        <label className="field-label">Editor font size<select className="field-control" {...register("fontSize")}>{[12,13,14,15,16,17,18,20,22,24,26,28].map((size) => <option value={size} key={size}>{size}px</option>)}</select></label>
         {errors.fontSize && <span className="field-error">{errors.fontSize.message}</span>}
         <p className="field-caption">Font size is stored in your PocketBase profile and applied to the code editor.</p>
       </section>
       <section className="settings-card">
         <div className="settings-section-heading"><span className="settings-icon"><Sun size={17} /></span><div><h2>Appearance</h2><p>Choose the canvas that feels right for your eyes.</p></div></div>
-        <div className="theme-cards">
-          <button type="button" className={"theme-option " + (theme === "dark" ? "theme-selected" : "")} onClick={() => changeTheme("dark")}><span className="theme-sample sample-dark"><i /><i /><i /></span><span><Moon size={14} /> Dark</span>{theme === "dark" && <Check size={14} />}</button>
-          <button type="button" className={"theme-option " + (theme === "light" ? "theme-selected" : "")} onClick={() => changeTheme("light")}><span className="theme-sample sample-light"><i /><i /><i /></span><span><Sun size={14} /> Light</span>{theme === "light" && <Check size={14} />}</button>
-        </div>
+        <label className="field-label">Editor color scheme<select className="field-control" value={editorTheme} onChange={(event) => changeTheme(event.target.value)}>{editorThemes.map((scheme) => <option value={scheme.id} key={scheme.id}>{scheme.label}</option>)}</select></label>
+        <p className="field-caption">Your editor theme is saved to your PocketBase profile and follows you across coding workspaces.</p>
       </section>
       <div className="settings-actions">{status && <div className={"toast-inline " + (status.type === "success" ? "toast-success" : "toast-error")}>{status.type === "success" ? <CheckCircle2 size={15} /> : <CircleAlert size={15} />}{status.text}</div>}<button className="button button-primary" type="submit" disabled={saving}>{saving ? "Saving…" : "Save profile changes"} <ArrowRight size={14} /></button></div>
     </form>
