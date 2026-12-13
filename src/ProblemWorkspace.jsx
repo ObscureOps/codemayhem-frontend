@@ -58,9 +58,10 @@ export default function ProblemWorkspace({ user, theme }) {
     }
   });
 
-  if (problem.isLoading || attempt.isLoading || compiler.isLoading || !ready) return <div className="loading-page">Preparing your problem…</div>;
   if (problem.error) return <div className="alert alert-error">{friendlyError(problem.error)}</div>;
+  if (attempt.error) return <div className="alert alert-error">{friendlyError(attempt.error)}</div>;
   if (compiler.error) return <div className="alert alert-error">{friendlyError(compiler.error)}</div>;
+  if (problem.isLoading || attempt.isLoading || compiler.isLoading || !ready) return <div className="loading-page">Preparing your problem…</div>;
   if (!compiler.data?.[language]) return <div className="alert alert-error">This language is not currently advertised by compilerms.</div>;
 
   return <div className="workspace-page">
