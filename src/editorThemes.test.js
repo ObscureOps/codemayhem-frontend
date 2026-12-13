@@ -9,10 +9,12 @@ describe("editor appearance preferences", () => {
     ]));
   });
 
-  it("maps legacy light and dark preferences to supported editor themes", () => {
-    expect(normalizeEditorTheme("light")).toBe("github-light");
+  it("forces legacy light preferences into the dark arena theme", () => {
+    expect(normalizeEditorTheme("light")).toBe("github-dark");
+    expect(normalizeEditorTheme("github-light")).toBe("github-dark");
+    expect(normalizeEditorTheme("vs-light")).toBe("github-dark");
     expect(normalizeEditorTheme("dark")).toBe("github-dark");
-    expect(editorThemeBase("github-light")).toBe("light");
+    expect(editorThemeBase("github-dark")).toBe("dark");
     expect(editorThemeBase("nord")).toBe("dark");
   });
 });
