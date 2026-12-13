@@ -2479,7 +2479,7 @@ body::after {
   flex-basis: 76px;
   width: 76px;
 }
-.playground-sidebar-collapsed .playground-sidebar .brand-word,
+.playground-sidebar-collapsed .playground-sidebar .brand > span:last-child,
 .playground-sidebar-collapsed .playground-sidebar .sidebar-caption,
 .playground-sidebar-collapsed .playground-sidebar .nav-item span,
 .playground-sidebar-collapsed .playground-sidebar .account-copy {
@@ -2522,7 +2522,7 @@ body::after {
     width: 264px;
     flex-basis: 264px;
   }
-  .public-playground-shell.playground-sidebar-collapsed .playground-sidebar :is(.brand-word,.sidebar-caption,.nav-item span,.account-copy) {
+  .public-playground-shell.playground-sidebar-collapsed .playground-sidebar :is(.sidebar-caption,.nav-item span,.account-copy) {
     display: initial;
   }
   .public-playground-shell .playground-sidebar-toggle,
@@ -2546,4 +2546,12 @@ body::after {
 @media (prefers-reduced-motion: reduce) {
   .public-playground-shell .playground-sidebar,
   .playground-sidebar-toggle { transition: none; }
+}
+
+
+.playground-sidebar-collapsed .playground-sidebar .brand {
+  justify-content: center;
+}
+.playground-sidebar-collapsed .playground-sidebar .brand > span:last-child {
+  display: none;
 }
