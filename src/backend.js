@@ -84,7 +84,7 @@ export function editorLanguage(language) {
 }
 
 export function compilerPayload(language, files, stdin) {
-  if (language === "sqlite") return { files: {}, input: files["query.sql"] || "" };
+  if (language === "sqlite") return { files: {}, input: Object.values(files || {})[0] || "" };
   return { files, input: stdin || "" };
 }
 
