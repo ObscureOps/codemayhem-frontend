@@ -65,7 +65,7 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 
 ## Verification
 
-- [x] GitHub Actions run `49066117979` on commit `5574f2f5e79570814212376f7095264c5817af7e`: lint passed, unit tests passed, and Vite production build passed.
+- [x] GitHub Actions run `49066201859` on commit `1446a30af1c0638adc77be5310e656a8dd9f90d7`: lint passed, unit tests passed, and Vite production build passed.
 - [x] Earlier CI run `49000569023` also passed after introducing lazy-loaded Monaco.
 - [x] Google OAuth sign-in manually confirmed working by the user in their browser.
 - [x] Core PocketBase reads/writes and compiler execution manually confirmed by the user.
@@ -84,7 +84,7 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 ## Git history
 
 - Target branch: `main`
-- Latest UI update: `5574f2f5e79570814212376f7095264c5817af7e` (CI run `49066117979`, success)
+- Latest UI update: `1446a30af1c0638adc77be5310e656a8dd9f90d7` (CI run `49066201859`, success)
 - Backend reference files are preserved under `Source_backend/`; none were edited in this frontend pass.
 - This tracker should be updated after each meaningful implementation / verification pass.
 
