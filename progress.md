@@ -257,3 +257,12 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - Bash, C, C++, JavaScript, PHP, Python, and SQLite each have distinct arena lighting, image crop, accent color, and code sigil while retaining the shared pixel-Colosseum artwork.
 - No problem schema, backend calls, or Source_backend files changed.
 - Verification pending: lint, unit tests, production build, and browser review.
+
+
+## Distinct Greek and Roman landmark artwork — 2026-12-13
+
+- Replaced language-colored crops and overlaid programming text/symbols with seven standalone pixel-art SVG landmarks.
+- Featured cards now use landmark-only artwork: aqueduct, Colosseum, Pantheon, triumphal arch, Greek temple, Parthenon-inspired temple, and Roman forum architecture.
+- Language names remain in the existing normal card metadata, outside the image.
+- No backend contracts, PocketBase behavior, or Source_backend files changed.
+- Verification pending: CI and browser review.
