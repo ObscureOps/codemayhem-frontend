@@ -134,3 +134,11 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - Removed the trophy glyph and circular medallion from the login card header. Replaced them with a custom Roman helmet-and-laurel mark with no enclosing circle.
 - Kept the same single PocketBase Google OAuth action and all backend contracts unchanged. No new user-facing functionality was added.
 - Verification pending: run lint, tests, production build, and inspect the rendered login at desktop and mobile sizes.
+
+
+## Cinematic login background integration — 2026-12-13
+
+- Updated the login page background reference to `/gladiator-arena-login.webp`, the generated Colosseum-and-gladiator artwork.
+- The artwork includes the CodeMayhem temple wordmark in the upper-left, so the duplicate React header wordmark is visually hidden while retaining the existing sign-in layout and Google OAuth action.
+- The background remains presentation-only. No auth flow, PocketBase calls, backend contracts, collections, or features were changed.
+- Asset placement is pending: add the generated WebP file at `public/gladiator-arena-login.webp` before previewing the background.
