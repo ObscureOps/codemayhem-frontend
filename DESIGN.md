@@ -1,30 +1,28 @@
 # CodeMayhem product design
 
-## Direction: The Arena, balanced
+## Direction: Colosseum pixel-art coding workspace
 
-CodeMayhem is a serious coding practice platform with a subtle Roman Colosseum identity. The arena is a visual metaphor for focused practice, not a game world. Krillio/Terraria are references for distinctive typography, tactile detail, and crafted visual personality, not for copying game HUDs or pixel-game layouts.
+The dashboard reference is the primary visual target: a pixel-illustrated Roman arena, deep navy stone panels, oxblood banners, antique gold trim, classical serif display type, and a compact technical monospace for metadata. The interface should feel crafted and atmospheric, but remain clearly a real coding product.
 
-## Visual principles
+## Dashboard composition
 
-- Professional dashboard structure first: clear hierarchy, useful density, familiar navigation, readable cards, and calm spacing.
-- Use the Colosseum as restrained atmosphere: architectural imagery, laurel details, muted oxblood, antique bronze, and warm stone.
-- Palette: charcoal and slate for the dark interface; parchment and travertine for light mode; bronze is an accent, not a constant glow.
-- Display typography may feel classical; interface copy stays highly legible; technical metadata uses a restrained monospace; Monaco remains the code editor.
-- Use thin borders, soft depth, and small tactile details. Avoid heavy pixel frames, fantasy HUDs, oversized game badges, and decorative clutter.
-- Keep problem statements, editor, compiler output, attempts, and progress as the main content.
-- Responsive layouts and accessible focus/disabled/loading/error states remain required.
+- Sidebar: Dashboard, Problem Library, Playground, Problem Studio, and Settings. Existing My Attempts and Progress routes remain reachable from the dashboard and their relevant links.
+- Top feature area: welcome panel with Colosseum artwork beside a real progress summary.
+- Main content: three featured problems beside quick actions.
+- Lower content: recent saved workspaces beside a next-challenge card drawn from an actual published problem.
+- Use pixel-art scene crops and framed panels to echo the supplied reference. Keep text legible and actions obvious.
 
-## Real product structure
+## Real-data constraints
 
-The dashboard uses existing PocketBase data for available problems, saved attempts, solved problems, and live compiler language count. Featured cards are actual problems. Recent activity is actual saved attempts.
-
-Existing navigation and workflows are Dashboard, Problem Library, Playground, My Attempts, Progress, Preferences, and Problem Studio. Problem Studio is an existing route linked from the Problem Library.
-
-Do not visually imply features that do not exist. There is no current leaderboard, XP/level system, streak counter, or daily challenge feature. Do not fabricate data or add new backend-dependent functionality to imitate a mockup.
+- The progress panel shows actual solved count, saved attempt count, published problem count, and compiler language count. It does not imply XP, player levels, streaks, or ranking.
+- Featured problem cards come from the existing `problems` collection.
+- Recent activity is based on existing saved `attempted` records.
+- The next-challenge panel links to an existing unsolved problem (or the first available problem). It is not a daily challenge schedule.
+- No leaderboard, XP system, streak counter, or daily challenge feature exists in the current product structure. Do not fabricate these.
 
 ## Non-negotiable implementation boundary
 
 - `Source_backend/` is the source of truth and remains read-only.
-- No new endpoint, collection, field, backend business logic, or invented capability.
-- Preserve existing PocketBase authentication, collection queries/writes, compiler request/response contracts, problem harness workflow, saved attempts, solved comparison, and editor behavior.
-- Visual work should be presentation-only unless an explicitly requested frontend interaction can be implemented entirely with existing data and contracts.
+- Do not add endpoints, collections, fields, backend business logic, or invented capabilities.
+- Preserve PocketBase authentication, collection queries/writes, compiler request/response contracts, harness execution, attempt saving, solved comparison, and editor behavior.
+- Visual and navigation work must preserve the existing workflows and route destinations.
