@@ -1,34 +1,28 @@
 export const editorThemes = [
   { id: "github-dark", label: "GitHub Dark", base: "dark" },
-  { id: "github-light", label: "GitHub Light", base: "light" },
   { id: "gruvbox-dark", label: "Gruvbox Dark", base: "dark" },
   { id: "nord", label: "Nord", base: "dark" },
   { id: "acme", label: "Acme", base: "dark" },
   { id: "dracula", label: "Dracula", base: "dark" },
   { id: "monokai", label: "Monokai", base: "dark" },
   { id: "solarized-dark", label: "Solarized Dark", base: "dark" },
-  { id: "vs-dark", label: "Visual Studio Dark", base: "dark" },
-  { id: "vs-light", label: "Visual Studio Light", base: "light" }
+  { id: "vs-dark", label: "Visual Studio Dark", base: "dark" }
 ];
 
 export function normalizeEditorTheme(value) {
-  if (value === "light") return "github-light";
+  if (value === "light" || value === "github-light" || value === "vs-light") return "github-dark";
   if (value === "dark" || !value) return "github-dark";
   return editorThemes.some((theme) => theme.id === value) ? value : "github-dark";
 }
 
 export function editorThemeBase(value) {
-  return editorThemes.find((theme) => theme.id === normalizeEditorTheme(value))?.base || "dark";
+  return "dark";
 }
 
 const palettes = {
   "github-dark": {
     base: "vs-dark", background: "#0d1117", foreground: "#e6edf3", line: "#21262d", selection: "#264f78",
     rules: [["comment", "#8b949e", "italic"], ["keyword", "#ff7b72"], ["string", "#a5d6ff"], ["number", "#79c0ff"], ["type", "#ffa657"], ["function", "#d2a8ff"], ["variable", "#e6edf3"], ["constant", "#79c0ff"], ["delimiter", "#c9d1d9"]]
-  },
-  "github-light": {
-    base: "vs", background: "#ffffff", foreground: "#1f2328", line: "#d1d9e0", selection: "#add6ff",
-    rules: [["comment", "#6e7781", "italic"], ["keyword", "#cf222e"], ["string", "#0a3069"], ["number", "#0550ae"], ["type", "#953800"], ["function", "#8250df"], ["variable", "#1f2328"], ["constant", "#0550ae"], ["delimiter", "#57606a"]]
   },
   "gruvbox-dark": {
     base: "vs-dark", background: "#282828", foreground: "#ebdbb2", line: "#3c3836", selection: "#504945",
@@ -58,10 +52,6 @@ const palettes = {
     base: "vs-dark", background: "#1e1e1e", foreground: "#d4d4d4", line: "#333333", selection: "#264f78",
     rules: [["comment", "#6a9955", "italic"], ["keyword", "#569cd6"], ["string", "#ce9178"], ["number", "#b5cea8"], ["type", "#4ec9b0"], ["function", "#dcdcaa"], ["variable", "#9cdcfe"], ["constant", "#4fc1ff"], ["delimiter", "#d4d4d4"]]
   },
-  "vs-light": {
-    base: "vs", background: "#ffffff", foreground: "#333333", line: "#e5e5e5", selection: "#add6ff",
-    rules: [["comment", "#008000", "italic"], ["keyword", "#0000ff"], ["string", "#a31515"], ["number", "#098658"], ["type", "#267f99"], ["function", "#795e26"], ["variable", "#001080"], ["constant", "#0070c1"], ["delimiter", "#333333"]]
-  }
 };
 
 export function registerEditorThemes(monaco) {
