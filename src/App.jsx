@@ -146,15 +146,17 @@ function PlaygroundRoute() {
   const { theme, editorTheme, fontSize, setEditorTheme, setFontSize } = useTheme();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [sidebarControlVisible, setSidebarControlVisible] = useState(true);
+  const [sidebarActivity, setSidebarActivity] = useState(0);
 
   useEffect(() => {
     if (!sidebarControlVisible) return undefined;
     const timeout = window.setTimeout(() => setSidebarControlVisible(false), 2800);
     return () => window.clearTimeout(timeout);
-  }, [sidebarControlVisible]);
+  }, [sidebarControlVisible, sidebarActivity]);
 
   function revealSidebarControl() {
     setSidebarControlVisible(true);
+    setSidebarActivity((activity) => activity + 1);
   }
 
   const navItems = [
