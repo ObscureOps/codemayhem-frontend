@@ -67,8 +67,8 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 
 - [x] Reframed the visual identity from underwater pixel-arcade to Roman Colosseum / gladiator arena, keeping the Terraria-like tactile interface details.
 - [x] Added original Colosseum artwork at `public/arena-world.svg` with stone arches, arena floor, sunlight, standards, and torches.
-- [x] Added `src/arena.css` as a presentation-only theme layer, imported after the earlier visual experiment. It applies stone, bronze, oxblood, parchment, and warm torchlight styling across the existing application.
-- [x] Preserved the prior Abyssal experiment in the isolated branch as a fallback; The Arena is the active layer.
+- [x] Added `src/arena.css` as a presentation-only theme layer, imported after the base application styles. It applies stone, bronze, oxblood, parchment, and warm torchlight styling across the existing application.
+- [x] Kept the earlier Abyssal experiment as an inactive fallback file; it is not loaded by the active application.
 - [x] Left React components, state, PocketBase operations, compiler calls, Monaco integration, and backend contracts untouched. No `Source_backend/` files were changed.
 - [ ] Run CI and review rendered desktop/mobile pages before merging to `main`.
 
