@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#392a25"/><stop offset=".45" stop-color="#76503a"/><stop offset="1" stop-color="#171a1b"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#f2bd75" stop-opacity=".48"/><stop offset="1" stop-color="#e4a75e" stop-opacity="0"/></radialGradient>
+ <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#8f7357"/><stop offset=".5" stop-color="#51463b"/><stop offset="1" stop-color="#292a29"/></linearGradient>
+ <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#5a4938"/><stop offset="1" stop-color="#171b1c"/></linearGradient>
+ <pattern id="grain" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="1" cy="2" r=".55" fill="#e9c99c" opacity=".15"/><circle cx="7" cy="6" r=".45" fill="#0d0d0d" opacity=".22"/></pattern>
+ <pattern id="brick" width="74" height="34" patternUnits="userSpaceOnUse"><path d="M0 0H74M0 17H74M37 0V17M0 17V34M74 17V34" stroke="#d2b48b" stroke-opacity=".18" fill="none"/></pattern>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<ellipse cx="800" cy="200" rx="650" ry="390" fill="url(#sun)"/>
+<g opacity=".16" fill="#f4d3a0"><path d="M250 0h75l350 660h-85zM650 0h54l190 660h-65zM1120 0h65L980 660h-60z"/></g>
+<!-- distant hills and arena crowd -->
+<path d="M0 515q180-100 360 0t360 0 360 0 520-20v405H0z" fill="#292b29"/>
+<g fill="#a47e57" opacity=".3"><path d="M0 490h1600v120H0z"/><path d="M0 520h1600v7H0zM0 546h1600v5H0z"/></g>
+<!-- Colosseum outer tiers -->
+<path d="M115 620V290q685-245 1370 0v330z" fill="url(#stone)" stroke="#b2916c" stroke-opacity=".4" stroke-width="8"/>
+<path d="M145 590V315q655-220 1310 0v275" fill="none" stroke="#c4a27b" stroke-width="10" opacity=".55"/>
+<path d="M160 425q640-205 1280 0v190H160z" fill="#262827" opacity=".68"/>
+<path d="M115 620V290q685-245 1370 0v330z" fill="url(#brick)" opacity=".65"/>
+<!-- repeated arches -->
+<g fill="#151b1c" stroke="#b08b62" stroke-width="7" opacity=".92">
+ <path d="M185 592v-92a43 43 0 0 1 86 0v92zM310 574v-96a43 43 0 0 1 86 0v96zM435 560v-100a43 43 0 0 1 86 0v100zM560 547v-103a43 43 0 0 1 86 0v103zM685 538v-106a43 43 0 0 1 86 0v106zM810 538v-106a43 43 0 0 1 86 0v106zM935 547v-103a43 43 0 0 1 86 0v103zM1060 560v-100a43 43 0 0 1 86 0v100zM1185 574v-96a43 43 0 0 1 86 0v96zM1310 592v-92a43 43 0 0 1 86 0v92z"/>
+</g>
+<g fill="#171c1d" stroke="#9d7956" stroke-width="6" opacity=".82">
+ <path d="M255 397v-62a34 34 0 0 1 68 0v62zM385 370v-66a34 34 0 0 1 68 0v66zM515 348v-70a34 34 0 0 1 68 0v70zM645 331v-72a34 34 0 0 1 68 0v72zM775 324v-74a34 34 0 0 1 68 0v74zM905 331v-72a34 34 0 0 1 68 0v72zM1035 348v-70a34 34 0 0 1 68 0v70zM1165 370v-66a34 34 0 0 1 68 0v66zM1295 397v-62a34 34 0 0 1 68 0v62z"/>
+</g>
+<!-- stone ledges -->
+<path d="M100 620q700 55 1400 0v26q-700 60-1400 0z" fill="#b08d67"/>
+<path d="M130 435q670-210 1340 0v15q-670-205-1340 0zM145 300q655-230 1310 0v15q-655-220-1310 0z" fill="#b89770" opacity=".8"/>
+<!-- arena floor -->
+<path d="M0 665q800-120 1600 0v235H0z" fill="url(#floor)"/>
+<path d="M0 665q800-120 1600 0" fill="none" stroke="#c19a69" stroke-width="5" opacity=".55"/>
+<g stroke="#a88963" stroke-width="2" opacity=".25" fill="none"><path d="M800 655L0 900M800 655l200 245M800 655l-520 245M800 655l800 245M800 655v245"/><path d="M0 745q800-100 1600 0M0 810q800-70 1600 0"/></g>
+<!-- foreground standards -->
+<g shape-rendering="crispEdges">
+ <path d="M75 250h10v500H75zM1510 230h10v520h-10z" fill="#28211b"/>
+ <path d="M85 275l120 24-120 72zM1510 255l-115 25 115 72z" fill="#8d2931"/>
+ <path d="M85 275l120 24-120 72zM1510 255l-115 25 115 72z" fill="url(#grain)"/>
+ <path d="M85 275l120 24-120 72zM1510 255l-115 25 115 72z" fill="none" stroke="#d6ad76" stroke-width="3"/>
+</g>
+<!-- torch flames -->
+<g>
+ <path d="M70 485h20v46H70zM1500 465h20v46h-20z" fill="#29211a"/>
+ <path d="M80 480q-28-38 0-75 30 34 0 75" fill="#e47a37"/><path d="M80 472q-12-24 0-43 15 22 0 43" fill="#ffd17a"/>
+ <path d="M1510 460q-28-38 0-75 30 34 0 75" fill="#e47a37"/><path d="M1510 452q-12-24 0-43 15 22 0 43" fill="#ffd17a"/>
+</g>
+<rect width="1600" height="900" fill="url(#grain)" opacity=".42"/>
+</svg>

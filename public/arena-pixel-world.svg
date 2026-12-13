@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" shape-rendering="crispEdges">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#27355d"/><stop offset=".62" stop-color="#68749b"/><stop offset="1" stop-color="#b47d6c"/></linearGradient>
+ <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#b98b69"/><stop offset="1" stop-color="#684b4b"/></linearGradient>
+ <pattern id="pixelNoise" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 0h3v3H0zM9 7h4v3H9zM4 13h2v2H4z" fill="#f3d1a0" opacity=".12"/></pattern>
+</defs>
+<rect width="1600" height="1000" fill="url(#sky)"/>
+<!-- blocky clouds -->
+<g fill="#c1b4c2" opacity=".8">
+ <path d="M60 145h96V97h64V65h128v32h64v48h-64v32H156v-32H60z"/>
+ <path d="M800 110h64V78h96V42h160v36h64v32h64v48h-96v32H896v-32h-96z"/>
+ <path d="M1260 220h64v-32h96v-32h96v32h64v64h-96v32h-192v-32h-32z"/>
+</g>
+<g fill="#e0b8ae" opacity=".45"><path d="M120 176h224v16H120zM930 166h256v16H930zM1320 270h192v16h-192z"/></g>
+<!-- distant hills -->
+<path d="M0 520h1600v480H0z" fill="#343c59"/>
+<path d="M0 590l120-96 112 48 128-96 144 96 120-64 144 64 128-112 128 96 112-48 160 112 104-64 160 80v394H0z" fill="#48506b"/>
+<!-- arena architecture -->
+<g>
+ <path d="M220 650V360l82-100 180-72 260-30 250 30 180 72 90 100v290z" fill="url(#stone)" stroke="#d3a27a" stroke-width="16"/>
+ <path d="M270 628V382l75-84 160-62 238-28 238 28 160 62 75 84v246z" fill="#513f50"/>
+ <path d="M300 612V392l76-76 145-52 222-24 222 24 145 52 76 76v220z" fill="#293451"/>
+ <!-- arches, repeated block forms -->
+ <g fill="#111c34" stroke="#c39472" stroke-width="18">
+  <path d="M350 612V460a62 62 0 0 1 124 0v152z"/>
+  <path d="M510 612V428a68 68 0 0 1 136 0v184z"/>
+  <path d="M682 612V405a72 72 0 0 1 144 0v207z"/>
+  <path d="M862 612V428a68 68 0 0 1 136 0v184z"/>
+  <path d="M1034 612V460a62 62 0 0 1 124 0v152z"/>
+ </g>
+ <path d="M270 640h1060v38H270zM250 350h1100v32H250z" fill="#d0a17c"/>
+ <path d="M290 328h1020v16H290zM320 670h960v18H320z" fill="#7b554f"/>
+</g>
+<!-- arena floor and foreground -->
+<path d="M0 700h1600v300H0z" fill="#292d48"/>
+<path d="M0 760l800-72 800 72v240H0z" fill="#6c5260"/>
+<path d="M0 810l800-96 800 96v190H0z" fill="#8b665f"/>
+<path d="M0 900h1600v100H0z" fill="#423d55"/>
+<!-- standards -->
+<g>
+ <path d="M1330 130h12v600h-12z" fill="#d9b27e"/>
+ <path d="M1342 148h180v150l-180-24z" fill="#9b3e4c" stroke="#d8a477" stroke-width="8"/>
+ <path d="M1342 148h180v150l-180-24z" fill="url(#pixelNoise)"/>
+ <path d="M1375 195l25 22 28-22-11 34 11 31-28-19-25 19 10-31z" fill="#e6c18c"/>
+ <path d="M190 210h10v480h-10z" fill="#d9b27e"/>
+ <path d="M200 228h126v104l-126-18z" fill="#8d3445" stroke="#d8a477" stroke-width="7"/>
+</g>
+<!-- laurel emblem -->
+<g fill="none" stroke="#d7b16f" stroke-width="10">
+ <path d="M120 840q-82-68-38-156M120 840q-12-96 40-142M120 840q-64-18-78-78"/>
+ <path d="M1480 840q82-68 38-156M1480 840q12-96-40-142M1480 840q64-18 78-78"/>
+</g>
+<rect width="1600" height="1000" fill="url(#pixelNoise)"/>
+</svg>

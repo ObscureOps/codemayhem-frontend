@@ -63,6 +63,15 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - [x] Add named Monaco schemes: GitHub Dark/Light, Gruvbox Dark, Nord, Acme, Dracula, Monokai, Solarized Dark, and Visual Studio. Persist theme and font size using the existing PocketBase `users.colorscheme` and `users.fontSize` fields.
 - [x] Remove the explanatory note from Progress and remove the sidebar motivational callout.
 
+## UI redesign — The Arena, balanced (current direction)
+
+- [x] Reframed the visual identity from underwater pixel-arcade to a restrained Roman Colosseum identity with Krillio/Terraria-inspired craft and typography.
+- [x] Added original Colosseum artwork at `public/arena-world.svg` with stone arches, arena floor, sunlight, standards, and torches.
+- [x] Added a balanced presentation layer to `src/arena.css`: professional SaaS layout first, subtle Colosseum atmosphere, softer surfaces, thinner borders, restrained bronze, and clear technical typography.
+- [x] Kept the earlier Abyssal experiment as an inactive fallback file; it is not loaded by the active application.
+- [x] Left React components, state, PocketBase operations, compiler calls, Monaco integration, and backend contracts untouched. No `Source_backend/` files were changed.
+- [ ] Run CI and review rendered desktop/mobile pages before merging to `main`.
+
 ## Verification
 
 - [x] GitHub Actions run `49066201859` on commit `1446a30af1c0638adc77be5310e656a8dd9f90d7`: lint passed, unit tests passed, and Vite production build passed.
@@ -95,3 +104,110 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - SQLite is sent as `solution + newline + harness` through the compiler `input` field and an empty `files` object.
 - Language selection comes from the live compiler catalog. The examples cover the seven languages in the checked-in backend configuration.
 - Core live backend reads/writes and compiler execution were confirmed by the user; newly added editor preference writes and direct-route hosting behavior still require post-deployment verification.
+
+
+## Dashboard reference-match pass — 2026-12-13
+
+- Rebuilt the dashboard composition around the supplied Colosseum reference: welcome hero, real progress overview, featured problems, quick actions, recent saved workspaces, and a next-challenge panel.
+- Added an original pixel-art Colosseum SVG backdrop and pixel-framed featured problem artwork.
+- Kept XP, streaks, leaderboard, and a daily challenge out of the interface because these are not supported by current backend data or existing product behavior.
+- The progress panel uses existing solved, attempted, published-problem, and compiler-catalog data only. The next-challenge panel links to an existing unsolved problem (or the first available problem), not a scheduled daily challenge.
+- Reorganized sidebar navigation to match the reference while keeping existing routes reachable through dashboard actions and links.
+- No files under `Source_backend/` changed. No backend contracts, collections, endpoints, or API calls were added or changed.
+- Verification still required: run lint, tests, production build, and inspect desktop/mobile browser rendering before merging to `main`.
+
+
+## Gladiator login reference pass — 2026-12-13
+
+- Rebuilt the login screen to follow the supplied gladiator-and-Colosseum reference: full-bleed arena artwork, gladiator foreground, centered brand story, laurel divider, framed sign-in panel, and matching footer.
+- Added original local SVG artwork at `public/gladiator-arena.svg`; no third-party image service or runtime image dependency is required.
+- Updated the CodeMayhem brand mark to a small temple-and-laurel emblem so the login header and authenticated shell share the same visual identity.
+- Preserved the only existing sign-in action: PocketBase Google OAuth via the existing `authWithOAuth2({ provider: "google" })` call. No email/password form, registration flow, Discord option, XP, leaderboard, or other unsupported feature was added.
+- Updated only frontend presentation and login markup. No PocketBase collection fields, auth rules, endpoints, compiler behavior, or files under `Source_backend/` were changed.
+- Verification pending: run lint, unit tests, production build, and inspect the login page in desktop and mobile browsers before merging to `main`.
+
+
+## Gladiator illustration refinement — 2026-12-13
+
+- Replaced the original flat, blocky gladiator silhouette with a more detailed original SVG champion: three-quarter helmet profile, sculpted bronze-and-steel cuirass, layered shoulder armor and greaves, flowing oxblood cloak, horsehair crest, laurel insignia, and gladius.
+- Refined the login backdrop overlay so the new illustration reads more clearly while preserving contrast behind the login copy and PocketBase sign-in panel.
+- Removed the trophy glyph and circular medallion from the login card header. Replaced them with a custom Roman helmet-and-laurel mark with no enclosing circle.
+- Kept the same single PocketBase Google OAuth action and all backend contracts unchanged. No new user-facing functionality was added.
+- Verification pending: run lint, tests, production build, and inspect the rendered login at desktop and mobile sizes.
+
+
+## Cinematic login background integration — 2026-12-13
+
+- Updated the login page background reference to `/gladiator-arena-login.webp`, the generated Colosseum-and-gladiator artwork.
+- The artwork includes the CodeMayhem temple wordmark in the upper-left, so the duplicate React header wordmark is visually hidden while retaining the existing sign-in layout and Google OAuth action.
+- The background remains presentation-only. No auth flow, PocketBase calls, backend contracts, collections, or features were changed.
+- Asset placement is pending: add the generated WebP file at `public/gladiator-arena-login.webp` before previewing the background.
+
+
+## Login artwork and brand alignment — 2026-12-13
+
+- Login background uses the artwork-only file at `/gladiator-arena-login.png`.
+- Restored the real React CodeMayhem header brand so the site logo, not text baked into the artwork, supplies the page branding.
+- Extracted the shared temple-and-laurel mark into `BrandMark` and reused it in the sign-in card; removed the trophy-style emblem and circular badge treatment.
+- Google OAuth action, PocketBase integration, and all backend contracts remain unchanged.
+
+
+## Login page visual integration refinement — 2026-12-13
+
+- Refined the login composition around the existing gladiator artwork: proportional `cover` scaling, improved darkening gradients, and responsive layout sizing.
+- Reworked the existing sign-in card into a translucent volcanic-stone surface with restrained bronze detailing and improved contrast.
+- Restyled the existing Google OAuth button in muted crimson and bronze to harmonize with the artwork.
+- Kept the existing BrandMark, login state, Google OAuth handler, PocketBase integration, and all backend contracts unchanged.
+- No new routes, records, endpoints, or product features were introduced.
+- Visual result still requires local browser review at desktop, tablet, and mobile sizes.
+
+
+## Neon sunset login background — 2026-12-13
+
+- Updated the login presentation to use the new neon sunset gladiator-and-Colosseum artwork as a clean background image, with no baked-in logo or text.
+- Kept the real CodeMayhem temple logo, heading, footer, and Google OAuth button as HTML/React UI elements.
+- Blended the sign-in panel into the authenticated app palette using deep indigo/plum glass, restrained bronze framing, and warm gold controls.
+- Added a restrained pixel-display font accent for micro-labels while retaining the existing Cinzel/Cormorant display typography and readable body font.
+- Preserved the existing PocketBase Google OAuth handler and all application behavior. No new features or backend changes.
+- The new image file must be copied to `public/neon-sunset-gladiator-arena.png` before the local preview can display it.
+- Verification pending: lint, tests, production build, and desktop/mobile browser review.
+
+
+## Neon login typography refinement — 2026-12-13
+
+- Replaced the login page's classical serif headline and italic body copy with bold geometric Space Grotesk typography that better matches the illustrated retro-game artwork.
+- Reserved Silkscreen pixel lettering for small arena labels and IBM Plex Mono for technical footer metadata, keeping small text readable.
+- Tightened the sign-in panel into a pixel-game-inspired dark indigo surface with stepped shadowing and warm gold controls.
+- Kept the existing React login layout, CodeMayhem logo, Google OAuth handler, PocketBase integration, and all backend contracts unchanged.
+- No new features, routes, collections, endpoints, or backend changes.
+- Visual verification remains pending in the user's local browser.\n\n## Login brand lockup refinement — 2026-12-13\n\n- Updated the login header wordmark from classical serif lettering to a bold geometric arcade-style treatment that better matches the neon pixel-art background.\n- Added a restrained warm-gold and coral accent, subtle layered shadow, and glow to the existing temple-and-laurel mark.\n- Reused the existing BrandMark component; no replacement logo asset or duplicate branding was introduced.\n- Changes are limited to login presentation. Google OAuth, PocketBase behavior, routes, data contracts, and Source_backend/ remain unchanged.\n- Local browser review is still required to confirm the final appearance at desktop and mobile sizes.\n
+
+## Login background framing refinement — 2026-12-13
+
+- Adjusted wide-desktop framing to show the complete 16:9 gladiator illustration at its natural proportions instead of enlarging it until the top and bottom are cropped.
+- Used a second cover layer of the same artwork behind the full-fit image to fill the small side gutters on ultrawide screens without stretching the foreground art or introducing letterbox bars.
+- Kept tablet and mobile on a responsive cover crop, biased toward the gladiator so the subject remains visible while the login content stays readable.
+- Changed the login background attachment to scroll for more predictable viewport sizing.
+- Presentation-only CSS change. No React behavior, PocketBase OAuth, compiler integration, backend contract, or `Source_backend/` file was changed.
+- Local browser review is still needed at desktop, tablet, and mobile breakpoints; no CI or visual test is claimed for this change.
+
+
+## Responsive login layout correction — 2026-12-13
+
+- Replaced the squeezed two-column login composition at tablet and narrow-window widths with a deliberate stacked layout.
+- Moved the desktop-to-tablet breakpoint to 1179px so the hero copy no longer loses its usable width beside the OAuth card.
+- Added compact tablet spacing and typography, hides only the nonessential proof list at narrower tablet widths, and keeps the existing login story and Google sign-in card readable.
+- Added mobile-specific header wrapping, full-width sign-in card sizing, and horizontal overflow protection.
+- Allows the page to scroll naturally when the available viewport height is short instead of compressing or clipping the login content.
+- Presentation-only CSS. The existing Brand component, Google OAuth handler, PocketBase integration, routes, compiler behavior, and all Source_backend files remain unchanged.
+- CI and local browser review at the target widths remain pending.
+
+
+## Authenticated UI visual unification — 2026-12-13
+
+- Carried the neon sunset login palette into the authenticated application: midnight indigo and violet-black surfaces, restrained magenta/oxblood accents, warm gold highlights, and matching readable body/display/technical typography.
+- Restyled the application shell, sidebar, top bar, dashboard panels, problem cards, progress components, filters, settings, dialogs, editor surfaces, buttons, and activity states using the shared visual language.
+- Kept the pixel-art Colosseum as the authenticated workspace atmosphere; the full-bleed gladiator login artwork remains exclusive to the login screen so the main app stays readable and task-focused.
+- Added a subtle authenticated-shell entrance transition to soften the login-to-dashboard handoff; respects reduced-motion preferences.
+- Presentation-only changes. No React behavior, navigation, PocketBase operations, compiler requests, editor behavior, data fields, or Source_backend files changed.
+- Verification pending: run lint, tests, production build, and inspect dashboard plus key workspace routes at desktop, tablet, and mobile widths.

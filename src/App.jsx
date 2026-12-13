@@ -9,7 +9,7 @@ import { motion } from "motion/react";
 import {
   Activity, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check,
   CheckCircle2, ChevronDown, CircleAlert, Code2, FileCode2,
-  LayoutDashboard, LogOut, Menu, Moon, MoreHorizontal,
+  LayoutDashboard, LogOut, Menu, Moon, MoreHorizontal, Hammer, Trophy,
   Search, Settings2, SlidersHorizontal, Sparkles, Sun, Terminal,
   UserRound, X
 } from "lucide-react";
@@ -182,29 +182,33 @@ function LoginPage() {
   }
 
   return (
-    <main className="login-screen">
-      <div className="login-ambient login-ambient-a" />
-      <div className="login-ambient login-ambient-b" />
-      <header className="login-header">
+    <main className="login-screen login-arena-screen">
+      <header className="login-header login-arena-header">
         <Brand />
-        <span className="service-note"><span className="service-pulse" /> A place to think in code</span>
+        <span className="service-note"><span className="service-pulse" /> CODE · COMPETE · CONQUER</span>
       </header>
-      <div className="login-layout">
-        <motion.section className="login-story" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }}>
-          <div className="overline"><span className="overline-mark" /> CODE IS A CRAFT</div>
-          <h1>Make every<br />line <em>count.</em></h1>
-          <p className="login-description">A focused workspace for curious minds. Explore problems, write real programs, and learn from every run.</p>
+
+      <div className="login-layout login-arena-layout">
+        <motion.section className="login-story login-arena-story" initial={{ opacity: 0, x: -18 }} animate={{ opacity: 1, x: 0 }}>
+          <div className="overline"><span className="overline-mark" /> WELCOME TO CODEMAYHEM</div>
+          <h1>Forge Your<br />Coding <em>Legacy.</em></h1>
+          <p className="login-description">Sharpen your skills, solve challenging problems, and rise through the ranks in the ultimate coding arena.</p>
+          <div className="login-laurel-divider" aria-hidden="true"><span>✥</span></div>
           <div className="login-proof">
             <div><span className="proof-icon"><Code2 size={15} /></span><span><b>Thoughtful challenges</b><small>One problem at a time.</small></span></div>
             <div><span className="proof-icon"><Terminal size={15} /></span><span><b>Real execution</b><small>See the compiler's actual output.</small></span></div>
             <div><span className="proof-icon"><Activity size={15} /></span><span><b>Your work, remembered</b><small>Pick up where you left off.</small></span></div>
           </div>
         </motion.section>
-        <motion.section className="login-card" initial={{ opacity: 0, scale: .98, y: 14 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ delay: .1 }}>
-          <div className="login-card-top"><div className="login-symbol"><Code2 size={20} /></div><span className="micro-label">YOUR PRACTICE SPACE</span></div>
-          <h2>Welcome to CodeMayhem.</h2>
-          <p>Sign in to open your personal coding workspace.</p>
-          <button className="google-signin" onClick={startLogin} disabled={busy}>
+
+        <motion.section className="login-card login-arena-card" initial={{ opacity: 0, y: 18, scale: .985 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: .12 }}>
+          <div className="login-arena-card-heading">
+            <BrandMark className="login-arena-crest" />
+            <span>ARENA ACCESS</span>
+          </div>
+          <h2>Welcome Back</h2>
+          <p>Continue your journey in the arena.</p>
+          <button className="google-signin login-arena-google" onClick={startLogin} disabled={busy}>
             {busy ? <span className="spinner" /> : <GoogleGlyph />}
             <span>{busy ? "Connecting to Google…" : "Continue with Google"}</span>
             {!busy && <ArrowRight size={16} />}
@@ -213,7 +217,11 @@ function LoginPage() {
           <div className="login-card-foot"><span>SECURE ACCOUNT ACCESS</span><span>Powered by PocketBase OAuth</span></div>
         </motion.section>
       </div>
-      <footer className="login-footer"><span>© {new Date().getFullYear()} CodeMayhem</span><span>Learn by doing. Improve by repeating.</span></footer>
+
+      <footer className="login-footer login-arena-footer">
+        <span><b>✥ CodeMayhem</b><i> — A better way to code.</i></span>
+        <span><b>✥</b> Built for the curious. Made for builders.</span>
+      </footer>
     </main>
   );
 }
@@ -227,10 +235,19 @@ function GoogleGlyph() {
   </svg>;
 }
 
+function BrandMark({ className = "" }) {
+  return <span className={`brand-mark brand-temple-mark ${className}`.trim()} aria-hidden="true">
+    <svg viewBox="0 0 40 40" role="img">
+      <path d="M5 14 20 5l15 9H5Z M8 16h24 M10 17v13m6-13v13m8-13v13m6-13v13M6 32h28M4 35h32" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square"/>
+      <path d="M3 12Q1 25 10 33M37 12q2 13-7 21M5 20l4-2m-5 8 5-1m26-7-4-2m5 8-5-1" fill="none" stroke="#d7b16f" strokeWidth="1.5"/>
+    </svg>
+  </span>;
+}
+
 function Brand({ compact = false }) {
   return <Link to="/" className={"brand" + (compact ? " brand-compact" : "")}>
-    <span className="brand-mark"><Code2 size={18} strokeWidth={2.4} /></span>
-    <span>code<span className="brand-accent">mayhem</span></span>
+    <BrandMark />
+    <span>Code<span className="brand-accent">Mayhem</span></span>
   </Link>;
 }
 
@@ -256,15 +273,14 @@ function AppLayout() {
   useEffect(() => setMobileOpen(false), [location.pathname]);
 
   const navItems = [
-    { to: "/", label: "Overview", icon: LayoutDashboard, end: true },
-    { to: "/problems", label: "Problem library", icon: BookOpen },
+    { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
+    { to: "/problems", label: "Problem Library", icon: BookOpen, end: true },
     { to: "/playground", label: "Playground", icon: Code2 },
-    { to: "/attempts", label: "My attempts", icon: Terminal },
-    { to: "/progress", label: "Progress", icon: CheckCircle2 }
+    { to: "/problems/new", label: "Problem Studio", icon: Hammer }
   ];
 
   const title = location.pathname === "/problems/new" ? "Problem Studio" : location.pathname.startsWith("/problems/") ? "Workspace" :
-    ({ "/": "Overview", "/problems": "Problem library", "/playground": "Playground", "/attempts": "My attempts", "/progress": "Progress", "/settings": "Preferences" })[location.pathname] || "Workspace";
+    ({ "/": "Dashboard", "/problems": "Problem Library", "/playground": "Playground", "/attempts": "My attempts", "/progress": "Progress", "/settings": "Settings" })[location.pathname] || "Workspace";
 
   function signOut() {
     logout();
@@ -282,7 +298,7 @@ function AppLayout() {
           </NavLink>)}
         </nav>
         <div className="sidebar-bottom">
-          <NavLink to="/settings" className={({ isActive }) => "nav-item" + (isActive ? " nav-item-active" : "")}><Settings2 size={17} /><span>Preferences</span></NavLink>
+          <NavLink to="/settings" className={({ isActive }) => "nav-item" + (isActive ? " nav-item-active" : "")}><Settings2 size={17} /><span>Settings</span></NavLink>
           <div className="account-row">
             <div className="avatar">{avatar ? <img src={avatar} alt="" /> : <UserRound size={16} />}</div>
             <div className="account-copy"><strong>{user?.name || "Developer"}</strong><span>{user?.email || "Signed in"}</span></div>
@@ -291,7 +307,7 @@ function AppLayout() {
               <DropdownMenu.Portal>
                 <DropdownMenu.Content className="menu-content" align="end" sideOffset={8}>
                   <DropdownMenu.Label className="menu-label">{user?.email}</DropdownMenu.Label>
-                  <DropdownMenu.Item className="menu-item" onSelect={() => navigate("/settings")}><Settings2 size={15} /> Preferences</DropdownMenu.Item>
+                  <DropdownMenu.Item className="menu-item" onSelect={() => navigate("/settings")}><Settings2 size={15} /> Settings</DropdownMenu.Item>
                   <DropdownMenu.Item className="menu-item menu-danger" onSelect={signOut}><LogOut size={15} /> Sign out</DropdownMenu.Item>
                 </DropdownMenu.Content>
               </DropdownMenu.Portal>
@@ -332,59 +348,86 @@ function DashboardPage() {
   const solvedIds = new Set(solvedItems.map((record) => record.problem));
   const firstName = (user?.name || "developer").trim().split(/\s+/)[0];
   const busy = problems.isLoading || attempts.isLoading || solved.isLoading;
+  const nextProblem = problemItems.find((problem) => !solvedIds.has(problem.id)) || problemItems[0];
+  const completion = problemItems.length ? Math.min(100, Math.round((solvedItems.length / problemItems.length) * 100)) : 0;
 
-  return <div className="dashboard-page">
-    <motion.section className="hero-panel" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-      <div className="hero-copy">
-        <span className="eyebrow"><span className="eyebrow-line" /> YOUR PERSONAL WORKSPACE</span>
-        <h1>Good to have you<br /><em>{firstName}.</em></h1>
-        <p>There’s always something new to figure out. Find a challenge and get into the flow.</p>
-        <Link to="/problems" className="button button-primary hero-button">Explore problems <ArrowRight size={15} /></Link>
-      </div>
-      <div className="hero-visual" aria-hidden="true">
-        <div className="hero-glow" />
-        <div className="hero-orbit hero-orbit-one" /><div className="hero-orbit hero-orbit-two" />
-        <div className="hero-editor-card">
-          <div className="hero-editor-top"><span /><span /><span /><small>main.c</small><MoreHorizontal size={14} /></div>
-          <pre><i>01</i> <b>#include</b> <u>&lt;stdio.h&gt;</u>{"\n"}<i>02</i>{"\n"}<i>03</i> <b>int</b> main(<b>void</b>) {"{"}{"\n"}<i>04</i>   puts(<u>"Keep going."</u>);{"\n"}<i>05</i>   <b>return</b> 0;{"\n"}<i>06</i> {"}"}</pre>
-          <div className="hero-editor-status"><span><i /> Ready to run</span><span>UTF-8 · C23</span></div>
+  return <div className="dashboard-page arena-dashboard">
+    <div className="arena-dashboard-top">
+      <motion.section className="hero-panel arena-welcome" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+        <div className="hero-copy">
+          <span className="eyebrow"><span className="eyebrow-line" /> YOUR PERSONAL WORKSPACE</span>
+          <h1>Welcome back,<br /><em>{firstName}!</em></h1>
+          <p>Sharpen your skills, take on new challenges, and keep building your craft.</p>
+          <div className="arena-divider"><span>✥</span></div>
+          <Link to="/problems" className="button button-primary hero-button">Browse Problems <ArrowRight size={15} /></Link>
         </div>
-        <span className="hero-orbit-star star-a">✳</span><span className="hero-orbit-star star-b">✦</span>
-      </div>
-      <div className="hero-index">01 <span>/</span> 04</div>
-    </motion.section>
-
-    <section className="metric-grid">
-      <Metric icon={BookOpen} label="Available problems" value={busy ? "—" : problemItems.length} detail="Ready to explore" tone="violet" />
-      <Metric icon={Terminal} label="Saved attempts" value={busy ? "—" : attemptItems.length} detail="Your working history" tone="blue" />
-      <Metric icon={CheckCircle2} label="Solved problems" value={busy ? "—" : solvedItems.length} detail="Backend-recorded progress" tone="green" />
-      <Metric icon={Code2} label="Languages online" value={languages.data ? Object.keys(languages.data).length : "—"} detail="Live compiler catalog" tone="amber" />
-    </section>
-
-    <section className="dashboard-lower">
-      <div className="content-section">
-        <SectionHeading label="CURATED FOR PRACTICE" title="Find something to solve" action={<Link to="/problems" className="inline-link">All problems <ArrowUpRight size={14} /></Link>} />
-        {problems.isLoading ? <SkeletonList /> : problems.error ? <InlineError>Could not load problems from PocketBase.</InlineError> : (
-          <div className="featured-grid">
-            {problemItems.slice(0, 4).map((problem, index) => <ProblemCard key={problem.id} problem={problem} solved={solvedIds.has(problem.id)} index={index} />)}
-            {!problemItems.length && <EmptyState icon={BookOpen} title="No problems published yet" text="When problems are added to the CodeMayhem collection, they will appear here." />}
+        <div className="hero-visual" aria-hidden="true">
+          <div className="hero-glow" />
+          <div className="hero-editor-card">
+            <div className="hero-editor-top"><span /><span /><span /><small>main.c</small><MoreHorizontal size={14} /></div>
+            <pre><i>01</i> <b>#include</b> <u>&lt;stdio.h&gt;</u>{"\n"}<i>02</i>{"\n"}<i>03</i> <b>int</b> main(<b>void</b>) {"{"}{"\n"}<i>04</i>   puts(<u>"Keep going."</u>);{"\n"}<i>05</i>   <b>return</b> 0;{"\n"}<i>06</i> {"}"}</pre>
+            <div className="hero-editor-status"><span><i /> Ready to run</span><span>UTF-8 · C23</span></div>
           </div>
-        )}
-      </div>
-      <aside className="content-section recent-section">
-        <SectionHeading label="PICK UP WHERE YOU LEFT OFF" title="Recent attempts" action={<Link to="/attempts" className="inline-link">View history <ArrowUpRight size={14} /></Link>} />
-        {attempts.isLoading ? <SkeletonList /> : attempts.error ? <InlineError>Could not load saved attempts.</InlineError> : (
-          <div className="recent-panel">
-            {attemptItems.slice(0, 4).map((attempt) => <Link className="recent-entry" to={"/problems/" + attempt.problem} key={attempt.id}>
-              <span className="recent-entry-icon"><FileCode2 size={15} /></span>
-              <span className="recent-entry-copy"><strong>{attempt.expand?.problem?.title || "Saved problem"}</strong><small>Last saved {formatDate(attempt.updated || attempt.created)}</small></span>
-              <ArrowUpRight size={15} />
-            </Link>)}
-            {!attemptItems.length && <div className="recent-empty"><span className="quiet-icon"><Sparkles size={17} /></span><strong>Your next session starts here.</strong><p>Save an attempt from any problem to keep it close.</p></div>}
-          </div>
-        )}
+        </div>
+      </motion.section>
+
+      <aside className="arena-progress-card">
+        <div className="arena-panel-heading"><span className="arena-laurel">❧</span><div><span className="eyebrow">YOUR PROGRESS</span><h2>Practice overview</h2></div></div>
+        <div className="arena-progress-main">
+          <div className="arena-crest"><Trophy size={28} /></div>
+          <div><strong>{busy ? "—" : solvedItems.length} <small>solved</small></strong><span>Problems completed</span></div>
+        </div>
+        <div className="arena-progress-track"><span style={{ width: completion + "%" }} /></div>
+        <div className="arena-progress-caption"><span>{busy ? "Loading progress…" : completion + "% of published problems solved"}</span><Link to="/progress">View progress <ArrowUpRight size={13} /></Link></div>
+        <div className="arena-progress-stats">
+          <div><strong>{busy ? "—" : attemptItems.length}</strong><span>Saved attempts</span></div>
+          <div><strong>{languages.data ? Object.keys(languages.data).length : "—"}</strong><span>Languages</span></div>
+        </div>
       </aside>
-    </section>
+    </div>
+
+    <div className="arena-section-grid">
+      <section className="arena-featured-section">
+        <div className="arena-section-title"><div><span className="eyebrow">CURATED FOR PRACTICE</span><h2><Trophy size={18} /> Featured Problems</h2></div><Link to="/problems" className="inline-link">View all <ArrowUpRight size={14} /></Link></div>
+        {problems.isLoading ? <SkeletonList /> : problems.error ? <InlineError>Could not load problems from PocketBase.</InlineError> : (
+          <div className="arena-featured-grid">
+            {problemItems.slice(0, 3).map((problem, index) => <ProblemCard key={problem.id} problem={problem} solved={solvedIds.has(problem.id)} index={index} featured />)}
+            {!problemItems.length && <EmptyState icon={BookOpen} title="No problems published yet" text="Published challenges will appear here." />}
+          </div>
+        )}
+      </section>
+
+      <aside className="arena-quick-actions">
+        <div className="arena-section-title"><div><span className="eyebrow">YOUR WORKSPACE</span><h2><Sparkles size={18} /> Quick Actions</h2></div></div>
+        <Link to="/problems/new" className="arena-action-link"><Hammer size={17} /><span>Create a Problem</span><ArrowUpRight size={15} /></Link>
+        <Link to="/playground" className="arena-action-link"><Code2 size={17} /><span>Open Playground</span><ArrowUpRight size={15} /></Link>
+        <Link to="/attempts" className="arena-action-link"><Terminal size={17} /><span>My Attempts</span><ArrowUpRight size={15} /></Link>
+        <Link to="/settings" className="arena-action-link"><Settings2 size={17} /><span>Preferences</span><ArrowUpRight size={15} /></Link>
+      </aside>
+    </div>
+
+    <div className="arena-bottom-grid">
+      <section className="arena-activity-panel">
+        <div className="arena-section-title"><div><span className="eyebrow">PICK UP WHERE YOU LEFT OFF</span><h2><Activity size={18} /> Recent Activity</h2></div><Link to="/attempts" className="inline-link">View all <ArrowUpRight size={14} /></Link></div>
+        {attempts.isLoading ? <SkeletonList /> : attempts.error ? <InlineError>Could not load saved attempts.</InlineError> : attemptItems.length ? (
+          <div className="arena-activity-list">
+            {attemptItems.slice(0, 4).map((attempt) => <Link className="arena-activity-row" to={"/problems/" + attempt.problem} key={attempt.id}>
+              <span className="arena-activity-dot" /><span className="arena-activity-copy"><strong>{attempt.expand?.problem?.title || "Saved problem"}</strong><small>Workspace saved · {formatDate(attempt.updated || attempt.created)}</small></span><ArrowUpRight size={14} />
+            </Link>)}
+          </div>
+        ) : <div className="arena-empty-activity">Your saved workspaces will appear here after your first save.</div>}
+      </section>
+
+      <section className="arena-next-panel">
+        <div className="arena-section-title"><div><span className="eyebrow">READY WHEN YOU ARE</span><h2><BookOpen size={18} /> Your Next Challenge</h2></div></div>
+        {problems.isLoading ? <SkeletonList /> : problems.error ? <InlineError>Could not load a challenge.</InlineError> : nextProblem ? (
+          <Link to={"/problems/" + nextProblem.id} className="arena-next-card">
+            <div className="arena-next-art"><span>CODEMAYHEM</span><strong>THE<br />ARENA</strong><i>✥</i></div>
+            <div className="arena-next-copy"><LanguagePill language={nextProblem.language} /><h3>{nextProblem.title}</h3><p>{(nextProblem.description || "Open this problem to read the challenge.").replace(/\s+/g, " ").slice(0, 92)}{nextProblem.description?.length > 92 ? "…" : ""}</p><span className="button button-primary button-compact">{solvedIds.has(nextProblem.id) ? "Revisit problem" : "Try challenge"} <ArrowRight size={13} /></span></div>
+          </Link>
+        ) : <EmptyState icon={BookOpen} title="No challenge available yet" text="A published problem will appear here when one is available." />}
+      </section>
+    </div>
     <div className="dashboard-footnote"><Sparkles size={15} /><span>Good code comes from curiosity, patience, and a willingness to try again.</span></div>
   </div>;
 }
@@ -397,8 +440,9 @@ function SectionHeading({ label, title, action }) {
   return <div className="section-heading"><div><span className="eyebrow">{label}</span><h2>{title}</h2></div>{action}</div>;
 }
 
-function ProblemCard({ problem, solved, index }) {
-  return <Link to={"/problems/" + problem.id} className="problem-card">
+function ProblemCard({ problem, solved, index, featured = false }) {
+  return <Link to={"/problems/" + problem.id} className={"problem-card" + (featured ? " arena-problem-card" : "")}>
+    {featured && <div className={"arena-problem-art arena-problem-art-" + index}><span>{languageNames[problem.language] || problem.language || "CODE"}</span></div>}
     <div className="problem-card-top"><span className="problem-number">{String(index + 1).padStart(2, "0")}</span><LanguagePill language={problem.language} />{solved && <span className="solved-tag"><Check size={11} /> Solved</span>}<ArrowUpRight size={16} className="problem-card-arrow" /></div>
     <h3>{problem.title}</h3>
     <p>{(problem.description || "Open this challenge to read its description.").replace(/\s+/g, " ").slice(0, 118)}{problem.description?.length > 118 ? "…" : ""}</p>

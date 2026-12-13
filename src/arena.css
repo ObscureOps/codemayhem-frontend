@@ -1,0 +1,1916 @@
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap");
+
+/* CODEMAYHEM: THE ARENA — original Roman-colosseum inspired visual system.
+   This file is presentation-only. React behavior and backend integrations remain unchanged. */
+:root {
+  --canvas: #171614;
+  --surface: #211f1b;
+  --surface-2: #2b2822;
+  --surface-3: #393329;
+  --surface-hover: #443a2e;
+  --line: rgba(199, 163, 112, .19);
+  --line-strong: rgba(220, 181, 124, .4);
+  --ink: #f0e6d5;
+  --ink-soft: #d0c1a9;
+  --muted: #a3947e;
+  --quiet: #756957;
+  --accent: #d6a45f;
+  --accent-strong: #b77b3e;
+  --accent-wash: rgba(214, 164, 95, .12);
+  --green: #a8c58b;
+  --red: #df7869;
+  --amber: #e9bf72;
+  --shadow: 0 20px 50px rgba(0, 0, 0, .42);
+  font-family: "Space Grotesk", sans-serif;
+}
+:root[data-theme="light"] {
+  --canvas: #e8dfd0;
+  --surface: #f4ecdf;
+  --surface-2: #e9decc;
+  --surface-3: #ddcfb9;
+  --surface-hover: #d2c0a5;
+  --line: rgba(87, 61, 39, .2);
+  --line-strong: rgba(87, 61, 39, .36);
+  --ink: #30271f;
+  --ink-soft: #514334;
+  --muted: #75624e;
+  --quiet: #95816a;
+  --accent: #94612e;
+  --accent-strong: #77491f;
+  --accent-wash: rgba(148, 97, 46, .1);
+  --green: #527744;
+  --red: #a64d43;
+  --amber: #91601e;
+  --shadow: 0 16px 38px rgba(73, 52, 32, .13);
+}
+html,body { background: var(--canvas); }
+body {
+  background-image: linear-gradient(180deg,rgba(19,18,16,.75),rgba(19,18,16,.94)),url("/arena-world.svg");
+  background-position: center top,center top;
+  background-size: cover,100% auto;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  letter-spacing: .005em;
+}
+:root[data-theme="light"] body {
+  background-image: linear-gradient(180deg,rgba(231,222,207,.78),rgba(231,222,207,.96)),url("/arena-world.svg");
+}
+button,input,textarea,select { font-family: inherit; }
+::selection { color: #20180f; background: #e8bd7b; }
+:focus-visible { outline: 2px solid #e5b66e; outline-offset: 3px; }
+
+/* Roman standards, carved stone and dark iron */
+.sidebar {
+  width: 258px; padding: 22px 14px 14px;
+  border-right: 1px solid rgba(205,168,117,.25);
+  background: linear-gradient(180deg,rgba(30,27,23,.99),rgba(20,19,17,.99));
+  box-shadow: 9px 0 35px rgba(0,0,0,.22);
+}
+.sidebar::before {
+  position:absolute;content:"";inset:0 0 auto;height:4px;
+  background:repeating-linear-gradient(90deg,#b98a50 0 13px,#342b21 13px 17px,#8d3435 17px 22px,#342b21 22px 29px);
+}
+.brand { gap:10px;font-family:"Cinzel",serif;font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase; }
+.brand-mark {
+  width:36px;height:36px;border:1px solid #d7b47c;border-radius:50%;
+  color:#211a13;background:radial-gradient(circle at 35% 28%,#f0d39b,#9e6e39 72%);
+  box-shadow:inset 0 0 0 3px rgba(51,34,19,.3),0 0 0 2px #433426,3px 4px 0 #0b0a09;
+}
+.brand-accent { color:#d8b27b; }
+.sidebar-caption { margin:43px 10px 12px;color:#927650;font:9px "Cinzel",serif;font-weight:700;letter-spacing:1.1px;text-transform:uppercase; }
+.main-nav { gap:6px; }
+.nav-item {
+  min-height:43px;gap:12px;padding:0 11px;border:1px solid transparent;border-radius:3px;
+  color:#b2a28b;font-size:13px;font-weight:600;
+}
+.nav-item svg { color:#9b805b; }
+.nav-item:hover { color:#f2e4cb;border-color:rgba(211,172,113,.25);background:rgba(139,96,48,.16); }
+.nav-item-active {
+  color:#f6e9d2;border-color:rgba(216,177,119,.42);
+  background:linear-gradient(90deg,rgba(126,81,42,.34),rgba(58,43,29,.58));
+  box-shadow:inset 3px 0 0 #d3a35e,inset 0 1px rgba(255,255,255,.06),0 4px 16px rgba(0,0,0,.14);
+}
+.nav-item-active svg { color:#e4bd7c; }
+.nav-hint { border:1px solid #5a4935;border-radius:2px;color:#b79a70;font:9px "IBM Plex Mono",monospace; }
+.sidebar-bottom { padding-top:14px;border-top:1px solid rgba(199,163,112,.14); }
+.account-row { border-top:1px solid rgba(199,163,112,.16); }
+.avatar,.topbar-avatar,.profile-photo { border:1px solid #987447;border-radius:3px;background:#34291e; }
+.account-copy strong { color:#e9dcc5;font-size:12px; }
+.account-copy span { color:#a38d6c; }
+.icon-action { border:1px solid rgba(199,163,112,.2);border-radius:3px;color:#c2a77e;background:rgba(38,31,24,.62); }
+.icon-action:hover { border-color:var(--line-strong);color:#fff0d7;background:#443627; }
+.main-column { margin-left:258px;background:rgba(18,17,15,.28); }
+.topbar {
+  height:62px;padding:0 32px;border-bottom:1px solid rgba(205,168,117,.24);
+  background:rgba(27,25,21,.91);backdrop-filter:blur(16px);
+}
+.breadcrumb { color:#a18862;font:9px "Cinzel",serif;font-weight:700;letter-spacing:.6px;text-transform:uppercase; }
+.breadcrumb strong { color:#f0e3ce;font:11px "IBM Plex Mono",monospace;letter-spacing:.4px; }
+.crumb-separator { color:#d36c55; }
+.environment-chip { border:1px solid rgba(207,169,115,.28);border-radius:3px;color:#c5aa7f;background:rgba(64,48,32,.62);font:9px "IBM Plex Mono",monospace;text-transform:uppercase; }
+.environment-chip i { background:#a9c58b;box-shadow:0 0 0 3px rgba(169,197,139,.1),0 0 12px rgba(169,197,139,.35); }
+.page-container { max-width:1600px;padding:30px 34px 46px; }
+.app-footer { border-color:rgba(199,163,112,.15);color:#8d7a60;font:9px "IBM Plex Mono",monospace;letter-spacing:.6px; }
+.app-footer i { color:#d46e58; }
+
+/* Arena panorama and title treatment */
+.hero-panel {
+  min-height:310px;margin-bottom:17px;padding:38px 36px;border:1px solid #92734d;border-radius:3px;
+  background:linear-gradient(90deg,rgba(22,20,17,.96) 0%,rgba(29,24,19,.87) 50%,rgba(36,26,19,.48) 100%),url("/arena-world.svg") center 53%/cover;
+  box-shadow:inset 0 1px rgba(255,232,193,.13),inset 0 -18px 35px rgba(0,0,0,.24),0 5px 0 #100e0c,0 22px 48px rgba(0,0,0,.22);
+}
+.hero-panel::after {
+  position:absolute;content:"";inset:0;pointer-events:none;opacity:.12;
+  background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(236,205,161,.12) 4px);
+}
+.hero-copy { max-width:510px; }
+.hero-copy .eyebrow,.eyebrow,.micro-label { color:#c9a36c;font:9px "Cinzel",serif;font-weight:700;letter-spacing:1.1px;text-transform:uppercase; }
+.eyebrow-line { width:20px;height:2px;background:#b54e42; }
+.hero-copy h1 { margin:18px 0 12px;color:#f2e6d3;font:600 clamp(34px,4vw,49px)/1.08 "Cinzel",serif;letter-spacing:-1.2px;text-shadow:0 3px 0 rgba(0,0,0,.35); }
+.hero-copy h1 em { color:#e2bd7e;font-style:normal; }
+.hero-copy p { color:#c2b29a;font-size:14px;line-height:1.8; }
+.hero-glow { background:rgba(190,127,61,.17);filter:blur(54px); }
+.hero-orbit { border:1px dashed rgba(218,180,123,.25); }
+.hero-editor-card { width:min(330px,84%);border:1px solid #92734d;border-radius:3px;background:rgba(22,20,17,.96);box-shadow:inset 0 1px rgba(255,235,202,.1),5px 6px 0 rgba(0,0,0,.3),0 0 30px rgba(193,142,78,.1);transform:rotate(-2deg); }
+.hero-editor-top { border-color:#51402d;color:#b49a75; }
+.hero-editor-top small { font:9px "Cinzel",serif;color:#d8b77f; }
+.hero-editor-card pre { color:#e2d2b8;font:11px/1.95 "IBM Plex Mono",monospace; }
+.hero-editor-card pre b { color:#e4bb77; }
+.hero-editor-card pre u { color:#dc7968; }
+.hero-editor-status { border-color:#51402d;color:#a68c68;font:9px "IBM Plex Mono",monospace; }
+.hero-orbit-star { color:#df7968;text-shadow:0 0 14px rgba(223,121,104,.65); }
+.hero-index { color:#c2a577;font:9px "Cinzel",serif;font-weight:700; }
+
+/* Stat tiles feel like engraved score tablets */
+.metric-grid { gap:12px;margin-bottom:19px; }
+.metric-card {
+  min-height:122px;padding:16px;border:1px solid #67543b;border-radius:3px;
+  background:linear-gradient(145deg,rgba(54,45,34,.97),rgba(34,30,24,.97));
+  box-shadow:inset 0 1px rgba(255,229,189,.08),0 4px 0 #100e0c,0 12px 28px rgba(0,0,0,.16);
+  grid-template-columns:38px 1fr;
+}
+.metric-icon { width:34px;height:34px;border:1px solid rgba(216,177,119,.25);border-radius:3px;background:rgba(153,108,54,.19); }
+.metric-violet,.metric-blue,.metric-green,.metric-amber { color:#d9b477; }
+.metric-copy span { color:#b2a083;font:9px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.35px; }
+.metric-copy strong { margin-top:7px;color:#f0e3ce;font:30px/1 "Cormorant Garamond",serif;font-weight:700; }
+.metric-card>small { color:#8f7b5d;font:9px "IBM Plex Mono",monospace; }
+.dashboard-lower { gap:24px;margin-top:12px; }
+.section-heading { margin-bottom:15px; }
+.section-heading h2 { margin-top:8px;color:#f0e3ce;font:600 25px/1.1 "Cinzel",serif;letter-spacing:-.3px; }
+.problem-card {
+  min-height:174px;padding:14px;border:1px solid #66543c;border-radius:3px;
+  background:linear-gradient(145deg,rgba(49,41,31,.98),rgba(31,28,23,.98));
+  box-shadow:inset 0 1px rgba(255,229,189,.06),0 4px 0 #100e0c,0 12px 28px rgba(0,0,0,.14);
+  transition:transform .16s,border-color .16s,box-shadow .16s,background .16s;
+}
+.problem-card:hover { transform:translateY(-3px);border-color:#c49a60;background:linear-gradient(145deg,#59442e,#30271e);box-shadow:inset 0 1px rgba(255,229,189,.12),0 5px 0 #100e0c,0 0 24px rgba(195,146,81,.12); }
+.problem-number { color:#d47b67;font:9px "IBM Plex Mono",monospace; }
+.problem-card h3 { margin:13px 0 6px;color:#f1e4d0;font-size:16px; }
+.problem-card p { color:#b4a48b;font-size:12px;line-height:1.65; }
+.problem-card-foot { color:#958263;font:9px "IBM Plex Mono",monospace; }
+.problem-card-arrow { color:#dfb875; }
+.language-pill,.solved-tag { border-radius:2px;font:9px "IBM Plex Mono",monospace;letter-spacing:.3px; }
+.language-pill { border:1px solid rgba(202,164,108,.3);color:#e0c18e;background:rgba(143,98,48,.16); }
+.solved-tag { color:#b5cf94; }
+.recent-panel { border:1px solid #66543c;background:rgba(33,30,24,.97);box-shadow:inset 0 1px rgba(255,229,189,.06),0 4px 0 #100e0c,0 12px 28px rgba(0,0,0,.14); }
+.recent-entry { min-height:62px;border:0;border-bottom:1px solid rgba(199,163,112,.14);border-radius:0;box-shadow:none; }
+.recent-entry:hover { color:#edc98f;background:rgba(146,100,51,.16); }
+.recent-entry-icon,.quiet-icon { border:1px solid rgba(202,164,108,.24);border-radius:3px;color:#d8b477;background:rgba(143,98,48,.17); }
+.recent-entry-copy strong { color:#e5d6c0;font-size:12px; }
+.recent-entry-copy small { color:#9b8768;font:9px "IBM Plex Mono",monospace; }
+.recent-empty strong { color:#e5d6c0; }
+.recent-empty p { color:#9d8a6e;font-size:11px; }
+.dashboard-footnote { border-color:rgba(199,163,112,.17);color:#a38e6e;font:10px "IBM Plex Mono",monospace; }
+.dashboard-footnote svg { color:#d47762; }
+
+/* Library and workspace headings */
+.page-intro h1,.workspace-title-row h1,.playground-heading h1 { color:#f0e3ce;font:600 clamp(32px,3.5vw,44px)/1.08 "Cinzel",serif;letter-spacing:-.8px; }
+.page-intro h1 em,.playground-heading h1 em { color:#dfb879;font-style:normal; }
+.page-intro p,.playground-heading p,.workspace-title-row p { color:#b3a38a;font-size:13px;line-height:1.75; }
+.intro-stat strong { color:#e3bb79;font:700 36px "Cormorant Garamond",serif; }
+.intro-stat span { color:#a18c6c;font:9px "IBM Plex Mono",monospace;text-transform:uppercase; }
+.studio-entry-row { border-color:rgba(199,163,112,.17);color:#b3a38a; }
+.filter-toolbar { padding:10px;border:1px solid #65523a;background:rgba(35,31,25,.97);box-shadow:inset 0 1px rgba(255,229,189,.05),0 4px 0 #100e0c; }
+.search-box { color:#b29364; }
+.search-box input { color:#f0e4d2;font-size:12px; }
+.search-box input::placeholder { color:#8c795e; }
+.search-box kbd { border-color:#6b5538;border-radius:2px;color:#c0a276;font:9px "IBM Plex Mono",monospace; }
+.filter-select { border-color:rgba(199,163,112,.18);color:#bba17a; }
+.filter-select select,.field-control { color:#ecdfcb;background:#29241d; }
+.filter-tabs { padding:3px;border:1px solid #5a4934;border-radius:3px;background:#191713; }
+.filter-tabs button { border-radius:2px;color:#ad9b80;font:10px "IBM Plex Mono",monospace; }
+.filter-tabs button.filter-active { color:#f4e6d0;background:#5b432b;box-shadow:inset 0 0 0 1px #9a7446; }
+.list-meta { color:#a08b6b;font:10px "IBM Plex Mono",monospace; }
+.workspace-breadcrumb { color:#a18a66;font:9px "IBM Plex Mono",monospace;text-transform:uppercase; }
+.workspace-breadcrumb a { color:#c4a879; }
+.workspace-breadcrumb a:hover { color:#f0d29c; }
+.workspace-breadcrumb strong { color:#f0e3ce; }
+.workspace-title-row h1 { margin-top:10px; }
+
+/* Editor becomes the armory workbench; code itself stays Monaco-native */
+.prompt-panel,.editor-shell,.settings-card { border:1px solid #6a563b;background:rgba(32,29,24,.98);box-shadow:inset 0 1px rgba(255,229,189,.06),0 4px 0 #100e0c,0 12px 28px rgba(0,0,0,.16); }
+.panel-heading { min-height:46px;border-color:#594832;background:linear-gradient(90deg,#4a3827,#30291f); }
+.panel-heading>span:first-child { color:#f0e2cd;font:700 10px "Cinzel",serif;letter-spacing:.5px;text-transform:uppercase; }
+.panel-overline { color:#d47c65;font:8px "IBM Plex Mono",monospace; }
+.prompt-content { color:#d1c1a8;font-size:13px;line-height:1.85; }
+.prompt-hint { border-color:rgba(202,164,108,.27);border-radius:3px;color:#c2a77b;background:rgba(143,98,48,.15); }
+.editor-shell-toolbar { min-height:52px;border-color:#5a4934;background:linear-gradient(90deg,#392e22,#28231c); }
+.editor-shell-label strong { color:#ecdfca;font:10px "IBM Plex Mono",monospace; }
+.editor-subtitle { color:#a28d6d;font:9px "IBM Plex Mono",monospace; }
+.connected-dot { background:#a9c58b;box-shadow:0 0 0 3px rgba(169,197,139,.1),0 0 10px rgba(169,197,139,.35); }
+.button { min-height:38px;padding:0 14px;border:1px solid #84643d;border-radius:3px;font:10px "IBM Plex Mono",monospace;letter-spacing:.25px;text-transform:uppercase;box-shadow:inset 0 1px rgba(255,255,255,.08),0 3px 0 rgba(0,0,0,.3); }
+.button:hover:not(:disabled) { transform:translateY(-2px); }
+.button-primary { border-color:#d8a968;color:#24190e;background:linear-gradient(180deg,#efca88,#c18b4b);box-shadow:inset 0 1px rgba(255,255,255,.4),0 3px 0 #76502c,0 0 18px rgba(211,160,89,.12); }
+.button-primary:hover:not(:disabled) { background:linear-gradient(180deg,#f6d99f,#d49b56); }
+.button-secondary { border-color:#6b5438;color:#e0c9a5;background:linear-gradient(180deg,#51402c,#352b20); }
+.button-secondary:hover:not(:disabled) { border-color:#c39a61;color:#fff0d6;background:#5a442d; }
+.button-compact { min-height:33px;font-size:9px; }
+.button kbd { color:rgba(30,21,12,.7);font:8px "IBM Plex Mono",monospace; }
+.file-tabs { border-color:#4c3d2b;background:#1b1915; }
+.file-tab { min-height:39px;border-right-color:#4c3d2b;border-bottom-width:3px;color:#a99575;font:9px "IBM Plex Mono",monospace; }
+.file-tab-active { border-bottom-color:#c86a55;color:#f0e4d1;background:#30271e; }
+.file-tab-active svg { color:#e2b976; }
+.editor-language { color:#d57d66;font:8px "IBM Plex Mono",monospace;text-transform:uppercase; }
+.monaco-host { border-top:1px solid #453725; }
+.stdin-panel { border-color:#5a4934;background:#28231c; }
+.stdin-heading span { color:#e3d3bc;font:9px "IBM Plex Mono",monospace;text-transform:uppercase; }
+.stdin-heading small { color:#9c8868;font:9px "IBM Plex Mono",monospace; }
+.stdin-panel textarea { border:1px solid #655039;border-radius:2px;color:#eadcc7;background:#1b1915;font:11px/1.7 "IBM Plex Mono",monospace; }
+.stdin-panel textarea:focus { border-color:#d0a566; }
+.output-panel,.playground-output-card { border:1px solid #66513a;background:#171613; }
+.output-topbar { border-color:#4a3a29;color:#e3d3bc;background:#30271d; }
+.output-topbar>span { font:9px "Cinzel",serif;font-weight:700;letter-spacing:.5px;text-transform:uppercase; }
+.output-topbar>span svg { color:#dfb879; }
+.exit-code { border:1px solid #765d3b;border-radius:2px;font:9px "IBM Plex Mono",monospace; }
+.exit-success { color:#b5cf94;background:rgba(104,145,73,.12); }
+.exit-error { color:#e68b78;background:rgba(192,79,63,.12); }
+.copy-output { color:#b29a74;font:9px "IBM Plex Mono",monospace; }
+.copy-output:hover { color:#fff0d7; }
+.console-output { color:#d6c8b2;font:11px/1.8 "IBM Plex Mono",monospace; }
+.console-empty { color:#8f7b5f; }
+.run-metadata,.toolchain-details { border-color:#493a29;color:#9f8a69;font:9px "IBM Plex Mono",monospace; }
+.run-metadata b,.toolchain-details b { color:#e2d2b9; }
+.toolchain-details span { color:#c0a77e; }
+.contract-note { color:#9e8b6c;font:9px/1.7 "IBM Plex Mono",monospace; }
+.contract-note svg { color:#e4bd78; }
+
+/* Forms, dialogs, history and settings */
+.dialog-overlay { background:rgba(8,7,6,.8); }
+.dialog-content { border:1px solid #947047;border-radius:3px;background:#29231b;box-shadow:inset 0 1px rgba(255,232,194,.08),0 8px 0 rgba(0,0,0,.3),0 24px 70px rgba(0,0,0,.45); }
+.dialog-header h2 { color:#f0e3ce;font:600 25px "Cinzel",serif; }
+.dialog-header p { color:#b4a38a;font-size:12px; }
+.add-file-form label,.studio-field,.field-label { color:#c2a77d;font:10px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.25px; }
+.add-file-form input,.studio-field input,.studio-field textarea,.studio-field select,.field-control { border:1px solid #6a5438;border-radius:2px;color:#ecdfcb;background:#1b1915; }
+.add-file-form input:focus,.studio-field input:focus,.studio-field textarea:focus,.studio-field select:focus,.field-control:focus { border-color:#d4aa6c;outline:none;box-shadow:0 0 0 2px rgba(212,170,108,.12); }
+.allowed-patterns { color:#a18b69; }
+.allowed-patterns code { border:1px solid #614b31;border-radius:2px;color:#e2c18b;background:#30261a;font:9px "IBM Plex Mono",monospace; }
+.activity-row { border:1px solid #65513a;background:rgba(34,30,24,.96);box-shadow:inset 0 1px rgba(255,229,189,.05),0 3px 0 #100e0c; }
+.activity-row:hover { border-color:#c19a61;background:#463624; }
+.activity-copy strong { color:#e8dbc5; }
+.activity-copy small { color:#a08b6a;font:9px "IBM Plex Mono",monospace; }
+.activity-icon { border:1px solid rgba(202,164,108,.24);border-radius:3px;color:#d8b477;background:rgba(143,98,48,.17); }
+.activity-icon-green { color:#b5cf94; }
+.activity-state,.solved-state { color:#b49d77;font:9px "IBM Plex Mono",monospace; }
+.solved-state { color:#b5cf94; }
+.backend-note { border:1px solid #655039;color:#bba783;background:#2a241c;font:10px/1.7 "IBM Plex Mono",monospace; }
+.settings-grid { gap:14px; }
+.settings-card { padding:19px; }
+.settings-section-heading h2 { color:#f0e2cc;font:600 24px "Cinzel",serif; }
+.settings-section-heading p,.field-caption { color:#b09d7f;font-size:11px;line-height:1.7; }
+.settings-icon { border:1px solid rgba(202,164,108,.25);border-radius:3px;color:#d8b477;background:rgba(143,98,48,.17); }
+.profile-summary { border:1px solid #65513a;border-radius:3px;background:#30271e; }
+.profile-summary strong { color:#ecdfcb; }
+.profile-summary small { color:#b09a76; }
+.field-control { min-height:40px;font-size:12px; }
+.theme-option { border:1px solid #65513a;border-radius:3px;background:#30271e; }
+.theme-option.theme-selected { border-color:#d2a566;box-shadow:0 0 0 2px rgba(210,165,102,.12); }
+.empty-state { border:1px dashed #715b3d;color:#b7a486;background:rgba(33,29,23,.8); }
+.empty-state h2 { color:#eadcc6;font:600 25px "Cinzel",serif; }
+.empty-state p { color:#ae9a7b;font-size:12px; }
+
+/* Login: enter the arena gates */
+.login-screen { background:#171411 url("/arena-world.svg") center/cover fixed;color:#f0e4d1; }
+.login-screen::before { opacity:.45;background:linear-gradient(90deg,rgba(13,11,9,.9),rgba(13,11,9,.44));mask-image:none; }
+.login-ambient-a { background:rgba(194,132,62,.16); }
+.login-ambient-b { background:rgba(145,48,43,.16); }
+.login-header .brand { color:#f0e3ce; }
+.overline { color:#d2aa70;font:9px "Cinzel",serif;font-weight:700;letter-spacing:1px; }
+.overline-mark { height:2px;background:#a9443e; }
+.login-story h1 { color:#f2e7d5;font:600 clamp(58px,7vw,88px)/.94 "Cinzel",serif;letter-spacing:-2px;text-shadow:0 4px 0 rgba(0,0,0,.35); }
+.login-story h1 em { color:#e2b976; }
+.login-description { color:#c1b096;font-size:14px;line-height:1.85; }
+.proof-icon { border:1px solid #82633c;border-radius:3px;color:#e0b976;background:rgba(137,94,47,.22); }
+.login-proof b { color:#eadcc5;font:10px "IBM Plex Mono",monospace; }
+.login-proof small { color:#ad9877;font:9px "IBM Plex Mono",monospace; }
+.login-card { border:1px solid #9a7749;border-radius:3px;background:rgba(35,29,22,.97);box-shadow:inset 0 1px rgba(255,232,194,.1),6px 7px 0 rgba(0,0,0,.28),0 24px 80px rgba(0,0,0,.38); }
+.login-symbol { border:1px solid #c29a5e;border-radius:50%;color:#251b10;background:radial-gradient(circle at 35% 28%,#f2d69f,#a9783e 75%); }
+.login-card .micro-label { color:#d5ad73; }
+.login-card h2 { color:#f0e3ce;font:600 27px "Cinzel",serif; }
+.login-card>p { color:#b9a68a;font-size:12px; }
+.google-signin { border:1px solid #dfc89f;border-radius:3px;box-shadow:0 3px 0 #8e7147;font:11px "IBM Plex Mono",monospace;text-transform:uppercase; }
+.login-card-foot { border-color:#59452e;color:#9f8967;font:8px "IBM Plex Mono",monospace; }
+.login-footer { color:#a18b6b;font:9px "IBM Plex Mono",monospace; }
+.service-note { color:#b9a582;font:9px "IBM Plex Mono",monospace; }
+.service-pulse { background:#a9c58b; }
+
+/* Playground and problem creation */
+.playground-heading { margin-bottom:22px; }
+.playground-heading h1 { font-size:clamp(36px,4vw,50px); }
+.playground-heading-meta { border:1px solid #6a5438;border-radius:3px;color:#c0a47a;background:rgba(37,31,23,.9);font:9px "IBM Plex Mono",monospace;text-transform:uppercase; }
+.playground-toolbar { border:1px solid #6a563b;background:rgba(32,29,24,.98);box-shadow:inset 0 1px rgba(255,229,189,.06),0 4px 0 #100e0c; }
+.playground-language-control label { color:#d3a76c;font:9px "Cinzel",serif;font-weight:700;text-transform:uppercase; }
+.playground-language-control select { border:1px solid #6a5438;border-radius:2px;color:#ecdfcb;background:#29231b;font:11px "IBM Plex Mono",monospace; }
+.playground-toolchain { color:#ae9874;font:9px "IBM Plex Mono",monospace; }
+.playground-editor-card,.playground-output-card { border:1px solid #6a563b;border-radius:3px;box-shadow:inset 0 1px rgba(255,229,189,.06),0 4px 0 #100e0c; }
+.playground-output-card { margin-top:14px; }
+.public-playground-shell { min-height:100vh;background:transparent; }
+.public-playground-header { border-bottom:1px solid #65513a;background:rgba(27,25,21,.95); }
+.public-playground-tag { color:#b9a17a;font:9px "IBM Plex Mono",monospace; }
+.public-playground-footer { border-color:rgba(199,163,112,.17);color:#9d8867;font:9px "IBM Plex Mono",monospace; }
+
+/* Light mode becomes parchment and pale travertine */
+:root[data-theme="light"] body { background-image:linear-gradient(180deg,rgba(232,223,208,.82),rgba(232,223,208,.97)),url("/arena-world.svg"); }
+:root[data-theme="light"] .sidebar,:root[data-theme="light"] .topbar,:root[data-theme="light"] .public-playground-header { background:rgba(239,231,217,.97); }
+:root[data-theme="light"] .brand { color:#30271f; }
+:root[data-theme="light"] .brand-accent { color:#94612e; }
+:root[data-theme="light"] .main-column { background:rgba(241,232,217,.48); }
+:root[data-theme="light"] .hero-panel { background:linear-gradient(90deg,rgba(29,24,19,.94),rgba(29,24,19,.64)),url("/arena-world.svg") center/cover; }
+:root[data-theme="light"] .page-intro h1,:root[data-theme="light"] .workspace-title-row h1,:root[data-theme="light"] .playground-heading h1,:root[data-theme="light"] .section-heading h2 { color:#30271f; }
+:root[data-theme="light"] .metric-card,:root[data-theme="light"] .problem-card,:root[data-theme="light"] .recent-panel,:root[data-theme="light"] .filter-toolbar,:root[data-theme="light"] .prompt-panel,:root[data-theme="light"] .editor-shell,:root[data-theme="light"] .settings-card,:root[data-theme="light"] .playground-toolbar,:root[data-theme="light"] .playground-editor-card,:root[data-theme="light"] .activity-row { background:rgba(246,239,227,.98); }
+:root[data-theme="light"] .metric-copy strong,:root[data-theme="light"] .problem-card h3,:root[data-theme="light"] .recent-entry-copy strong,:root[data-theme="light"] .panel-heading>span:first-child,:root[data-theme="light"] .settings-section-heading h2 { color:#30271f; }
+:root[data-theme="light"] .metric-copy span,:root[data-theme="light"] .problem-card p,:root[data-theme="light"] .page-intro p,:root[data-theme="light"] .playground-heading p,:root[data-theme="light"] .workspace-title-row p { color:#75624e; }
+:root[data-theme="light"] .button-secondary { color:#514334;background:#e5d8c4; }
+:root[data-theme="light"] .field-control,:root[data-theme="light"] .filter-select select,:root[data-theme="light"] .playground-language-control select { color:#30271f;background:#f1e7d7; }
+:root[data-theme="light"] .login-screen { background-color:#171411; }
+
+@media (max-width:700px) {
+ .sidebar { width:278px; }
+ .main-column { margin-left:0; }
+ .page-container { padding:20px 14px 34px; }
+ .topbar { padding:0 14px; }
+ .hero-panel { min-height:280px;padding:26px 20px; }
+ .hero-copy h1 { font-size:34px; }
+ .hero-visual { opacity:.38;right:-28%; }
+ .metric-grid { gap:8px; }
+ .metric-card { min-height:112px;padding:11px; }
+ .metric-copy strong { font-size:26px; }
+ .section-heading h2 { font-size:22px; }
+ .problem-card { min-height:160px; }
+ .page-intro h1,.workspace-title-row h1 { font-size:31px; }
+ .editor-shell-toolbar { align-items:flex-start; }
+ .login-screen { padding:19px 17px 14px; }
+ .login-story h1 { font-size:48px; }
+}
+@media (prefers-reduced-motion:reduce) {
+ *,*::before,*::after { scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important; }
+}
+
+/* Balanced Arena: professional coding product first, classical identity second. */
+:root {
+  --arena-ink: #171a20;
+  --arena-panel: #20242b;
+  --arena-panel-raised: #272b32;
+  --arena-line: rgba(197, 165, 119, .19);
+  --arena-bronze: #c19a65;
+  --arena-parchment: #e8dfd0;
+}
+body {
+  background-color: #171a20;
+  background-image:
+    linear-gradient(180deg, rgba(17, 20, 25, .91), rgba(17, 20, 25, .97)),
+    url("/arena-world.svg");
+  background-attachment: fixed;
+  background-size: cover;
+  background-position: center top;
+}
+.sidebar {
+  background: rgba(24, 27, 33, .97);
+  border-right: 1px solid var(--arena-line);
+  box-shadow: 8px 0 30px rgba(0,0,0,.12);
+}
+.topbar {
+  background: rgba(25, 28, 34, .91);
+  border-bottom: 1px solid var(--arena-line);
+  backdrop-filter: blur(18px);
+}
+.brand-mark {
+  border: 1px solid rgba(193,154,101,.45);
+  border-radius: 9px;
+  box-shadow: none;
+  background: linear-gradient(145deg,#80613b,#493923);
+}
+.brand, .brand-accent { letter-spacing: -.35px; }
+.nav-item {
+  border: 1px solid transparent;
+  border-radius: 9px;
+  box-shadow: none;
+  font-family: "Space Grotesk",sans-serif;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+.nav-item:hover { transform: none; background: rgba(193,154,101,.08); }
+.nav-item-active {
+  color: #f1dfc2;
+  border-color: rgba(193,154,101,.24);
+  background: linear-gradient(90deg,rgba(139,94,49,.22),rgba(139,94,49,.07));
+  box-shadow: inset 2px 0 #c19a65;
+}
+.sidebar-caption,.eyebrow,.micro-label,.environment-chip,
+.metric-card>small,.problem-number,.problem-card-foot,
+.recent-entry-copy small,.dashboard-footnote,.list-meta {
+  letter-spacing: .08em;
+}
+.main-column { background: rgba(20,23,29,.25); }
+.page-container { max-width: 1480px; }
+.hero-panel {
+  min-height: 300px;
+  border: 1px solid rgba(193,154,101,.26);
+  border-radius: 15px;
+  background:
+    linear-gradient(90deg,rgba(20,22,27,.96) 0%,rgba(20,22,27,.84) 46%,rgba(20,22,27,.32) 100%),
+    url("/arena-world.svg") center 47%/cover;
+  box-shadow: 0 18px 46px rgba(0,0,0,.2);
+}
+.hero-panel::before,.hero-panel::after { opacity: .14; }
+.hero-copy h1,.page-intro h1,.workspace-title-row h1,.playground-heading h1 {
+  font-family: "Cormorant Garamond",Georgia,serif;
+  font-weight: 600;
+  letter-spacing: -.025em;
+}
+.hero-copy h1 { font-size: clamp(42px,5vw,62px); }
+.hero-copy p,.page-intro p,.workspace-title-row p,.playground-heading p {
+  max-width: 54ch;
+  font-family: "Space Grotesk",sans-serif;
+  font-size: 14px;
+}
+.hero-button,.button-primary {
+  border-radius: 8px;
+  box-shadow: 0 2px 0 rgba(0,0,0,.24);
+}
+.hero-editor-card {
+  border: 1px solid rgba(213,184,143,.25);
+  border-radius: 12px;
+  box-shadow: 0 18px 42px rgba(0,0,0,.32);
+}
+.metric-grid { gap: 13px; }
+.metric-card,.problem-card,.recent-panel,.filter-toolbar,.settings-card,
+.activity-row,.prompt-panel,.editor-shell,.playground-toolbar,
+.playground-editor-card,.playground-output-card {
+  border: 1px solid var(--arena-line);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.13);
+  background: rgba(31,35,42,.94);
+}
+.metric-card { min-height: 122px; padding: 17px; }
+.metric-icon,.recent-entry-icon,.quiet-icon,.activity-icon,.settings-icon {
+  border-radius: 9px;
+}
+.metric-copy strong { font-family: "Cormorant Garamond",Georgia,serif; }
+.section-heading h2,.settings-section-heading h2,.empty-state h2 {
+  font-family: "Cormorant Garamond",Georgia,serif;
+  font-weight: 600;
+}
+.section-heading { margin-bottom: 16px; }
+.featured-grid,.problem-library-grid { gap: 13px; }
+.problem-card {
+  min-height: 185px;
+  padding: 18px;
+  background: linear-gradient(145deg,rgba(39,43,50,.97),rgba(30,34,40,.97));
+}
+.problem-card:hover,.activity-row:hover {
+  transform: translateY(-2px);
+  border-color: rgba(193,154,101,.55);
+  background: #2b2d32;
+  box-shadow: 0 12px 28px rgba(0,0,0,.2);
+}
+.problem-card h3 { font-family: "Space Grotesk",sans-serif; font-size: 16px; }
+.problem-card p,.recent-entry-copy strong,.activity-copy strong {
+  font-family: "Space Grotesk",sans-serif;
+  font-size: 13px;
+}
+.recent-entry { min-height: 66px; }
+.filter-toolbar { padding: 12px; }
+.filter-tabs { border-radius: 8px; }
+.filter-tabs button { border-radius: 6px; }
+.filter-tabs button.filter-active { box-shadow: none; }
+.field-control,.filter-select select,.playground-language-control select {
+  border-radius: 8px;
+}
+.button,.icon-action,.topbar-avatar,.account-menu-trigger { border-radius: 8px; }
+.dialog-content,.menu-content { border-radius: 12px; }
+.workspace-title-row h1,.playground-heading h1 { font-size: clamp(34px,4vw,48px); }
+.editor-shell,.playground-editor-card,.playground-output-card { overflow: hidden; }
+.app-footer { border-color: var(--arena-line); }
+.dashboard-footnote { background: transparent; }
+
+/* Parchment mode remains a calm, readable product theme. */
+:root[data-theme="light"] body {
+  background-image: linear-gradient(180deg,rgba(239,233,223,.94),rgba(239,233,223,.98)),url("/arena-world.svg");
+}
+:root[data-theme="light"] .sidebar,:root[data-theme="light"] .topbar {
+  background: rgba(245,239,229,.97);
+  border-color: rgba(108,83,51,.17);
+}
+:root[data-theme="light"] .nav-item-active {
+  color: #684b2d;
+  background: rgba(160,117,64,.1);
+  box-shadow: inset 2px 0 #9d7444;
+}
+:root[data-theme="light"] .metric-card,:root[data-theme="light"] .problem-card,
+:root[data-theme="light"] .recent-panel,:root[data-theme="light"] .filter-toolbar,
+:root[data-theme="light"] .settings-card,:root[data-theme="light"] .activity-row {
+  border-color: rgba(108,83,51,.18);
+  border-radius: 12px;
+  box-shadow: 0 7px 20px rgba(65,48,28,.06);
+}
+@media (max-width:700px) {
+  .hero-panel { min-height: 270px; border-radius: 12px; }
+  .hero-visual { opacity: .2; }
+  .metric-card { border-radius: 10px; }
+}
+
+
+/* Reference-matched dashboard: pixel-illustrated Colosseum, classic RPG framing,
+   while every displayed count and action remains backed by existing product data. */
+:root {
+  --arena-night: #11172b;
+  --arena-blue: #202844;
+  --arena-blue-2: #293452;
+  --arena-gold: #e2b66f;
+  --arena-red: #8f3947;
+  --arena-cream: #f0dfc7;
+}
+body {
+  background: #151a2d url("/arena-pixel-world.svg") center top / cover fixed;
+  image-rendering: auto;
+}
+.sidebar {
+  background: linear-gradient(180deg,rgba(20,25,47,.98),rgba(23,28,52,.98));
+  border-right: 3px solid #6d4b4c;
+  box-shadow: inset -4px 0 rgba(225,177,112,.08), 7px 0 22px rgba(0,0,0,.3);
+}
+.sidebar-brand-row { border-bottom: 2px solid rgba(215,171,111,.3); }
+.brand { color:#f3dfc0; font-family:"Cormorant Garamond",Georgia,serif; font-size:21px; font-weight:700; }
+.brand-mark {
+  border:2px solid #d5a968; border-radius:5px;
+  background:linear-gradient(145deg,#a87943,#68472f);
+  color:#1c2138; box-shadow:2px 2px 0 #4a3440;
+}
+.sidebar-caption { color:#d0a76d; font-family:"Cinzel",serif; letter-spacing:.13em; }
+.nav-item {
+  min-height:44px; margin:4px 9px; padding:0 12px;
+  border:2px solid transparent; border-radius:5px;
+  color:#d8c8b5; font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:17px; font-weight:600; box-shadow:none;
+}
+.nav-item:hover { transform:none; color:#fff0d8; background:rgba(191,139,89,.12); }
+.nav-item-active {
+  color:#fff0d8; border-color:#b27b50;
+  background:linear-gradient(90deg,rgba(129,54,63,.9),rgba(85,42,57,.86));
+  box-shadow:inset 0 0 0 2px rgba(240,192,123,.16),3px 3px 0 rgba(0,0,0,.22);
+}
+.nav-item-active::before { display:none; }
+.sidebar-bottom { border-top:2px solid rgba(215,171,111,.2); }
+.account-row { border-top:1px solid rgba(215,171,111,.18); }
+.main-column { background:rgba(13,18,35,.34); }
+.topbar {
+  background:rgba(18,23,43,.96); border-bottom:2px solid rgba(183,133,91,.45);
+}
+.breadcrumb,.breadcrumb strong { color:#e7d7c1; font-family:"Cinzel",serif; }
+.environment-chip {
+  border:1px solid #765b48; border-radius:3px; color:#e1c18e;
+  background:#28273a; font:9px "IBM Plex Mono",monospace;
+}
+.page-container { max-width:1600px; padding:26px clamp(18px,2.6vw,46px) 36px; }
+.arena-dashboard { display:flex; flex-direction:column; gap:17px; }
+.arena-dashboard-top { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(280px,.72fr); gap:14px; align-items:stretch; }
+.arena-welcome {
+  min-height:278px; border:4px solid #71534f; border-radius:5px;
+  background:linear-gradient(90deg,rgba(15,20,39,.97) 0%,rgba(18,24,45,.9) 42%,rgba(18,24,45,.22) 100%),url("/arena-pixel-world.svg") center 42%/cover;
+  box-shadow:inset 0 0 0 2px rgba(228,183,123,.16),0 5px 0 rgba(0,0,0,.35);
+}
+.arena-welcome::before { display:none; }
+.arena-welcome .hero-copy { max-width:54%; padding:27px 30px; }
+.arena-welcome .eyebrow { color:#e3b978; font:700 10px "Cinzel",serif; letter-spacing:.12em; }
+.arena-welcome .eyebrow-line { background:#a8454b; }
+.arena-welcome .hero-copy h1 {
+  color:#f2e1ca; font:700 clamp(36px,4vw,54px)/.98 "Cormorant Garamond",Georgia,serif;
+  letter-spacing:-.02em; text-shadow:2px 3px 0 rgba(0,0,0,.42);
+}
+.arena-welcome .hero-copy h1 em { color:#e5bd7c; }
+.arena-welcome .hero-copy p { max-width:44ch; color:#d5c6b4; font:16px/1.5 "Cormorant Garamond",Georgia,serif; }
+.arena-divider { display:flex; align-items:center; gap:10px; width:min(100%,360px); margin:16px 0 12px; color:#e0b76f; }
+.arena-divider::before,.arena-divider::after { content:""; height:2px; flex:1; background:linear-gradient(90deg,transparent,#c28a54); }
+.arena-divider::after { background:linear-gradient(90deg,#c28a54,transparent); }
+.arena-divider span { font-size:22px; }
+.arena-welcome .hero-button {
+  min-height:43px; padding:0 22px; border:2px solid #e0b36e; border-radius:4px;
+  color:#281f2b; background:linear-gradient(#f0c982,#bf854c);
+  box-shadow:0 4px 0 #70433d; font:700 12px "Cinzel",serif; text-transform:uppercase;
+}
+.arena-welcome .hero-visual { right:2%; width:38%; opacity:.92; }
+.arena-welcome .hero-editor-card {
+  border:3px solid #7d5c50; border-radius:5px;
+  background:rgba(15,19,34,.95); box-shadow:4px 5px 0 rgba(0,0,0,.35);
+  transform:rotate(-2deg);
+}
+.arena-progress-card {
+  padding:20px; border:4px solid #72544f; border-radius:5px;
+  color:#e8d8c3; background:linear-gradient(145deg,rgba(28,35,62,.98),rgba(17,23,43,.98));
+  box-shadow:inset 0 0 0 2px rgba(226,181,116,.12),0 5px 0 rgba(0,0,0,.3);
+}
+.arena-panel-heading { display:flex; align-items:center; gap:12px; padding-bottom:14px; border-bottom:2px solid rgba(211,169,111,.22); }
+.arena-laurel { color:#e2b66f; font-size:38px; line-height:1; }
+.arena-panel-heading .eyebrow,.arena-section-title .eyebrow { color:#d9ad70; font:700 9px "Cinzel",serif; letter-spacing:.13em; }
+.arena-panel-heading h2 { margin:3px 0 0; color:#f0dfc7; font:700 23px "Cormorant Garamond",serif; }
+.arena-progress-main { display:flex; align-items:center; gap:16px; padding:19px 0 14px; }
+.arena-crest {
+  display:grid; place-items:center; width:76px; height:76px; flex:none;
+  border:4px solid #bd8752; border-radius:50%; color:#edc47e;
+  background:radial-gradient(circle,#65454a,#202641 72%); box-shadow:inset 0 0 0 3px #3b3044,0 0 0 2px #49364b;
+}
+.arena-progress-main strong { display:block; color:#f3d39b; font:700 34px "Cormorant Garamond",serif; }
+.arena-progress-main strong small { font-size:17px; }
+.arena-progress-main span { color:#bdb2b2; font:12px "Space Grotesk",sans-serif; }
+.arena-progress-track { height:13px; border:2px solid #8a6b65; background:#11172a; box-shadow:inset 0 2px 3px #000; }
+.arena-progress-track span { display:block; height:100%; background:linear-gradient(90deg,#a64c4c,#e6b86e); }
+.arena-progress-caption { display:flex; justify-content:space-between; gap:8px; margin-top:8px; color:#b9b0ac; font:9px "IBM Plex Mono",monospace; }
+.arena-progress-caption a { display:inline-flex; align-items:center; gap:4px; color:#e5bd7c; white-space:nowrap; }
+.arena-progress-stats { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:17px; padding-top:13px; border-top:2px solid rgba(211,169,111,.18); }
+.arena-progress-stats div { display:flex; flex-direction:column; align-items:center; gap:3px; }
+.arena-progress-stats strong { color:#f2c77e; font:700 25px "Cormorant Garamond",serif; }
+.arena-progress-stats span { color:#c9bcb0; font:10px "Space Grotesk",sans-serif; }
+.arena-section-grid { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:14px; }
+.arena-bottom-grid { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr); gap:14px; }
+.arena-featured-section,.arena-quick-actions,.arena-activity-panel,.arena-next-panel {
+  min-width:0; padding:15px; border:4px solid #604b50; border-radius:5px;
+  background:rgba(19,25,47,.97); box-shadow:inset 0 0 0 2px rgba(224,177,112,.1),0 4px 0 rgba(0,0,0,.3);
+}
+.arena-section-title { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:13px; }
+.arena-section-title h2 { display:flex; align-items:center; gap:8px; margin:4px 0 0; color:#f0dfc7; font:700 23px "Cormorant Garamond",serif; }
+.arena-section-title h2 svg { color:#e2b66f; }
+.arena-featured-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.arena-problem-card {
+  display:flex; flex-direction:column; min-height:220px; padding:0 12px 12px;
+  overflow:hidden; border:3px solid #71524f; border-radius:5px;
+  background:#1c2542; box-shadow:inset 0 0 0 1px rgba(240,196,133,.1),3px 4px 0 rgba(0,0,0,.28);
+}
+.arena-problem-art {
+  position:relative; height:104px; margin:0 -12px 10px;
+  border-bottom:3px solid #78584f;
+  background-image:linear-gradient(0deg,rgba(19,25,48,.25),rgba(19,25,48,.02)),url("/arena-pixel-world.svg");
+  background-size:cover; background-position:center 46%;
+  image-rendering:pixelated;
+}
+.arena-problem-art-1 { background-position:65% 35%; filter:saturate(.86); }
+.arena-problem-art-2 { background-position:35% 60%; filter:hue-rotate(9deg); }
+.arena-problem-art span { position:absolute; top:8px; left:9px; padding:4px 7px; border:2px solid #7890b4; color:#f0dfc7; background:#263a61; font:700 10px "IBM Plex Mono",monospace; }
+.arena-problem-card .problem-card-top { order:0; }
+.arena-problem-card h3 { color:#f1c67f; font:700 20px "Cormorant Garamond",serif; }
+.arena-problem-card p { color:#d1c4bd; font:14px/1.3 "Cormorant Garamond",serif; }
+.arena-problem-card .problem-card-foot { margin-top:auto; color:#a9c58d; }
+.arena-problem-card .problem-card-arrow { color:#e4b66d; }
+.arena-quick-actions .arena-section-title { margin-bottom:16px; }
+.arena-action-link {
+  display:flex; align-items:center; gap:11px; min-height:47px; margin-top:9px; padding:0 11px;
+  border:2px solid #66505a; border-radius:4px; color:#e7d5c0;
+  background:linear-gradient(90deg,#293452,#202944); box-shadow:2px 3px 0 rgba(0,0,0,.25);
+  font:600 15px "Cormorant Garamond",serif;
+}
+.arena-action-link svg:first-child { color:#e3b873; }
+.arena-action-link svg:last-child { margin-left:auto; color:#b9a7a2; }
+.arena-action-link:hover { border-color:#d2a266; background:linear-gradient(90deg,#543744,#2b304e); transform:translateY(-1px); }
+.arena-activity-list { display:flex; flex-direction:column; }
+.arena-activity-row { display:flex; align-items:center; gap:11px; min-height:45px; border-bottom:1px solid rgba(208,170,120,.19); color:#dfd1c1; }
+.arena-activity-row:last-child { border-bottom:0; }
+.arena-activity-dot { width:10px; height:10px; border-radius:50%; background:#5bba79; box-shadow:0 0 0 3px rgba(91,186,121,.12); }
+.arena-activity-copy { display:flex; flex:1; flex-direction:column; gap:3px; min-width:0; }
+.arena-activity-copy strong { overflow:hidden; color:#e9d9c6; font:600 14px "Cormorant Garamond",serif; text-overflow:ellipsis; white-space:nowrap; }
+.arena-activity-copy small { color:#a99ca1; font:9px "IBM Plex Mono",monospace; }
+.arena-activity-row>svg { color:#c9a36f; }
+.arena-empty-activity { padding:20px 4px; color:#bdb0ad; font:13px "Cormorant Garamond",serif; }
+.arena-next-card { display:grid; grid-template-columns:116px minmax(0,1fr); gap:13px; align-items:stretch; color:inherit; }
+.arena-next-art {
+  display:flex; flex-direction:column; justify-content:space-between; min-height:155px; padding:10px;
+  border:3px solid #79574e; color:#f2d49c;
+  background:linear-gradient(180deg,rgba(20,26,48,.08),rgba(20,26,48,.7)),url("/arena-pixel-world.svg") 68% center/cover;
+  font:8px "IBM Plex Mono",monospace;
+}
+.arena-next-art strong { font:700 24px/.9 "Cinzel",serif; text-shadow:2px 2px #17203a; }
+.arena-next-art i { font-size:24px; font-style:normal; text-align:right; }
+.arena-next-copy { display:flex; flex-direction:column; align-items:flex-start; gap:6px; }
+.arena-next-copy h3 { margin:0; color:#f1c67f; font:700 21px "Cormorant Garamond",serif; }
+.arena-next-copy p { margin:0 0 4px; color:#d1c4bd; font:13px/1.3 "Cormorant Garamond",serif; }
+.arena-next-copy .button { margin-top:auto; }
+.arena-dashboard .dashboard-footnote { margin-top:0; color:#c5b3a4; }
+.arena-dashboard .inline-link { color:#e3b873; font:600 11px "Space Grotesk",sans-serif; }
+.arena-dashboard .empty-state { border-color:#74565a; background:#1c2542; }
+.arena-dashboard .problem-card-top { color:#e2c38f; }
+.arena-dashboard .solved-tag { color:#a8cf93; }
+.app-footer { color:#ad9b9c; border-color:rgba(214,173,120,.2); }
+
+@media (max-width:1100px) {
+  .arena-dashboard-top { grid-template-columns:minmax(0,1.4fr) minmax(250px,.8fr); }
+  .arena-section-grid { grid-template-columns:minmax(0,1fr) 260px; }
+  .arena-featured-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .arena-problem-card:nth-child(3) { display:none; }
+}
+@media (max-width:820px) {
+  .arena-dashboard-top,.arena-section-grid,.arena-bottom-grid { grid-template-columns:1fr; }
+  .arena-welcome .hero-copy { max-width:65%; }
+  .arena-quick-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .arena-quick-actions .arena-section-title { grid-column:1/-1; }
+  .arena-action-link { margin:0; }
+}
+@media (max-width:600px) {
+  .arena-welcome { min-height:310px; }
+  .arena-welcome .hero-copy { max-width:100%; padding:23px 18px; }
+  .arena-welcome .hero-visual { opacity:.15; right:-20%; }
+  .arena-welcome .hero-copy h1 { font-size:38px; }
+  .arena-progress-card { padding:15px; }
+  .arena-featured-grid { grid-template-columns:1fr; }
+  .arena-problem-card:nth-child(3) { display:flex; }
+  .arena-quick-actions { grid-template-columns:1fr; }
+  .arena-next-card { grid-template-columns:92px minmax(0,1fr); }
+  .arena-next-art { min-height:145px; }
+  .page-container { padding:17px 12px 28px; }
+}
+
+
+/* Login reference: a gladiator entering a living Colosseum.
+   This is deliberately a presentation-only layer; the only auth action remains
+   the existing PocketBase Google OAuth flow. */
+.login-arena-screen {
+  isolation:isolate;
+  min-height:100svh;
+  padding:22px clamp(24px,4vw,64px) 18px;
+  color:#f1dfc4;
+  background:#241c22 url("/gladiator-arena-login.png") center center / cover no-repeat fixed;
+}
+.login-arena-screen::before {
+  z-index:-1;
+  opacity:1;
+  background:
+    linear-gradient(90deg,rgba(20,13,18,.2) 0%,rgba(22,15,20,.08) 25%,rgba(27,18,20,.36) 52%,rgba(18,13,17,.68) 100%),
+    linear-gradient(180deg,rgba(16,13,19,.28),transparent 24%,transparent 70%,rgba(15,13,18,.68));
+  mask-image:none;
+}
+.login-arena-screen .login-ambient { display:none; }
+.login-arena-header { min-height:52px; }
+.login-arena-header .brand {
+  gap:13px;color:#f0c17b;font:700 24px "Cormorant Garamond",Georgia,serif;
+  letter-spacing:0;text-transform:none;
+  text-shadow:0 2px 8px rgba(0,0,0,.65);
+}
+.login-arena-header .brand-mark {
+  width:54px;height:54px;border:0;border-radius:0;
+  color:#e8b76d;background:transparent;box-shadow:none;
+}
+.login-arena-header .brand-temple-mark svg { width:100%;height:100%; }
+.login-arena-header .brand-accent { color:#f0c17b; }
+.login-arena-header .service-note {
+  color:#e2bd82;font:600 10px "Cinzel",serif;letter-spacing:2.5px;
+  text-shadow:0 2px 6px #1b1114;
+}
+.login-arena-header .service-pulse { display:none; }
+.login-arena-layout {
+  width:min(1450px,100%);grid-template-columns:minmax(0,1fr) 430px;
+  gap:clamp(35px,5vw,85px);margin:0 auto;align-items:center;
+}
+.login-arena-story {
+  width:calc(100% - clamp(250px,30vw,470px));max-width:530px;margin-left:clamp(250px,30vw,470px);
+  padding:22px 0 28px;text-shadow:0 2px 8px rgba(0,0,0,.65);
+}
+.login-arena-story .overline {
+  color:#e8b66f;font:700 13px "Cinzel",serif;letter-spacing:2.4px;
+}
+.login-arena-story .overline-mark { width:26px;background:#bd493f; }
+.login-arena-story h1 {
+  margin:17px 0 16px;color:#f3e1c7;
+  font:700 clamp(44px,4vw,66px)/.99 "Cormorant Garamond",Georgia,serif;
+  letter-spacing:-1.5px;text-shadow:0 4px 12px rgba(0,0,0,.68);
+}
+.login-arena-story h1 em { color:#edbd73;font-style:normal; }
+.login-arena-story .login-description {
+  max-width:510px;color:#f0ddc2;font:italic 17px/1.55 "Cormorant Garamond",Georgia,serif;
+}
+.login-arena-story .login-proof { display:none; }
+.login-laurel-divider {
+  display:flex;align-items:center;gap:16px;width:min(390px,100%);
+  margin:22px 0 0;color:#e7b96f;text-align:center;
+}
+.login-laurel-divider::before,.login-laurel-divider::after {
+  content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#d6a25d);
+}
+.login-laurel-divider::after { background:linear-gradient(90deg,#d6a25d,transparent); }
+.login-laurel-divider span {
+  display:grid;place-items:center;width:42px;height:42px;border:1px solid rgba(229,185,111,.55);
+  border-radius:50%;font-size:25px;text-shadow:0 2px 8px #171016;
+}
+.login-arena-card {
+  width:100%;padding:28px 30px 22px;
+  border:2px solid #9a7045;border-radius:4px;
+  background:linear-gradient(145deg,rgba(31,22,22,.97),rgba(22,17,20,.98));
+  box-shadow:inset 0 0 0 2px rgba(238,190,122,.12),0 10px 0 rgba(0,0,0,.24),0 28px 90px rgba(0,0,0,.55);
+  backdrop-filter:blur(10px);
+}
+.login-arena-card::before,.login-arena-card::after {
+  position:absolute;content:"";width:18px;height:18px;border-color:#d6a35f;
+}
+.login-arena-card { position:relative; }
+.login-arena-card::before { top:5px;left:5px;border-top:1px solid;border-left:1px solid; }
+.login-arena-card::after { right:5px;bottom:5px;border-right:1px solid;border-bottom:1px solid; }
+.login-arena-card-heading {
+  display:flex;align-items:center;gap:12px;margin:-2px 0 26px;padding-bottom:15px;
+  border-bottom:1px solid rgba(210,164,101,.28);
+  color:#d9b77f;font:700 10px "Cinzel",serif;letter-spacing:2px;
+}
+.login-arena-crest {
+  display:grid;place-items:center;width:42px;height:42px;border:2px solid #bd8a4d;
+  border-radius:50%;color:#2a1c19;background:radial-gradient(circle at 35% 25%,#f1d08e,#b57c3d 72%);
+  box-shadow:inset 0 0 0 3px rgba(57,34,23,.3);
+}
+.login-arena-card h2 {
+  margin:0 0 4px;color:#f1dfc6;
+  font:700 31px "Cormorant Garamond",Georgia,serif;letter-spacing:0;
+}
+.login-arena-card>p {
+  margin:0;color:#cbb99e;font:16px "Cormorant Garamond",Georgia,serif;
+}
+.login-arena-google {
+  min-height:54px;margin-top:27px;padding:0 17px;
+  border:1px solid #d7b77f;border-radius:3px;
+  color:#32251d;background:linear-gradient(#f4e6ce,#dfc49a);
+  box-shadow:0 4px 0 #815b37;font:700 12px "Cinzel",serif;
+  text-transform:none;
+}
+.login-arena-google:hover:not(:disabled) {
+  transform:translateY(-1px);background:linear-gradient(#fff0d9,#e7cda4);
+}
+.login-arena-google .google-glyph { width:19px;height:19px; }
+.login-arena-card .login-card-foot {
+  margin-top:24px;padding-top:14px;border-color:rgba(204,157,94,.3);
+  color:#a58a65;font:8px "IBM Plex Mono",monospace;letter-spacing:.3px;
+}
+.login-arena-footer {
+  min-height:35px;color:#d2b58c;font:10px "Cormorant Garamond",Georgia,serif;
+  text-shadow:0 2px 7px #160f16;
+}
+.login-arena-footer span { display:flex;align-items:center;gap:8px; }
+.login-arena-footer b { color:#e9b86f;font-style:normal;font-weight:700; }
+.login-arena-footer i { color:#d8c5a7;font-style:italic; }
+
+@media (max-width:1250px) {
+  .login-arena-layout { grid-template-columns:minmax(0,1fr) 390px;gap:28px; }
+  .login-arena-story { margin-left:clamp(185px,23vw,330px);width:min(480px,calc(100% - clamp(185px,23vw,330px))); }
+  .login-arena-story h1 { font-size:clamp(42px,4.6vw,58px); }
+}
+@media (max-width:900px) {
+  .login-arena-screen { padding:18px 24px 14px;background-position:38% center; }
+  .login-arena-screen::before { background:linear-gradient(90deg,rgba(16,12,17,.45),rgba(16,12,17,.72)),linear-gradient(180deg,rgba(16,12,17,.15),rgba(16,12,17,.65)); }
+  .login-arena-layout { width:min(650px,100%);grid-template-columns:1fr;gap:24px;margin:28px auto; }
+  .login-arena-story { width:100%;margin:0;padding:0 0 0 25%; }
+  .login-arena-story h1 { font-size:clamp(42px,7vw,60px); }
+  .login-arena-story .login-description { font-size:15px; }
+  .login-arena-card { width:min(430px,100%);justify-self:end; }
+}
+@media (max-width:600px) {
+  .login-arena-screen { min-height:100svh;padding:14px 15px 12px;background-position:29% center;background-attachment:scroll; }
+  .login-arena-header .brand { font-size:20px; }
+  .login-arena-header .brand-mark { width:42px;height:42px; }
+  .login-arena-header .service-note { font-size:8px;letter-spacing:1px; }
+  .login-arena-layout { margin:22px auto;gap:20px; }
+  .login-arena-story { padding:0 0 0 10%; }
+  .login-arena-story .overline { font-size:9px;letter-spacing:1.3px; }
+  .login-arena-story h1 { margin:12px 0;font-size:43px; }
+  .login-arena-story .login-description { max-width:340px;font-size:14px; }
+  .login-laurel-divider { margin-top:14px;width:260px; }
+  .login-laurel-divider span { width:32px;height:32px;font-size:19px; }
+  .login-arena-card { justify-self:center;padding:22px 19px 18px; }
+  .login-arena-card h2 { font-size:27px; }
+  .login-arena-card .login-card-foot { flex-wrap:wrap; }
+  .login-arena-footer { align-items:flex-start;gap:8px;flex-direction:column;font-size:9px; }
+}
+
+
+/* Refined login art: let the illustrated champion read as a crafted hero,
+   not a flat mascot; keep the login card's symbol architectural and unboxed. */
+.login-arena-screen {
+  background-position:center center;
+  background-size:cover;
+}
+.login-arena-screen::before {
+  background:
+    linear-gradient(90deg,rgba(18,12,17,.08) 0%,rgba(18,12,17,.02) 27%,rgba(22,14,17,.24) 54%,rgba(17,12,16,.7) 100%),
+    linear-gradient(180deg,rgba(15,11,16,.18),transparent 28%,rgba(16,12,17,.13) 70%,rgba(12,10,14,.52));
+}
+.login-arena-crest {
+  display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;
+  border:0;border-radius:0;color:#e8b66d;background:transparent;
+  box-shadow:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.55));
+}
+.login-arena-crest svg { width:100%;height:100%;overflow:visible; }
+.login-arena-card-heading { gap:14px;margin-bottom:25px; }
+.login-arena-card-heading>span:last-child {
+  color:#dfb879;letter-spacing:2.3px;font-size:10px;
+}
+@media (max-width:900px) {
+  .login-arena-screen { background-position:38% center; }
+  .login-arena-screen::before {
+    background:linear-gradient(90deg,rgba(16,12,17,.28),rgba(16,12,17,.68)),linear-gradient(180deg,rgba(16,12,17,.1),rgba(16,12,17,.58));
+  }
+}
+@media (max-width:600px) {
+  .login-arena-screen { background-position:30% center; }
+}
+
+
+/* The background is artwork-only; show the real application brand above it. */
+.login-arena-header .brand { visibility:visible; }
+.login-arena-header .service-note { margin-left:auto; }
+@media (max-width:600px) {
+  .login-arena-screen { background-position:30% center; }
+}
+
+
+/* Reuse the same temple-and-laurel mark as the main application brand. */
+.login-arena-card-heading .login-arena-crest {
+  display:grid;place-items:center;width:38px;height:38px;
+  color:#e8b76d;background:transparent;border:0;border-radius:0;
+  box-shadow:none;
+}
+.login-arena-card-heading .login-arena-crest svg { width:100%;height:100%; }
+
+
+/* The login crest reuses the exact temple-and-laurel mark from the main brand. */
+.login-arena-card-heading .login-arena-crest {
+  display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;
+  color:#e8b76d;background:transparent;border:0;border-radius:0;
+  box-shadow:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35));
+}
+.login-arena-card-heading .login-arena-crest svg { width:100%;height:100%; }
+
+
+/* Login composition refinement: integrate the sign-in surface with the arena art. */
+.login-arena-screen {
+  min-height:100svh;
+  min-height:100dvh;
+  overflow-x:hidden;
+  overflow-y:auto;
+  background-color:#211619;
+  background-image:url("/gladiator-arena-login.png");
+  background-repeat:no-repeat;
+  background-position:center center;
+  background-size:cover;
+  background-attachment:scroll;
+}
+.login-arena-screen::before {
+  opacity:1;
+  background:
+    linear-gradient(90deg,
+      rgba(18,11,14,.08) 0%,
+      rgba(18,11,14,.04) 34%,
+      rgba(22,13,16,.18) 56%,
+      rgba(17,11,14,.48) 100%),
+    linear-gradient(180deg,
+      rgba(15,10,13,.20) 0%,
+      transparent 22%,
+      transparent 72%,
+      rgba(12,9,12,.48) 100%);
+}
+.login-arena-layout {
+  width:min(1420px,100%);
+  grid-template-columns:minmax(0,1fr) minmax(340px,405px);
+  gap:clamp(30px,4.2vw,68px);
+  margin:clamp(22px,4vh,48px) auto;
+  align-items:center;
+}
+.login-arena-story {
+  width:auto;
+  max-width:510px;
+  margin-left:clamp(210px,23vw,365px);
+  padding:20px 0 26px;
+}
+.login-arena-story h1 {
+  font-size:clamp(43px,4.2vw,62px);
+  line-height:.98;
+  letter-spacing:-1.2px;
+}
+.login-arena-story .login-description {
+  max-width:470px;
+  font-size:clamp(15px,1.15vw,17px);
+  line-height:1.5;
+}
+.login-arena-card {
+  width:100%;
+  max-width:405px;
+  justify-self:end;
+  padding:30px 30px 24px;
+  border:1px solid rgba(205,157,99,.56);
+  border-radius:7px;
+  background:
+    linear-gradient(145deg,rgba(37,25,25,.82),rgba(20,15,18,.88));
+  box-shadow:
+    inset 0 1px 0 rgba(255,231,190,.10),
+    inset 0 0 0 1px rgba(80,49,39,.45),
+    0 18px 54px rgba(8,5,7,.40);
+  -webkit-backdrop-filter:blur(18px) saturate(.82);
+  backdrop-filter:blur(18px) saturate(.82);
+}
+.login-arena-card::before,
+.login-arena-card::after {
+  width:13px;
+  height:13px;
+  opacity:.72;
+}
+.login-arena-card-heading {
+  gap:12px;
+  margin:0 0 23px;
+  padding-bottom:16px;
+  border-bottom:1px solid rgba(205,157,99,.25);
+}
+.login-arena-card-heading .login-arena-crest {
+  width:34px;
+  height:34px;
+  flex-basis:34px;
+  color:#e5b66f;
+  filter:drop-shadow(0 2px 5px rgba(0,0,0,.45));
+}
+.login-arena-card-heading>span:last-child {
+  color:#d7b47d;
+  font-size:9px;
+  letter-spacing:2.1px;
+}
+.login-arena-card h2 {
+  margin:0 0 5px;
+  color:#f3e4cf;
+  font-size:clamp(28px,2.2vw,32px);
+  line-height:1.05;
+}
+.login-arena-card>p {
+  color:rgba(235,216,190,.78);
+  font-size:16px;
+}
+.login-arena-google {
+  min-height:51px;
+  margin-top:25px;
+  padding:0 16px;
+  border:1px solid rgba(218,174,111,.68);
+  border-radius:4px;
+  color:#f3e2c6;
+  background:linear-gradient(135deg,rgba(117,55,43,.96),rgba(77,34,33,.98));
+  box-shadow:
+    inset 0 1px 0 rgba(255,224,176,.13),
+    0 3px 0 rgba(35,17,18,.78),
+    0 8px 18px rgba(7,4,6,.20);
+  font:600 11px "Cinzel",serif;
+  letter-spacing:.65px;
+  transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease;
+}
+.login-arena-google:hover:not(:disabled) {
+  transform:translateY(-1px);
+  border-color:#e7c58e;
+  background:linear-gradient(135deg,rgba(139,66,48,.98),rgba(91,39,36,.99));
+  box-shadow:inset 0 1px 0 rgba(255,224,176,.18),0 4px 0 rgba(35,17,18,.78),0 10px 22px rgba(7,4,6,.28);
+}
+.login-arena-google:focus-visible {
+  outline:2px solid #f1cb8d;
+  outline-offset:3px;
+}
+.login-arena-google .google-glyph {
+  width:18px;
+  height:18px;
+  padding:2px;
+  border-radius:50%;
+  background:#fff;
+}
+.login-arena-card .login-card-foot {
+  margin-top:22px;
+  padding-top:13px;
+  color:rgba(218,190,151,.72);
+  border-color:rgba(205,157,99,.24);
+  font-size:8px;
+  letter-spacing:.35px;
+}
+.login-arena-footer {
+  padding-top:6px;
+  color:rgba(238,215,184,.86);
+}
+.login-arena-footer b { color:#efc17b; }
+
+@media (max-width:1200px) {
+  .login-arena-layout {
+    grid-template-columns:minmax(0,1fr) minmax(320px,380px);
+    gap:28px;
+  }
+  .login-arena-story {
+    margin-left:clamp(175px,20vw,270px);
+  }
+  .login-arena-story h1 { font-size:clamp(40px,4.4vw,54px); }
+  .login-arena-card { padding:27px 25px 22px; }
+}
+@media (max-width:900px) {
+  .login-arena-screen {
+    background-position:38% center;
+  }
+  .login-arena-screen::before {
+    background:
+      linear-gradient(90deg,rgba(15,10,13,.30),rgba(17,11,14,.54)),
+      linear-gradient(180deg,rgba(15,10,13,.12),rgba(15,10,13,.52));
+  }
+  .login-arena-layout {
+    width:min(620px,100%);
+    grid-template-columns:minmax(0,1fr);
+    gap:22px;
+    margin:24px auto;
+  }
+  .login-arena-story {
+    max-width:490px;
+    width:100%;
+    margin:0 0 0 auto;
+    padding:10px 0 0 18%;
+  }
+  .login-arena-story h1 { font-size:clamp(42px,7vw,58px); }
+  .login-arena-card {
+    width:min(405px,100%);
+    max-width:none;
+    justify-self:end;
+  }
+}
+@media (max-width:600px) {
+  .login-arena-screen {
+    min-height:100svh;
+    padding:13px 16px 14px;
+    background-position:31% center;
+  }
+  .login-arena-header .brand { font-size:19px; }
+  .login-arena-header .brand-mark { width:39px;height:39px; }
+  .login-arena-header .service-note { font-size:7px;letter-spacing:.8px; }
+  .login-arena-layout {
+    width:100%;
+    gap:18px;
+    margin:20px auto;
+  }
+  .login-arena-story { padding:0 0 0 8%; }
+  .login-arena-story .overline { font-size:8px;letter-spacing:1px; }
+  .login-arena-story h1 { margin:10px 0;font-size:clamp(37px,11vw,46px); }
+  .login-arena-story .login-description { font-size:14px; }
+  .login-laurel-divider { width:min(260px,100%);margin-top:12px; }
+  .login-arena-card { padding:22px 19px 18px; }
+  .login-arena-card-heading { margin-bottom:18px; }
+  .login-arena-card h2 { font-size:27px; }
+  .login-arena-card>p { font-size:15px; }
+  .login-arena-google { min-height:48px;margin-top:20px; }
+  .login-arena-card .login-card-foot { gap:7px;font-size:7px; }
+  .login-arena-footer { gap:7px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .login-arena-google { transition:none; }
+}
+
+
+/* Neon sunset login artwork — the uploaded illustration is background art only.
+   Brand, copy and the PocketBase OAuth control remain real interface elements. */
+.login-arena-screen {
+  min-height:100svh;
+  background-color:#100e1c;
+  background-image:url("/neon-sunset-gladiator-arena.png");
+  background-position:center center;
+  background-size:cover;
+  background-repeat:no-repeat;
+  background-attachment:fixed;
+  color:#f1e6d7;
+}
+.login-arena-screen::before {
+  opacity:1;
+  background:
+    linear-gradient(90deg,
+      rgba(13,12,27,.12) 0%,
+      rgba(16,13,29,.08) 27%,
+      rgba(16,14,31,.28) 48%,
+      rgba(12,13,29,.72) 100%),
+    linear-gradient(180deg,
+      rgba(10,10,22,.30) 0%,
+      rgba(12,11,25,.02) 24%,
+      rgba(12,11,25,.16) 68%,
+      rgba(10,10,22,.76) 100%);
+  mask-image:none;
+}
+.login-arena-header .brand {
+  color:#f0c47d;
+  text-shadow:0 2px 12px rgba(8,7,18,.8);
+}
+.login-arena-header .service-note {
+  color:#f1c47e;
+  font-family:"Silkscreen","IBM Plex Mono",monospace;
+  font-size:8px;
+  letter-spacing:1px;
+  text-shadow:0 2px 9px rgba(7,7,18,.95);
+}
+.login-arena-story {
+  text-shadow:0 3px 16px rgba(8,7,18,.9);
+}
+.login-arena-story .overline {
+  color:#f1c17b;
+  font-family:"Silkscreen","IBM Plex Mono",monospace;
+  font-size:9px;
+  letter-spacing:1px;
+}
+.login-arena-story h1 {
+  color:#fff0dc;
+  text-shadow:0 3px 18px rgba(9,7,20,.86);
+}
+.login-arena-story h1 em {
+  color:#ffc16f;
+  text-shadow:0 3px 20px rgba(48,9,39,.8);
+}
+.login-arena-story .login-description {
+  color:#f0dfd6;
+  text-shadow:0 2px 12px rgba(10,8,22,.95);
+}
+.login-arena-card {
+  border:1px solid rgba(218,174,112,.72);
+  border-radius:5px;
+  background:
+    linear-gradient(145deg,rgba(19,21,43,.94),rgba(14,13,31,.94));
+  box-shadow:
+    inset 0 1px 0 rgba(255,224,179,.13),
+    inset 0 0 0 1px rgba(119,91,151,.22),
+    0 0 0 4px rgba(13,12,27,.30),
+    0 18px 60px rgba(5,4,16,.56);
+  backdrop-filter:blur(16px) saturate(1.12);
+}
+.login-arena-card::before,.login-arena-card::after {
+  border-color:#e3b56f;
+}
+.login-arena-card-heading {
+  border-color:rgba(216,173,112,.30);
+  color:#e8bd7a;
+  font-family:"Silkscreen","IBM Plex Mono",monospace;
+  font-size:8px;
+  letter-spacing:1px;
+}
+.login-arena-card-heading .login-arena-crest {
+  color:#f0c47b;
+  filter:drop-shadow(0 0 9px rgba(227,174,104,.2));
+}
+.login-arena-card h2 {
+  color:#fff0dc;
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:34px;
+  font-weight:700;
+}
+.login-arena-card>p {
+  color:rgba(235,222,216,.78);
+  font:16px/1.5 "Cormorant Garamond",Georgia,serif;
+}
+.login-arena-google {
+  border:1px solid rgba(229,190,129,.84);
+  border-radius:4px;
+  color:#211a24;
+  background:linear-gradient(180deg,#f0d29a,#c99556);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.42),
+    0 3px 0 #765034,
+    0 9px 24px rgba(5,4,15,.26);
+  font:700 10px "Silkscreen","IBM Plex Mono",monospace;
+  letter-spacing:.15px;
+}
+.login-arena-google:hover:not(:disabled) {
+  border-color:#ffe0a7;
+  background:linear-gradient(180deg,#ffe2ae,#d7a565);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 0 #765034,0 12px 28px rgba(5,4,15,.34);
+}
+.login-arena-google .google-glyph {
+  width:18px;
+  height:18px;
+  padding:2px;
+  border-radius:50%;
+  background:#fff;
+}
+.login-arena-card .login-card-foot {
+  border-color:rgba(213,171,111,.25);
+  color:rgba(224,197,158,.70);
+}
+.login-arena-footer {
+  color:rgba(244,220,190,.9);
+  text-shadow:0 2px 10px rgba(5,4,16,.95);
+}
+.login-arena-footer b { color:#f2c27b; }
+
+@media (max-width:900px) {
+  .login-arena-screen {
+    background-position:36% center;
+    background-attachment:scroll;
+  }
+  .login-arena-screen::before {
+    background:
+      linear-gradient(90deg,rgba(12,11,25,.28),rgba(12,11,25,.62)),
+      linear-gradient(180deg,rgba(10,9,22,.2),rgba(10,9,22,.58));
+  }
+  .login-arena-story {
+    margin:0;
+    padding:0 0 0 18%;
+  }
+}
+@media (max-width:600px) {
+  .login-arena-screen {
+    background-position:31% center;
+    padding:13px 16px 14px;
+  }
+  .login-arena-story { padding:0 0 0 4%; }
+  .login-arena-story h1 { font-size:clamp(36px,10vw,45px); }
+  .login-arena-card {
+    width:100%;
+    background:linear-gradient(145deg,rgba(19,21,43,.96),rgba(14,13,31,.97));
+  }
+  .login-arena-google { font-size:8px; }
+}
+
+
+/* Desktop artwork framing: show the complete 16:9 illustration at its natural
+   proportions. On wider screens, a second cover layer fills the narrow side
+   gutters so the artwork never gets stretched or letterboxed. */
+@media (min-width:901px) and (min-aspect-ratio:16/9) {
+  .login-arena-screen {
+    background-image:
+      url("/neon-sunset-gladiator-arena.png"),
+      url("/neon-sunset-gladiator-arena.png");
+    background-size:auto 100%,cover;
+    background-position:center center,center center;
+    background-repeat:no-repeat;
+    background-attachment:scroll;
+  }
+}
+
+/* On tablet and mobile, prioritize the gladiator and keep the composition
+   centered around the content rather than shrinking the entire scene. */
+@media (max-width:900px), (max-aspect-ratio:16/9) {
+  .login-arena-screen {
+    background-image:url("/neon-sunset-gladiator-arena.png");
+    background-size:cover;
+    background-position:38% center;
+    background-attachment:scroll;
+  }
+}
+@media (max-width:600px) {
+  .login-arena-screen {
+    background-position:34% center;
+  }
+}
+
+
+/* Responsive login composition: stop compressing the desktop columns on
+   tablet-sized windows. The story and OAuth card become a deliberate stack. */
+@media (max-width:1179px) {
+  .login-arena-screen {
+    min-height:100svh;
+    height:auto;
+    overflow-x:hidden;
+    overflow-y:auto;
+    padding:clamp(16px,3vw,28px);
+    background-position:38% center;
+    background-size:cover;
+    background-attachment:scroll;
+  }
+  .login-arena-header {
+    width:100%;
+    max-width:920px;
+    margin:0 auto;
+    gap:16px;
+  }
+  .login-arena-layout {
+    display:grid;
+    width:min(650px,100%);
+    grid-template-columns:minmax(0,1fr);
+    align-items:stretch;
+    gap:clamp(18px,3vh,28px);
+    margin:clamp(18px,3.5vh,34px) auto 24px;
+  }
+  .login-arena-story {
+    width:100%;
+    max-width:570px;
+    margin:0 auto;
+    padding:8px 0 0 clamp(104px,16vw,176px);
+  }
+  .login-arena-story h1 {
+    margin:12px 0;
+    font-size:clamp(36px,5.2vw,54px);
+    line-height:1.02;
+    letter-spacing:-.055em;
+  }
+  .login-arena-story .login-description {
+    max-width:440px;
+    font-size:clamp(13px,1.55vw,15px);
+    line-height:1.55;
+  }
+  .login-arena-card {
+    width:min(420px,100%);
+    max-width:100%;
+    justify-self:center;
+    padding:25px 26px 21px;
+  }
+  .login-arena-card-heading { margin-bottom:17px; }
+  .login-arena-card h2 { font-size:clamp(25px,3vw,30px); }
+  .login-arena-card>p { font-size:14px; }
+  .login-arena-google { min-height:49px; margin-top:19px; }
+  .login-arena-footer {
+    width:100%;
+    max-width:920px;
+    margin:12px auto 0;
+  }
+}
+
+@media (min-width:601px) and (max-width:900px) {
+  .login-arena-screen {
+    background-position:34% center;
+  }
+  .login-arena-layout {
+    width:min(610px,100%);
+    gap:18px;
+    margin-top:18px;
+  }
+  .login-arena-story {
+    padding-left:clamp(92px,14vw,132px);
+  }
+  .login-arena-story h1 { font-size:clamp(35px,5vw,43px); }
+  .login-arena-story .login-description { max-width:390px; }
+  .login-arena-story .login-proof { display:none; }
+  .login-arena-card { width:min(390px,100%); }
+}
+
+@media (max-width:600px) {
+  .login-arena-screen {
+    padding:14px 16px 18px;
+    background-position:32% top;
+  }
+  .login-arena-header {
+    align-items:center;
+    flex-wrap:wrap;
+  }
+  .login-arena-header .service-note {
+    margin-left:auto;
+    font-size:6px;
+    letter-spacing:.045em;
+  }
+  .login-arena-layout {
+    width:100%;
+    gap:18px;
+    margin:22px auto 20px;
+  }
+  .login-arena-story {
+    max-width:480px;
+    padding:0;
+    margin:0 auto;
+  }
+  .login-arena-story h1 {
+    max-width:420px;
+    font-size:clamp(36px,10vw,46px);
+    line-height:1.02;
+  }
+  .login-arena-story .login-description {
+    max-width:390px;
+    font-size:14px;
+  }
+  .login-arena-card {
+    width:100%;
+    padding:23px 20px 19px;
+  }
+  .login-arena-card .login-card-foot {
+    flex-wrap:wrap;
+    justify-content:space-between;
+  }
+  .login-arena-footer {
+    flex-wrap:wrap;
+    justify-content:space-between;
+  }
+}
+
+
+/* Neon Colosseum system — carry the login page's palette and pixel-art
+   language into the authenticated product without changing app behavior. */
+:root {
+  --canvas:#100e1c;
+  --surface:#14152b;
+  --surface-2:#1b1d38;
+  --surface-3:#252744;
+  --surface-hover:#302747;
+  --line:rgba(195,157,116,.22);
+  --line-strong:rgba(232,184,111,.58);
+  --ink:#fff0dc;
+  --ink-soft:#e5d6d4;
+  --muted:#b6a8bd;
+  --quiet:#827b9a;
+  --accent:#f0c47b;
+  --accent-strong:#d99b58;
+  --accent-wash:rgba(240,196,123,.12);
+  --green:#a9d59a;
+  --red:#f08087;
+  --amber:#ffc16f;
+  --shadow:0 18px 48px rgba(4,3,15,.42);
+  color-scheme:dark;
+}
+html,body { background-color:#100e1c; }
+body {
+  background-image:
+    linear-gradient(180deg,rgba(13,12,29,.82),rgba(13,12,29,.94)),
+    url("/arena-pixel-world.svg");
+  background-position:center top,center top;
+  background-size:cover,100% auto;
+  background-attachment:fixed;
+  color:var(--ink);
+}
+:root[data-theme="light"] {
+  --canvas:#e9e0ed;
+  --surface:#f4edf2;
+  --surface-2:#e9dfec;
+  --surface-3:#ded2e4;
+  --surface-hover:#d5c5dc;
+  --line:rgba(82,57,91,.2);
+  --line-strong:rgba(133,83,119,.42);
+  --ink:#292039;
+  --ink-soft:#493b56;
+  --muted:#70617b;
+  --quiet:#93849d;
+  --accent:#94612e;
+  --accent-strong:#77491f;
+  --accent-wash:rgba(148,97,46,.1);
+  --green:#527744;
+  --red:#a64d62;
+  --amber:#91601e;
+  --shadow:0 16px 38px rgba(49,29,64,.13);
+  color-scheme:light;
+}
+:root[data-theme="light"] body {
+  background-image:linear-gradient(180deg,rgba(233,224,237,.9),rgba(233,224,237,.96)),url("/arena-pixel-world.svg");
+}
+button,input,textarea,select { font-family:"Space Grotesk",sans-serif; }
+
+/* The authenticated shell now shares the login screen's midnight-indigo glass. */
+.sidebar {
+  background:linear-gradient(180deg,rgba(19,20,43,.99),rgba(13,13,29,.99));
+  border-right:1px solid rgba(219,173,116,.28);
+  box-shadow:inset -1px 0 rgba(255,255,255,.025),8px 0 28px rgba(4,3,15,.34);
+}
+.sidebar::before {
+  background:linear-gradient(90deg,#8d315f,#e3a65e 35%,#8d315f 70%,#39254c);
+  height:3px;
+}
+.brand {
+  color:#f4d39b;
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:20px;
+  font-weight:700;
+  letter-spacing:.015em;
+  text-transform:none;
+}
+.brand-mark {
+  color:#f0c47b;
+  border:1px solid rgba(240,196,123,.72);
+  border-radius:4px;
+  background:linear-gradient(145deg,#392c4c,#17172e);
+  box-shadow:inset 0 0 0 2px rgba(240,196,123,.12),0 3px 0 rgba(5,4,16,.5);
+}
+.brand-accent { color:#ffc16f; }
+.sidebar-caption,.breadcrumb,.eyebrow,.micro-label,.panel-overline,
+.arena-panel-heading .eyebrow,.arena-section-title .eyebrow,
+.page-intro .eyebrow,.workspace-breadcrumb,.environment-chip,
+.app-footer,.list-meta,.intro-stat span {
+  color:#e2b575;
+}
+.nav-item {
+  color:#c5b6cc;
+  border-radius:4px;
+  border-color:transparent;
+  transition:color .18s ease,background .18s ease,border-color .18s ease,transform .18s ease;
+}
+.nav-item svg { color:#c18b78; }
+.nav-item:hover {
+  color:#fff0dc;
+  border-color:rgba(228,177,115,.28);
+  background:linear-gradient(90deg,rgba(137,49,91,.25),rgba(44,39,73,.48));
+}
+.nav-item-active {
+  color:#fff0dc;
+  border-color:rgba(239,190,121,.62);
+  background:linear-gradient(100deg,rgba(133,45,85,.56),rgba(42,36,68,.9));
+  box-shadow:inset 3px 0 #f0c47b,inset 0 1px rgba(255,255,255,.08),0 5px 16px rgba(4,3,15,.22);
+}
+.nav-item-active svg { color:#ffd18a; }
+.sidebar-bottom,.account-row { border-color:rgba(219,173,116,.2); }
+.account-copy strong { color:#f7e7d2; }
+.account-copy span { color:#b4a4bd; }
+.avatar,.topbar-avatar,.profile-photo {
+  border:1px solid rgba(240,196,123,.68);
+  border-radius:4px;
+  background:linear-gradient(145deg,#40304d,#17172e);
+}
+.icon-action {
+  border:1px solid rgba(219,173,116,.28);
+  border-radius:4px;
+  color:#e9bd7d;
+  background:rgba(25,22,47,.86);
+}
+.icon-action:hover { border-color:#efc17b;color:#fff0dc;background:#392744; }
+.main-column { background:rgba(12,12,27,.36); }
+.topbar {
+  border-color:rgba(219,173,116,.24);
+  background:rgba(17,16,36,.9);
+  backdrop-filter:blur(18px) saturate(1.12);
+}
+.breadcrumb strong { color:#fff0dc; }
+.crumb-separator { color:#d45a79; }
+.environment-chip {
+  border-color:rgba(240,196,123,.34);
+  color:#e9c28a;
+  background:rgba(42,31,60,.76);
+}
+.page-container { position:relative; }
+
+/* Shared carved-glass panels, with a restrained neon-crimson edge. */
+.hero-panel,.arena-progress-card,.arena-featured-section,.arena-quick-actions,
+.arena-activity-panel,.arena-next-panel,.metric-card,.problem-card,
+.recent-panel,.prompt-panel,.editor-shell,.settings-card,.filter-toolbar,
+.activity-row,.dialog-content,.empty-state {
+  border-color:rgba(198,151,119,.48);
+  border-radius:5px;
+  background-color:rgba(20,21,43,.96);
+  box-shadow:
+    inset 0 1px 0 rgba(255,235,208,.07),
+    inset 0 0 0 1px rgba(124,75,121,.12),
+    0 5px 0 rgba(5,4,16,.42),
+    0 16px 34px rgba(5,4,16,.18);
+}
+.hero-panel {
+  border:1px solid rgba(226,176,117,.7);
+  background:
+    linear-gradient(90deg,rgba(16,15,34,.96) 0%,rgba(22,19,43,.88) 45%,rgba(22,18,42,.3) 100%),
+    url("/arena-pixel-world.svg") center 42%/cover;
+  box-shadow:inset 0 1px 0 rgba(255,235,208,.1),inset 0 0 0 2px rgba(240,196,123,.09),0 5px 0 rgba(5,4,16,.45),0 20px 42px rgba(5,4,16,.24);
+}
+.hero-panel::after { opacity:.08; }
+.hero-copy .eyebrow,.eyebrow,.micro-label {
+  color:#eec17c;
+  font-family:"Silkscreen","IBM Plex Mono",monospace;
+  font-size:8px;
+  letter-spacing:.07em;
+}
+.hero-copy h1,.page-intro h1,.workspace-title-row h1,.playground-heading h1,
+.dialog-header h2,.settings-section-heading h2,.empty-state h2 {
+  color:#fff0dc;
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-weight:700;
+  text-shadow:0 2px 12px rgba(7,5,19,.35);
+}
+.hero-copy h1 em,.page-intro h1 em,.playground-heading h1 em { color:#ffc16f; }
+.hero-copy p,.page-intro p,.playground-heading p,.workspace-title-row p {
+  color:#e0d0d9;
+  font-family:"Space Grotesk",sans-serif;
+}
+.hero-editor-card {
+  border:1px solid rgba(226,176,117,.7);
+  border-radius:5px;
+  background:rgba(17,17,37,.96);
+  box-shadow:inset 0 1px rgba(255,235,208,.1),0 8px 24px rgba(4,3,15,.4);
+}
+.hero-editor-top,.hero-editor-status { border-color:rgba(219,173,116,.22); }
+.hero-editor-top small { color:#f0c47b;font-family:"Silkscreen","IBM Plex Mono",monospace;font-size:8px; }
+.hero-editor-card pre { color:#e9dce5;font-family:"IBM Plex Mono",monospace; }
+.hero-editor-card pre b { color:#ffc16f; }
+.hero-editor-card pre u { color:#ff7b91; }
+.hero-editor-status { color:#b9abc5; }
+
+/* Dashboard cards now echo the login's violet-black glass and sunset gold. */
+.arena-progress-card,.arena-featured-section,.arena-quick-actions,
+.arena-activity-panel,.arena-next-panel {
+  border:1px solid rgba(198,151,119,.48);
+  border-radius:5px;
+  background:linear-gradient(145deg,rgba(25,24,49,.97),rgba(15,15,33,.98));
+  box-shadow:inset 0 1px rgba(255,235,208,.07),inset 0 0 0 1px rgba(131,67,119,.1),0 5px 0 rgba(5,4,16,.42),0 14px 30px rgba(5,4,16,.2);
+}
+.arena-panel-heading,.arena-section-title { border-color:rgba(219,173,116,.24); }
+.arena-panel-heading h2,.arena-section-title h2 {
+  color:#fff0dc;
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-weight:700;
+}
+.arena-laurel,.arena-section-title h2 svg { color:#efbd77; }
+.arena-crest {
+  border:1px solid rgba(240,196,123,.7);
+  border-radius:5px;
+  color:#ffc16f;
+  background:linear-gradient(145deg,rgba(135,46,91,.44),rgba(39,34,72,.94));
+  box-shadow:inset 0 0 0 3px rgba(240,196,123,.08),0 0 22px rgba(166,57,111,.12);
+}
+.arena-progress-main strong,.intro-stat strong { color:#ffc77b; }
+.arena-progress-main span,.arena-progress-stats span { color:#c4b5cb; }
+.arena-progress-track { background:rgba(255,255,255,.09); }
+.arena-progress-track span {
+  background:linear-gradient(90deg,#a53669,#e66b79 48%,#ffc16f);
+  box-shadow:0 0 14px rgba(223,94,128,.34);
+}
+.arena-progress-caption { color:#b8a9c2; }
+.arena-progress-caption a,.inline-link { color:#ffc16f; }
+.arena-progress-stats { border-color:rgba(219,173,116,.2); }
+.arena-featured-grid { gap:13px; }
+.arena-problem-card,.problem-card {
+  border:1px solid rgba(198,151,119,.48);
+  border-radius:5px;
+  color:#f5e8e0;
+  background:linear-gradient(150deg,rgba(34,29,57,.98),rgba(18,18,39,.99));
+  box-shadow:inset 0 1px rgba(255,235,208,.07),0 4px 0 rgba(5,4,16,.42),0 12px 24px rgba(5,4,16,.16);
+}
+.arena-problem-card:hover,.problem-card:hover {
+  border-color:rgba(255,193,111,.82);
+  background:linear-gradient(145deg,rgba(73,37,75,.98),rgba(27,23,51,.99));
+  box-shadow:inset 0 1px rgba(255,235,208,.12),0 5px 0 rgba(5,4,16,.45),0 0 24px rgba(187,67,119,.16);
+}
+.arena-problem-art { border-color:rgba(225,164,119,.65); }
+.arena-problem-art span {
+  border:1px solid rgba(240,196,123,.75);
+  border-radius:3px;
+  color:#fff0dc;
+  background:rgba(22,18,43,.9);
+  font-family:"Silkscreen","IBM Plex Mono",monospace;
+  font-size:8px;
+}
+.arena-problem-card h3,.problem-card h3 { color:#ffc16f; font-family:"Cormorant Garamond",Georgia,serif; }
+.arena-problem-card p,.problem-card p { color:#d5c5d5; font-family:"Space Grotesk",sans-serif; }
+.arena-problem-card .problem-card-foot,.problem-card-foot { color:#a9c9a0; }
+.problem-number { color:#ff8295; }
+.language-pill {
+  border:1px solid rgba(240,196,123,.3);
+  border-radius:3px;
+  color:#f1cb91;
+  background:rgba(111,51,91,.22);
+}
+.solved-tag,.solved-state { color:#a9d59a; }
+.arena-action-link {
+  border:1px solid rgba(198,151,119,.42);
+  border-radius:4px;
+  color:#f0e3e8;
+  background:linear-gradient(105deg,rgba(50,35,70,.94),rgba(24,24,49,.96));
+  box-shadow:0 3px 0 rgba(5,4,16,.36);
+  font-family:"Space Grotesk",sans-serif;
+  font-size:12px;
+}
+.arena-action-link svg:first-child { color:#ffc16f; }
+.arena-action-link svg:last-child { color:#c7a9bc; }
+.arena-action-link:hover {
+  border-color:#e6ad75;
+  background:linear-gradient(105deg,rgba(112,43,82,.62),rgba(39,31,67,.98));
+}
+.arena-activity-row,.recent-entry {
+  border-color:rgba(219,173,116,.17);
+  color:#e8d9e5;
+}
+.arena-activity-row:hover,.recent-entry:hover { background:rgba(139,48,94,.18); }
+.arena-activity-copy strong,.recent-entry-copy strong { color:#fff0dc; }
+.arena-activity-copy small,.recent-entry-copy small { color:#b4a5bf; }
+.arena-activity-dot { background:#a9d59a;box-shadow:0 0 0 3px rgba(169,213,154,.12),0 0 12px rgba(169,213,154,.24); }
+.arena-next-art {
+  border:1px solid rgba(240,196,123,.48);
+  background-image:linear-gradient(145deg,rgba(100,34,83,.28),rgba(15,15,34,.5)),url("/arena-pixel-world.svg");
+}
+.arena-next-art strong { color:#fff0dc; text-shadow:2px 3px 0 #342044; }
+.arena-next-art i { color:#ffc16f; }
+.arena-next-copy h3 { color:#ffc16f; font-family:"Cormorant Garamond",Georgia,serif; }
+.arena-next-copy p { color:#d5c5d5; }
+.arena-dashboard .dashboard-footnote { color:#b9a9c1; }
+.arena-dashboard .empty-state { border-color:rgba(198,151,119,.5);background:rgba(20,21,43,.94); }
+
+/* Other product routes use the same gold, plum and midnight-indigo controls. */
+.page-intro h1,.workspace-title-row h1,.playground-heading h1 { color:#fff0dc; }
+.page-intro p,.playground-heading p,.workspace-title-row p { color:#c9bbcf; }
+.studio-entry-row,.workspace-breadcrumb { border-color:rgba(219,173,116,.2);color:#c9bbcf; }
+.filter-toolbar,.filter-tabs {
+  border-color:rgba(198,151,119,.4);
+  background:rgba(20,20,42,.96);
+}
+.search-box { color:#efbd77; }
+.search-box input { color:#fff0dc; }
+.search-box input::placeholder { color:#988aa6; }
+.search-box kbd { border-color:rgba(240,196,123,.35);color:#f0c47b;background:#25213f; }
+.filter-select { border-color:rgba(219,173,116,.25);color:#d9c7d9; }
+.filter-select select,.field-control {
+  border-color:rgba(198,151,119,.42);
+  color:#f4e7e4;
+  background:#17172f;
+}
+.filter-tabs button { color:#b8a9c2; }
+.filter-tabs button.filter-active {
+  color:#fff0dc;
+  background:linear-gradient(110deg,#71345f,#35294f);
+  box-shadow:inset 0 0 0 1px rgba(240,196,123,.55);
+}
+.list-meta { color:#b8a9c2; }
+.intro-stat strong { font-family:"Cormorant Garamond",Georgia,serif; }
+.prompt-panel,.editor-shell,.settings-card {
+  border-color:rgba(198,151,119,.48);
+  border-radius:5px;
+  background:linear-gradient(145deg,rgba(24,23,48,.98),rgba(15,15,33,.99));
+}
+.panel-heading,.editor-shell-toolbar,.output-topbar {
+  border-color:rgba(219,173,116,.24);
+  background:linear-gradient(100deg,rgba(71,39,76,.96),rgba(27,25,51,.98));
+}
+.panel-heading>span:first-child,.editor-shell-label strong,.output-topbar>span { color:#fff0dc; }
+.prompt-content,.console-output { color:#e4d8e5; }
+.prompt-hint { border-color:rgba(240,196,123,.3);color:#e8c58e;background:rgba(133,55,96,.16); }
+.editor-subtitle,.stdin-heading small,.run-metadata,.toolchain-details { color:#b4a5bf; }
+.connected-dot { background:#a9d59a;box-shadow:0 0 0 3px rgba(169,213,154,.12),0 0 10px rgba(169,213,154,.3); }
+.button {
+  border-color:rgba(230,178,113,.56);
+  border-radius:4px;
+  font-family:"Silkscreen","IBM Plex Mono",monospace;
+  font-size:8px;
+  letter-spacing:.015em;
+}
+.button-primary {
+  border-color:#e8b46e;
+  color:#241a2b;
+  background:linear-gradient(180deg,#ffd995,#d99a59);
+  box-shadow:inset 0 1px rgba(255,255,255,.42),0 3px 0 #75465b,0 8px 18px rgba(6,4,17,.2);
+}
+.button-primary:hover:not(:disabled) { background:linear-gradient(180deg,#ffe4b2,#e9aa67); }
+.button-secondary {
+  border-color:rgba(218,166,121,.48);
+  color:#f0dce3;
+  background:linear-gradient(180deg,#49314f,#292442);
+}
+.button-secondary:hover:not(:disabled) { border-color:#efc17b;color:#fff0dc;background:#593653; }
+.file-tabs { border-color:rgba(219,173,116,.2);background:#121228; }
+.file-tab { border-color:rgba(219,173,116,.16);color:#b9a9c5; }
+.file-tab-active { border-bottom-color:#ff7894;color:#fff0dc;background:#29203f; }
+.stdin-panel { border-color:rgba(198,151,119,.4);background:#1b1b36; }
+.stdin-panel textarea,.add-file-form input,.studio-field input,.studio-field textarea,.studio-field select {
+  border-color:rgba(198,151,119,.42);
+  color:#f4e7e4;
+  background:#121228;
+}
+.output-panel,.playground-output-card { border-color:rgba(198,151,119,.44);background:#101020; }
+.output-topbar { color:#f5e7dc; }
+.exit-code { border-color:rgba(240,196,123,.4); }
+.exit-success { color:#b4dfa4; }
+.exit-error { color:#ff9a9e; }
+.copy-output { color:#f0c47b; }
+.dialog-overlay { background:rgba(5,4,15,.82);backdrop-filter:blur(7px); }
+.dialog-content {
+  border-color:rgba(230,178,113,.68);
+  background:linear-gradient(145deg,#24203f,#141429);
+}
+.dialog-header h2,.settings-section-heading h2 { color:#fff0dc; }
+.dialog-header p,.settings-section-heading p,.field-caption { color:#c0b1c9; }
+.add-file-form label,.studio-field,.field-label { color:#e4b979; }
+.field-control:focus,.add-file-form input:focus,.studio-field input:focus,.studio-field textarea:focus,.studio-field select:focus {
+  border-color:#f0c47b;
+  box-shadow:0 0 0 2px rgba(240,196,123,.14);
+}
+.settings-icon,.activity-icon,.quiet-icon {
+  border-color:rgba(240,196,123,.34);
+  border-radius:4px;
+  color:#f0c47b;
+  background:rgba(130,51,94,.22);
+}
+.profile-summary { border-color:rgba(198,151,119,.4);background:#211d3b; }
+.profile-summary strong { color:#fff0dc; }
+.profile-summary small { color:#b8a9c2; }
+.theme-option { border-color:rgba(198,151,119,.4);background:#211d3b; }
+.theme-option.theme-selected { border-color:#f0c47b;box-shadow:0 0 0 2px rgba(240,196,123,.13); }
+.empty-state { color:#cbbbd1;background:rgba(20,21,43,.94); }
+.empty-state h2 { color:#fff0dc; }
+.empty-state p { color:#bdb0c8; }
+.app-footer { color:#a99bb4;border-color:rgba(219,173,116,.18); }
+
+/* Shared transitions make the handoff from the login screen feel intentional. */
+.main-column {
+  animation:arena-page-arrive .42s cubic-bezier(.2,.72,.24,1) both;
+}
+@keyframes arena-page-arrive {
+  from { opacity:0;transform:translateY(7px); }
+  to { opacity:1;transform:translateY(0); }
+}
+.nav-item,.arena-action-link,.problem-card,.button,.icon-action {
+  transition-duration:.18s;
+}
+@media (prefers-reduced-motion:reduce) {
+  .main-column { animation:none; }
+}
+
+/* Keep the dashboard composition composed as the viewport narrows. */
+@media (max-width:1100px) {
+  .arena-dashboard-top { grid-template-columns:minmax(0,1.35fr) minmax(250px,.8fr); }
+}
+@media (max-width:820px) {
+  .arena-dashboard-top,.arena-section-grid,.arena-bottom-grid { grid-template-columns:minmax(0,1fr); }
+  .arena-welcome .hero-copy { max-width:68%; }
+}
+@media (max-width:600px) {
+  body { background-size:cover,auto 100vh; }
+  .arena-welcome { min-height:300px; }
+  .arena-welcome .hero-copy { max-width:100%;padding:22px 18px; }
+  .arena-welcome .hero-copy h1 { font-size:clamp(34px,9vw,42px); }
+  .arena-progress-card,.arena-featured-section,.arena-quick-actions,.arena-activity-panel,.arena-next-panel { padding:14px; }
+  .arena-quick-actions { grid-template-columns:minmax(0,1fr); }
+  .arena-next-card { grid-template-columns:92px minmax(0,1fr); }
+}
