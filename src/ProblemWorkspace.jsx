@@ -2,11 +2,13 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Editor from "@monaco-editor/react";
+import EditorPreferences from "./EditorPreferences";
+import { registerEditorThemes } from "./editorThemes";
 import { ArrowLeft, CheckCircle2, CircleAlert, Play, Save } from "lucide-react";
 import { decodeWorkspace, encodeWorkspace, editorLanguage, friendlyError, getMyAttempt, getCompilerInfo, pb } from "./backend";
 import { compareWithReference, languageFiles } from "./problemWorkflow";
 
-export default function ProblemWorkspace({ user, theme }) {
+export default function ProblemWorkspace({ user, editorTheme, fontSize, setEditorTheme, setFontSize }) {
   const { id } = useParams();
   const qc = useQueryClient();
   const problem = useQuery({ queryKey: ["problem", id], queryFn: () => pb.collection("problems").getOne(id) });
@@ -71,8 +73,8 @@ export default function ProblemWorkspace({ user, theme }) {
       <aside className="prompt-panel"><div className="panel-heading"><span>Problem brief</span></div><div className="prompt-content">{record.description}</div></aside>
       <section className="editor-column">
         <div className="editor-shell">
-          <div className="editor-shell-toolbar"><strong>{filename}</strong><div className="editor-actions"><button className="button button-secondary button-compact" onClick={()=>save.mutate()} disabled={save.isPending}><Save size={13}/> Save attempt</button><button className="button button-primary button-compact" onClick={()=>submit.mutate()} disabled={submit.isPending}><Play size={13}/>{submit.isPending ? "Checking…" : "Run & check"}</button></div></div>
-          <Editor height="460px" path={filename} language={editorLanguage(language)} theme={theme === "light" ? "light" : "vs-dark"} value={code} onChange={v=>{setCode(v || "");setResult(null);}} options={{automaticLayout:true,minimap:{enabled:false},fontSize:14,lineHeight:24,padding:{top:18},scrollBeyondLastLine:false}}/>
+          <div className="editor-shell-toolbar"><strong>{filename}</strong><div className="editor-actions"><EditorPreferences editorTheme={editorTheme} setEditorTheme={setEditorTheme} fontSize={fontSize} setFontSize={setFontSize} /><button className="button button-secondary button-compact" onClick={()=>save.mutate()} disabled={save.isPending}><Save size={13}/> Save attempt</button><button className="button button-primary button-compact" onClick={()=>submit.mutate()} disabled={submit.isPending}><Play size={13}/>{submit.isPending ? "Checking…" : "Run & check"}</button></div></div>
+          <Editor height="460px" path={filename} language={editorLanguage(language)} theme={editorTheme} beforeMount={registerEditorThemes} value={code} onChange={v=>{setCode(v || "");setResult(null);}} options={{automaticLayout:true,minimap:{enabled:false},fontSize:Number(fontSize) || 16,lineHeight:26,padding:{top:18},scrollBeyondLastLine:false}}/>
         </div>
         {result && <div className={"alert " + (result.passed ? "alert-success" : "alert-error")}>{result.passed ? <CheckCircle2 size={16}/> : <CircleAlert size={16}/>}<div><strong>{result.passed ? "Problem solved!" : "Not solved yet"}</strong><p>{result.reason || "Your output and exit status match the reference."}</p><details><summary>Reference execution</summary><pre>{result.expected.output || "(No output)"}</pre><small>Exit status: {result.expected.status}</small></details><details><summary>Your execution</summary><pre>{result.actual.output || "(No output)"}</pre><small>Exit status: {result.actual.status}</small></details></div></div>}
         {(submit.error || save.error) && <div className="alert alert-error">{friendlyError(submit.error || save.error)}</div>}
