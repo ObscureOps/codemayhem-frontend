@@ -431,7 +431,7 @@ function SectionHeading({ label, title, action }) {
 
 function ProblemCard({ problem, solved, index, featured = false }) {
   return <Link to={"/problems/" + problem.id} className={"problem-card" + (featured ? " arena-problem-card" : "")}>
-    {featured && <div className={"arena-problem-art arena-problem-art-" + index}><span>{languageNames[problem.language] || problem.language || "CODE"}</span></div>}
+    {featured && <div className={"arena-problem-art " + (languageColors[problem.language] || "lang-default")}><span>{languageNames[problem.language] || problem.language || "CODE"}</span></div>}
     <div className="problem-card-top"><span className="problem-number">{String(index + 1).padStart(2, "0")}</span><LanguagePill language={problem.language} />{solved && <span className="solved-tag"><Check size={11} /> Solved</span>}<ArrowUpRight size={16} className="problem-card-arrow" /></div>
     <h3>{problem.title}</h3>
     <p>{(problem.description || "Open this challenge to read its description.").replace(/\s+/g, " ").slice(0, 118)}{problem.description?.length > 118 ? "…" : ""}</p>
