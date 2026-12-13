@@ -296,3 +296,14 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - The default remains unchanged (off), so users who prefer the original vivid appearance keep it.
 - No PocketBase operations, compiler behavior, routes, collections, endpoints, or Source_backend files changed.
 - CI and browser verification are pending.
+
+
+## Playground navigation and Bash starter refinement — 2026-12-13
+
+- Added the CodeMayhem workspace sidebar to the standalone Playground route, with links to Dashboard, Problem Library, Playground, Problem Studio, and Settings when signed in.
+- Added a collapsible sidebar. On wide screens it can reduce to an icon rail; on smaller screens it opens/closes as a drawer.
+- The sidebar toggle fades after 2.8 seconds without pointer/focus activity and reappears when the user moves or interacts with the page.
+- Removed the unnecessary #!/usr/bin/env bash line from the Bash Playground starter; the sample now starts directly with echo.
+- Added a unit assertion to ensure the Bash starter does not begin with a shebang.
+- No compiler API contract, PocketBase schema, backend service, or Source_backend file changed.
+- CI and browser verification are pending.
