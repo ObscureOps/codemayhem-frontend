@@ -364,3 +364,167 @@ button,input,textarea,select { font-family: inherit; }
 @media (prefers-reduced-motion:reduce) {
  *,*::before,*::after { scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important; }
 }
+
+/* Balanced Arena: professional coding product first, classical identity second. */
+:root {
+  --arena-ink: #171a20;
+  --arena-panel: #20242b;
+  --arena-panel-raised: #272b32;
+  --arena-line: rgba(197, 165, 119, .19);
+  --arena-bronze: #c19a65;
+  --arena-parchment: #e8dfd0;
+}
+body {
+  background-color: #171a20;
+  background-image:
+    linear-gradient(180deg, rgba(17, 20, 25, .91), rgba(17, 20, 25, .97)),
+    url("/arena-world.svg");
+  background-attachment: fixed;
+  background-size: cover;
+  background-position: center top;
+}
+.sidebar {
+  background: rgba(24, 27, 33, .97);
+  border-right: 1px solid var(--arena-line);
+  box-shadow: 8px 0 30px rgba(0,0,0,.12);
+}
+.topbar {
+  background: rgba(25, 28, 34, .91);
+  border-bottom: 1px solid var(--arena-line);
+  backdrop-filter: blur(18px);
+}
+.brand-mark {
+  border: 1px solid rgba(193,154,101,.45);
+  border-radius: 9px;
+  box-shadow: none;
+  background: linear-gradient(145deg,#80613b,#493923);
+}
+.brand, .brand-accent { letter-spacing: -.35px; }
+.nav-item {
+  border: 1px solid transparent;
+  border-radius: 9px;
+  box-shadow: none;
+  font-family: "Space Grotesk",sans-serif;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+.nav-item:hover { transform: none; background: rgba(193,154,101,.08); }
+.nav-item-active {
+  color: #f1dfc2;
+  border-color: rgba(193,154,101,.24);
+  background: linear-gradient(90deg,rgba(139,94,49,.22),rgba(139,94,49,.07));
+  box-shadow: inset 2px 0 #c19a65;
+}
+.sidebar-caption,.eyebrow,.micro-label,.environment-chip,
+.metric-card>small,.problem-number,.problem-card-foot,
+.recent-entry-copy small,.dashboard-footnote,.list-meta {
+  letter-spacing: .08em;
+}
+.main-column { background: rgba(20,23,29,.25); }
+.page-container { max-width: 1480px; }
+.hero-panel {
+  min-height: 300px;
+  border: 1px solid rgba(193,154,101,.26);
+  border-radius: 15px;
+  background:
+    linear-gradient(90deg,rgba(20,22,27,.96) 0%,rgba(20,22,27,.84) 46%,rgba(20,22,27,.32) 100%),
+    url("/arena-world.svg") center 47%/cover;
+  box-shadow: 0 18px 46px rgba(0,0,0,.2);
+}
+.hero-panel::before,.hero-panel::after { opacity: .14; }
+.hero-copy h1,.page-intro h1,.workspace-title-row h1,.playground-heading h1 {
+  font-family: "Cormorant Garamond",Georgia,serif;
+  font-weight: 600;
+  letter-spacing: -.025em;
+}
+.hero-copy h1 { font-size: clamp(42px,5vw,62px); }
+.hero-copy p,.page-intro p,.workspace-title-row p,.playground-heading p {
+  max-width: 54ch;
+  font-family: "Space Grotesk",sans-serif;
+  font-size: 14px;
+}
+.hero-button,.button-primary {
+  border-radius: 8px;
+  box-shadow: 0 2px 0 rgba(0,0,0,.24);
+}
+.hero-editor-card {
+  border: 1px solid rgba(213,184,143,.25);
+  border-radius: 12px;
+  box-shadow: 0 18px 42px rgba(0,0,0,.32);
+}
+.metric-grid { gap: 13px; }
+.metric-card,.problem-card,.recent-panel,.filter-toolbar,.settings-card,
+.activity-row,.prompt-panel,.editor-shell,.playground-toolbar,
+.playground-editor-card,.playground-output-card {
+  border: 1px solid var(--arena-line);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.13);
+  background: rgba(31,35,42,.94);
+}
+.metric-card { min-height: 122px; padding: 17px; }
+.metric-icon,.recent-entry-icon,.quiet-icon,.activity-icon,.settings-icon {
+  border-radius: 9px;
+}
+.metric-copy strong { font-family: "Cormorant Garamond",Georgia,serif; }
+.section-heading h2,.settings-section-heading h2,.empty-state h2 {
+  font-family: "Cormorant Garamond",Georgia,serif;
+  font-weight: 600;
+}
+.section-heading { margin-bottom: 16px; }
+.featured-grid,.problem-library-grid { gap: 13px; }
+.problem-card {
+  min-height: 185px;
+  padding: 18px;
+  background: linear-gradient(145deg,rgba(39,43,50,.97),rgba(30,34,40,.97));
+}
+.problem-card:hover,.activity-row:hover {
+  transform: translateY(-2px);
+  border-color: rgba(193,154,101,.55);
+  background: #2b2d32;
+  box-shadow: 0 12px 28px rgba(0,0,0,.2);
+}
+.problem-card h3 { font-family: "Space Grotesk",sans-serif; font-size: 16px; }
+.problem-card p,.recent-entry-copy strong,.activity-copy strong {
+  font-family: "Space Grotesk",sans-serif;
+  font-size: 13px;
+}
+.recent-entry { min-height: 66px; }
+.filter-toolbar { padding: 12px; }
+.filter-tabs { border-radius: 8px; }
+.filter-tabs button { border-radius: 6px; }
+.filter-tabs button.filter-active { box-shadow: none; }
+.field-control,.filter-select select,.playground-language-control select {
+  border-radius: 8px;
+}
+.button,.icon-action,.topbar-avatar,.account-menu-trigger { border-radius: 8px; }
+.dialog-content,.menu-content { border-radius: 12px; }
+.workspace-title-row h1,.playground-heading h1 { font-size: clamp(34px,4vw,48px); }
+.editor-shell,.playground-editor-card,.playground-output-card { overflow: hidden; }
+.app-footer { border-color: var(--arena-line); }
+.dashboard-footnote { background: transparent; }
+
+/* Parchment mode remains a calm, readable product theme. */
+:root[data-theme="light"] body {
+  background-image: linear-gradient(180deg,rgba(239,233,223,.94),rgba(239,233,223,.98)),url("/arena-world.svg");
+}
+:root[data-theme="light"] .sidebar,:root[data-theme="light"] .topbar {
+  background: rgba(245,239,229,.97);
+  border-color: rgba(108,83,51,.17);
+}
+:root[data-theme="light"] .nav-item-active {
+  color: #684b2d;
+  background: rgba(160,117,64,.1);
+  box-shadow: inset 2px 0 #9d7444;
+}
+:root[data-theme="light"] .metric-card,:root[data-theme="light"] .problem-card,
+:root[data-theme="light"] .recent-panel,:root[data-theme="light"] .filter-toolbar,
+:root[data-theme="light"] .settings-card,:root[data-theme="light"] .activity-row {
+  border-color: rgba(108,83,51,.18);
+  border-radius: 12px;
+  box-shadow: 0 7px 20px rgba(65,48,28,.06);
+}
+@media (max-width:700px) {
+  .hero-panel { min-height: 270px; border-radius: 12px; }
+  .hero-visual { opacity: .2; }
+  .metric-card { border-radius: 10px; }
+}
