@@ -5,6 +5,7 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import "./styles.css";
 import "./abyssal.css";
+import "./arena.css";
 
 const queryClient = new QueryClient({
   defaultOptions: {
