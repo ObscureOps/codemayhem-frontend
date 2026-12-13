@@ -3,7 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   Check, CheckCircle2, CircleAlert, Copy, FileCode2,
-  FilePlus2, Play, Terminal, X
+  FilePlus2, Pencil, Play, Terminal, Trash2, X
 } from "lucide-react";
 import Editor from "@monaco-editor/react";
 import EditorPreferences from "./EditorPreferences";
@@ -33,6 +33,12 @@ export default function Playground({ editorTheme, fontSize, setEditorTheme, setF
   const [notice, setNotice] = useState(null);
   const [addOpen, setAddOpen] = useState(false);
   const [newFileName, setNewFileName] = useState("");
+  const [renameOpen, setRenameOpen] = useState(false);
+  const [renameValue, setRenameValue] = useState("");
+  const [fontFamily, setFontFamily] = useState(() => {
+    try { return localStorage.getItem("codemayhem-playground-font-family") || "JetBrains Mono"; }
+    catch { return "JetBrains Mono"; }
+  });
   const [copied, setCopied] = useState(false);
   const [workspaceReady, setWorkspaceReady] = useState(false);
 
@@ -73,6 +79,11 @@ export default function Playground({ editorTheme, fontSize, setEditorTheme, setF
     } catch { /* editor remains usable if storage is unavailable */ }
   }, [language, files, stdin, isSqlite, workspaceReady]);
 
+  useEffect(() => {
+    try { localStorage.setItem("codemayhem-playground-font-family", fontFamily); }
+    catch { /* font choice remains active for this session */ }
+  }, [fontFamily]);
+
   const runner = useMutation({
     mutationFn: () => {
       const payload = compilerPayload(language, files, stdin);
@@ -104,6 +115,48 @@ export default function Playground({ editorTheme, fontSize, setEditorTheme, setF
     setNewFileName("");
     setAddOpen(false);
     setNotice(null);
+  }
+
+  function startRename(fileName) {
+    setRenameValue(fileName);
+    setRenameOpen(true);
+  }
+
+  function renameFile(event) {
+    event.preventDefault();
+    const nextName = renameValue.trim();
+    if (!isAllowedFilename(nextName, allowedFiles)) {
+      setNotice({ type: "error", text: "That filename does not match any filename pattern allowed by the compiler." });
+      return;
+    }
+    if (nextName !== activeFile && Object.prototype.hasOwnProperty.call(files, nextName)) {
+      setNotice({ type: "error", text: "A file with that name already exists in this workspace." });
+      return;
+    }
+    if (nextName === activeFile) {
+      setRenameOpen(false);
+      return;
+    }
+    setFiles((current) => {
+      const updated = {};
+      for (const [name, source] of Object.entries(current)) updated[name === activeFile ? nextName : name] = source;
+      return updated;
+    });
+    setActiveFile(nextName);
+    setRenameOpen(false);
+    setNotice({ type: "success", text: "File renamed." });
+  }
+
+  function deleteFile(fileName) {
+    if (Object.keys(files).length <= 1) {
+      setNotice({ type: "error", text: "Keep at least one source file in the workspace." });
+      return;
+    }
+    if (!window.confirm("Delete " + fileName + " from this workspace?")) return;
+    const remaining = Object.keys(files).filter((name) => name !== fileName);
+    setFiles((current) => Object.fromEntries(Object.entries(current).filter(([name]) => name !== fileName)));
+    if (activeFile === fileName) setActiveFile(remaining[0]);
+    setNotice({ type: "success", text: fileName + " deleted from the workspace." });
   }
 
   function saveWorkspace() {
@@ -175,7 +228,7 @@ export default function Playground({ editorTheme, fontSize, setEditorTheme, setF
       <div className="editor-shell-toolbar">
         <div className="editor-shell-label"><span className="connected-dot" /><strong>Source files</strong><span className="editor-subtitle">Independent workspace</span></div>
         <div className="editor-actions">
-          <EditorPreferences editorTheme={editorTheme} setEditorTheme={setEditorTheme} fontSize={fontSize} setFontSize={setFontSize} />
+          <EditorPreferences editorTheme={editorTheme} setEditorTheme={setEditorTheme} fontSize={fontSize} setFontSize={setFontSize} fontFamily={fontFamily} setFontFamily={setFontFamily} />
           {!isSqlite && allowedFiles.length > 0 && <Dialog.Root open={addOpen} onOpenChange={setAddOpen}>
             <Dialog.Trigger asChild><button className="button button-secondary button-compact"><FilePlus2 size={13} /> Add file</button></Dialog.Trigger>
             <Dialog.Portal>
@@ -199,6 +252,29 @@ export default function Playground({ editorTheme, fontSize, setEditorTheme, setF
         </div>
         <span className="editor-language">{languageNames[language] || language}</span>
       </div>
+      <div className="playground-file-operations">
+        {Object.keys(files).map((fileName) => <div className={"playground-file-item" + (activeFile === fileName ? " is-active" : "")} key={fileName}>
+          <button className="file-tab" onClick={() => setActiveFile(fileName)} title={"Open " + fileName}><FileCode2 size={14} />{fileName}</button>
+          {activeFile === fileName && <span className="file-item-actions">
+            <button className="icon-action" onClick={() => startRename(fileName)} title="Rename file" aria-label={"Rename " + fileName}><Pencil size={14} /></button>
+            <button className="icon-action" onClick={() => deleteFile(fileName)} title="Delete file" aria-label={"Delete " + fileName} disabled={Object.keys(files).length <= 1}><Trash2 size={14} /></button>
+          </span>}
+        </div>)}
+      </div>
+      <Dialog.Root open={renameOpen} onOpenChange={setRenameOpen}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="dialog-overlay" />
+          <Dialog.Content className="dialog-content">
+            <div className="dialog-header"><div><span className="eyebrow">PLAYGROUND FILES</span><Dialog.Title>Rename source file</Dialog.Title><Dialog.Description>Use a filename supported by the selected compiler.</Dialog.Description></div><Dialog.Close asChild><button className="icon-action" aria-label="Close"><X size={17} /></button></Dialog.Close></div>
+            <form className="add-file-form" onSubmit={renameFile}>
+              <label htmlFor="playground-rename-filename">New filename</label>
+              <input id="playground-rename-filename" autoFocus value={renameValue} onChange={(event) => setRenameValue(event.target.value)} />
+              <div className="allowed-patterns"><span>Allowed patterns</span>{allowedFiles.map((pattern) => <code key={pattern}>{pattern}</code>)}</div>
+              <div className="add-file-actions"><button type="button" className="button button-secondary" onClick={() => setRenameOpen(false)}>Cancel</button><button type="submit" className="button button-primary" disabled={!renameValue.trim()}>Save name</button></div>
+            </form>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
       <div className="monaco-host playground-monaco">
         <Editor
           height="min(58vh, 620px)"
@@ -210,7 +286,8 @@ export default function Playground({ editorTheme, fontSize, setEditorTheme, setF
           onChange={(value) => setFiles((current) => ({ ...current, [activeFile]: value || "" }))}
           options={{
             automaticLayout: true, minimap: { enabled: true }, fontSize: Number(fontSize) || 16, lineHeight: 26,
-            fontFamily: "'JetBrains Mono', 'SFMono-Regular', Consolas, monospace",
+            fontFamily: "'" + fontFamily + "', 'SFMono-Regular', Consolas, monospace",
+            fontLigatures: fontFamily === "JetBrains Mono" || fontFamily === "Fira Code",
             padding: { top: 20, bottom: 20 }, scrollBeyondLastLine: false,
             tabSize: 2, wordWrap: "on", roundedSelection: false,
             renderLineHighlight: "all", overviewRulerBorder: false,
@@ -233,7 +310,6 @@ export default function Playground({ editorTheme, fontSize, setEditorTheme, setF
     </section>
 
     {notice && <div className={"toast-inline " + (notice.type === "success" ? "toast-success" : "toast-error")}>{notice.type === "success" ? <CheckCircle2 size={15} /> : <CircleAlert size={15} />}{notice.text}</div>}
-    <div className="contract-note"><CircleAlert size={14} /><span>This Playground calls only the compiler languages and execution API advertised by the backend. Workspaces stay in this browser; no problem, attempt, or solved records are created.</span></div>
   </div>;
 }
 
