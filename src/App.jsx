@@ -10,7 +10,7 @@ import {
   Activity, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check,
   CheckCircle2, ChevronDown, CircleAlert, Code2, FileCode2,
   LayoutDashboard, LogOut, Menu, MoreHorizontal, Hammer, Trophy,
-  Search, Settings2, SlidersHorizontal, Sparkles, Terminal,
+  Search, Settings2, SlidersHorizontal, Sparkles, Terminal, Eye,
   UserRound, X
 } from "lucide-react";
 import {
@@ -49,6 +49,12 @@ export default function App() {
   })()));
   const [theme, setTheme] = useState(() => editorThemeBase(editorTheme));
   const [fontSize, setFontSizeState] = useState(() => Number(pb.authStore.record?.fontSize) || 16);
+  const [eyeComfort, setEyeComfortState] = useState(() => {
+    try {
+      const saved = localStorage.getItem("codemayhem-eye-comfort");
+      return saved === null ? 0 : Math.min(30, Math.max(0, Number(saved) || 0));
+    } catch { return 0; }
+  });
 
   useEffect(() => pb.authStore.onChange((_token, record) => {
     setUser(record || null);
@@ -101,7 +107,7 @@ export default function App() {
         pb.collection("users").update(user.id, { fontSize: size }).then(setUser).catch(() => {});
       }
     },
-  }), [theme, editorTheme, fontSize, user]);
+  }), [theme, editorTheme, fontSize, eyeComfort, user]);
 
   return (
     <AuthContext.Provider value={auth}>
@@ -541,7 +547,7 @@ const settingsSchema = z.object({
 
 function SettingsPage() {
   const { user, refreshUser } = useAuth();
-  const { editorTheme, setEditorTheme } = useTheme();
+  const { editorTheme, setEditorTheme, eyeComfort, setEyeComfort } = useTheme();
   const [status, setStatus] = useState(null);
   const [saving, setSaving] = useState(false);
   const avatar = avatarUrl(user);
@@ -587,6 +593,15 @@ function SettingsPage() {
       <section className="settings-card">
         <div className="settings-section-heading"><span className="settings-icon"><Code2 size={17} /></span><div><h2>Editor appearance</h2><p>Choose a code palette for the dark arena workspace.</p></div></div>
         <label className="field-label">Editor color scheme<select className="field-control" value={editorTheme} onChange={(event) => changeTheme(event.target.value)}>{editorThemes.map((scheme) => <option value={scheme.id} key={scheme.id}>{scheme.label}</option>)}</select></label>
+        <div className="eye-comfort-setting">
+          <div className="eye-comfort-heading">
+            <span className="settings-icon"><Eye size={17} /></span>
+            <div><strong>Eye comfort</strong><p>Lower the overall screen intensity without changing your colors or theme.</p></div>
+            <output htmlFor="eye-comfort-level">{eyeComfort === 0 ? "Off" : eyeComfort + "%"}</output>
+          </div>
+          <input id="eye-comfort-level" className="eye-comfort-slider" type="range" min="0" max="30" step="5" value={eyeComfort} onChange={(event) => setEyeComfort(event.target.value)} aria-label="Eye comfort dimming" />
+          <div className="eye-comfort-scale"><span>Original brightness</span><span>Gentle dimming</span><span>Maximum</span></div>
+        </div>
         
       </section>
       <div className="settings-actions">{status && <div className={"toast-inline " + (status.type === "success" ? "toast-success" : "toast-error")}>{status.type === "success" ? <CheckCircle2 size={15} /> : <CircleAlert size={15} />}{status.text}</div>}<button className="button button-primary" type="submit" disabled={saving}>{saving ? "Saving…" : "Save profile changes"} <ArrowRight size={14} /></button></div>
