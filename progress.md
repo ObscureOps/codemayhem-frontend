@@ -201,3 +201,13 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - Allows the page to scroll naturally when the available viewport height is short instead of compressing or clipping the login content.
 - Presentation-only CSS. The existing Brand component, Google OAuth handler, PocketBase integration, routes, compiler behavior, and all Source_backend files remain unchanged.
 - CI and local browser review at the target widths remain pending.
+
+
+## Authenticated UI visual unification — 2026-12-13
+
+- Carried the neon sunset login palette into the authenticated application: midnight indigo and violet-black surfaces, restrained magenta/oxblood accents, warm gold highlights, and matching readable body/display/technical typography.
+- Restyled the application shell, sidebar, top bar, dashboard panels, problem cards, progress components, filters, settings, dialogs, editor surfaces, buttons, and activity states using the shared visual language.
+- Kept the pixel-art Colosseum as the authenticated workspace atmosphere; the full-bleed gladiator login artwork remains exclusive to the login screen so the main app stays readable and task-focused.
+- Added a subtle authenticated-shell entrance transition to soften the login-to-dashboard handoff; respects reduced-motion preferences.
+- Presentation-only changes. No React behavior, navigation, PocketBase operations, compiler requests, editor behavior, data fields, or Source_backend files changed.
+- Verification pending: run lint, tests, production build, and inspect dashboard plus key workspace routes at desktop, tablet, and mobile widths.
