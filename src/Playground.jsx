@@ -56,6 +56,8 @@ export default function Playground({ editorTheme, fontSize, setEditorTheme, setF
     let saved = null;
     try { saved = localStorage.getItem("codemayhem-playground-" + language); } catch { /* optional browser storage */ }
     const workspace = decodeWorkspace(saved, initialName, starterCode(language));
+    const hasSavedCode = Object.values(workspace.files).some((source) => source.trim().length > 0);
+    if (!hasSavedCode && !workspace.input.trim()) workspace.files[initialName] = starterCode(language);
     const nextFiles = { ...workspace.files };
     if (isSqlite && !nextFiles["query.sql"]) nextFiles["query.sql"] = workspace.input || "";
     setFiles(nextFiles);
@@ -163,7 +165,7 @@ export default function Playground({ editorTheme, fontSize, setEditorTheme, setF
       </div>
       <div className="playground-toolchain"><span className="connected-dot" /><span>{Object.keys(languageInfo?.toolchain || {}).length} toolchain component(s) advertised</span></div>
       <div className="playground-toolbar-actions">
-        <button className="button button-secondary button-compact" onClick={resetWorkspace}><X size={13} /> Clear</button>
+        <button className="button button-secondary button-compact" onClick={resetWorkspace}><X size={13} /> Reset example</button>
         <button className="button button-secondary button-compact" onClick={saveWorkspace}><Check size={13} /> Save locally <kbd>⌘ S</kbd></button>
         <button className="button button-primary button-compact" onClick={() => runner.mutate()} disabled={!workspaceReady || runner.isPending}><Play size={13} fill="currentColor" />{runner.isPending ? "Running…" : "Run code"}<kbd>⌘ ↵</kbd></button>
       </div>
