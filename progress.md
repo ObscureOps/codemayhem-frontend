@@ -181,3 +181,12 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - Kept the existing React login layout, CodeMayhem logo, Google OAuth handler, PocketBase integration, and all backend contracts unchanged.
 - No new features, routes, collections, endpoints, or backend changes.
 - Visual verification remains pending in the user's local browser.\n\n## Login brand lockup refinement — 2026-12-13\n\n- Updated the login header wordmark from classical serif lettering to a bold geometric arcade-style treatment that better matches the neon pixel-art background.\n- Added a restrained warm-gold and coral accent, subtle layered shadow, and glow to the existing temple-and-laurel mark.\n- Reused the existing BrandMark component; no replacement logo asset or duplicate branding was introduced.\n- Changes are limited to login presentation. Google OAuth, PocketBase behavior, routes, data contracts, and Source_backend/ remain unchanged.\n- Local browser review is still required to confirm the final appearance at desktop and mobile sizes.\n
+
+## Login background framing refinement — 2026-12-13
+
+- Adjusted wide-desktop framing to show the complete 16:9 gladiator illustration at its natural proportions instead of enlarging it until the top and bottom are cropped.
+- Used a second cover layer of the same artwork behind the full-fit image to fill the small side gutters on ultrawide screens without stretching the foreground art or introducing letterbox bars.
+- Kept tablet and mobile on a responsive cover crop, biased toward the gladiator so the subject remains visible while the login content stays readable.
+- Changed the login background attachment to scroll for more predictable viewport sizing.
+- Presentation-only CSS change. No React behavior, PocketBase OAuth, compiler integration, backend contract, or `Source_backend/` file was changed.
+- Local browser review is still needed at desktop, tablet, and mobile breakpoints; no CI or visual test is claimed for this change.
