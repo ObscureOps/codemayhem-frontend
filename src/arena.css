@@ -656,15 +656,43 @@ body {
   background:#1c2542; box-shadow:inset 0 0 0 1px rgba(240,196,133,.1),3px 4px 0 rgba(0,0,0,.28);
 }
 .arena-problem-art {
-  position:relative; height:104px; margin:0 -12px 10px;
-  border-bottom:3px solid #78584f;
-  background-image:linear-gradient(0deg,rgba(19,25,48,.25),rgba(19,25,48,.02)),url("/arena-pixel-world.svg");
+  --art-wash:rgba(31,22,43,.12);
+  --art-accent:#e9bd78;
+  --art-mark:"</>";
+  position:relative; isolation:isolate; overflow:hidden;
+  height:104px; margin:0 -12px 10px;
+  border-bottom:3px solid var(--art-accent);
+  background-image:linear-gradient(115deg,var(--art-wash),rgba(18,13,35,.08)),url("/arena-pixel-world.svg");
   background-size:cover; background-position:center 46%;
   image-rendering:pixelated;
+  transition:background-position .35s ease,filter .35s ease;
 }
-.arena-problem-art-1 { background-position:65% 35%; filter:saturate(.86); }
-.arena-problem-art-2 { background-position:35% 60%; filter:hue-rotate(9deg); }
-.arena-problem-art span { position:absolute; top:8px; left:9px; padding:4px 7px; border:2px solid #7890b4; color:#f0dfc7; background:#263a61; font:700 10px "IBM Plex Mono",monospace; }
+.arena-problem-art::after {
+  content:var(--art-mark);
+  position:absolute; right:13px; bottom:-17px; z-index:-0;
+  color:var(--art-accent); opacity:.72;
+  font:900 62px/.95 "IBM Plex Mono",monospace;
+  letter-spacing:-.12em; text-shadow:3px 3px 0 rgba(25,10,31,.8);
+  pointer-events:none;
+}
+.arena-problem-art span {
+  position:absolute; top:8px; left:9px; z-index:1;
+  padding:4px 7px; border:2px solid var(--art-accent);
+  color:#fff0d9; background:rgba(24,16,39,.88);
+  font:700 10px "IBM Plex Mono",monospace;
+  box-shadow:2px 2px 0 rgba(0,0,0,.35);
+}
+/* Every language keeps the same pixel-Colosseum world, but gets its own
+   arena lighting, crop, and code sigil for a recognizable card identity. */
+.arena-problem-art.lang-bash { --art-wash:rgba(214,105,39,.34); --art-accent:#ffb45f; --art-mark:">_"; background-position:18% 48%; }
+.arena-problem-art.lang-c { --art-wash:rgba(46,91,145,.34); --art-accent:#a8c5e9; --art-mark:"C"; background-position:48% 42%; }
+.arena-problem-art.lang-cpp { --art-wash:rgba(148,42,65,.38); --art-accent:#ff9b91; --art-mark:"C++"; background-position:72% 38%; }
+.arena-problem-art.lang-js { --art-wash:rgba(218,151,39,.36); --art-accent:#ffd36c; --art-mark:"JS"; background-position:88% 52%; }
+.arena-problem-art.lang-php { --art-wash:rgba(105,83,165,.4); --art-accent:#c8b7ff; --art-mark:"php"; background-position:32% 58%; }
+.arena-problem-art.lang-python { --art-wash:rgba(40,133,133,.38); --art-accent:#8de0c7; --art-mark:"Py"; background-position:58% 62%; }
+.arena-problem-art.lang-sqlite { --art-wash:rgba(105,139,77,.4); --art-accent:#c3df91; --art-mark:"▤"; background-position:100% 45%; }
+.arena-problem-art:hover { filter:saturate(1.12) brightness(1.08); }
+.arena-problem-card .problem-card-top { order:0; }
 .arena-problem-card .problem-card-top { order:0; }
 .arena-problem-card h3 { color:#f1c67f; font:700 20px "Cormorant Garamond",serif; }
 .arena-problem-card p { color:#d1c4bd; font:14px/1.3 "Cormorant Garamond",serif; }
