@@ -6,6 +6,8 @@ import {
   FilePlus2, Play, Terminal, X
 } from "lucide-react";
 import Editor from "@monaco-editor/react";
+import EditorPreferences from "./EditorPreferences";
+import { registerEditorThemes } from "./editorThemes";
 import {
   compilerPayload, decodeWorkspace, defaultFileName, editorLanguage,
   encodeWorkspace, friendlyError, getCompilerInfo, runCompiler
@@ -16,7 +18,7 @@ const languageNames = {
   php: "PHP", python: "Python", sqlite: "SQLite"
 };
 
-export default function Playground({ user, theme }) {
+export default function Playground({ editorTheme, fontSize, setEditorTheme, setFontSize }) {
   const compiler = useQuery({
     queryKey: ["compiler-info"],
     queryFn: getCompilerInfo,
@@ -29,14 +31,14 @@ export default function Playground({ user, theme }) {
   const [runResult, setRunResult] = useState(null);
   const [notice, setNotice] = useState(null);
   const [addOpen, setAddOpen] = useState(false);
+  const [newFileName, setNewFileName] = useState("");
   const [copied, setCopied] = useState(false);
   const [workspaceReady, setWorkspaceReady] = useState(false);
 
   const languageInfo = compiler.data?.[language];
   const isSqlite = language === "sqlite";
   const allowedFiles = languageInfo?.allowedFiles || [];
-  const addableFiles = allowedFiles.map((pattern) => pattern.replace("*", "helper"))
-    .filter((fileName) => !Object.prototype.hasOwnProperty.call(files, fileName));
+
 
   useEffect(() => {
     if (!compiler.data || language) return;
@@ -52,7 +54,7 @@ export default function Playground({ user, theme }) {
     const initialName = defaultFileName(language, allowedFiles);
     let saved = null;
     try { saved = localStorage.getItem("codemayhem-playground-" + language); } catch { /* optional browser storage */ }
-    const workspace = decodeWorkspace(saved, initialName, "");
+    const workspace = decodeWorkspace(saved, initialName, starterCode(language));
     const nextFiles = { ...workspace.files };
     if (isSqlite && !nextFiles["query.sql"]) nextFiles["query.sql"] = workspace.input || "";
     setFiles(nextFiles);
@@ -83,10 +85,22 @@ export default function Playground({ user, theme }) {
     setLanguage(nextLanguage);
   }
 
-  function addFile(fileName) {
+  function addFile(event) {
+    event.preventDefault();
+    const fileName = newFileName.trim();
+    if (!isAllowedFilename(fileName, allowedFiles)) {
+      setNotice({ type: "error", text: "That filename does not match any filename pattern allowed by the compiler." });
+      return;
+    }
+    if (Object.prototype.hasOwnProperty.call(files, fileName)) {
+      setNotice({ type: "error", text: "A file with that name already exists in this workspace." });
+      return;
+    }
     setFiles((current) => ({ ...current, [fileName]: "" }));
     setActiveFile(fileName);
+    setNewFileName("");
     setAddOpen(false);
+    setNotice(null);
   }
 
   function saveWorkspace() {
@@ -111,7 +125,7 @@ export default function Playground({ user, theme }) {
 
   function resetWorkspace() {
     const initialName = defaultFileName(language, allowedFiles);
-    setFiles({ [initialName]: "" });
+    setFiles({ [initialName]: starterCode(language) });
     setActiveFile(initialName);
     setStdin("");
     setRunResult(null);
@@ -158,13 +172,19 @@ export default function Playground({ user, theme }) {
       <div className="editor-shell-toolbar">
         <div className="editor-shell-label"><span className="connected-dot" /><strong>Source files</strong><span className="editor-subtitle">Independent workspace</span></div>
         <div className="editor-actions">
-          {addableFiles.length > 0 && <Dialog.Root open={addOpen} onOpenChange={setAddOpen}>
+          <EditorPreferences editorTheme={editorTheme} setEditorTheme={setEditorTheme} fontSize={fontSize} setFontSize={setFontSize} />
+          {!isSqlite && allowedFiles.length > 0 && <Dialog.Root open={addOpen} onOpenChange={setAddOpen}>
             <Dialog.Trigger asChild><button className="button button-secondary button-compact"><FilePlus2 size={13} /> Add file</button></Dialog.Trigger>
             <Dialog.Portal>
               <Dialog.Overlay className="dialog-overlay" />
               <Dialog.Content className="dialog-content">
-                <div className="dialog-header"><div><span className="eyebrow">PLAYGROUND FILES</span><Dialog.Title>Add a source file</Dialog.Title><Dialog.Description>Choose a filename permitted by the compiler catalog.</Dialog.Description></div><Dialog.Close asChild><button className="icon-action" aria-label="Close"><X size={17} /></button></Dialog.Close></div>
-                <div className="file-options">{addableFiles.map((fileName) => <button key={fileName} onClick={() => addFile(fileName)}><FileCode2 size={15} /><span>{fileName}</span><ArrowRight size={14} /></button>)}</div>
+                <div className="dialog-header"><div><span className="eyebrow">PLAYGROUND FILES</span><Dialog.Title>Add a source file</Dialog.Title><Dialog.Description>Enter any filename that matches the compiler's allowed patterns.</Dialog.Description></div><Dialog.Close asChild><button className="icon-action" aria-label="Close"><X size={17} /></button></Dialog.Close></div>
+                <form className="add-file-form" onSubmit={addFile}>
+                  <label htmlFor="playground-new-filename">Filename</label>
+                  <input id="playground-new-filename" autoFocus value={newFileName} onChange={(event) => setNewFileName(event.target.value)} placeholder="Enter a filename and extension" />
+                  <div className="allowed-patterns"><span>Allowed patterns</span>{allowedFiles.map((pattern) => <code key={pattern}>{pattern}</code>)}</div>
+                  <div className="add-file-actions"><button type="button" className="button button-secondary" onClick={() => setAddOpen(false)}>Cancel</button><button type="submit" className="button button-primary" disabled={!newFileName.trim()}>Create file</button></div>
+                </form>
               </Dialog.Content>
             </Dialog.Portal>
           </Dialog.Root>}
@@ -179,13 +199,14 @@ export default function Playground({ user, theme }) {
       <div className="monaco-host playground-monaco">
         <Editor
           height="min(58vh, 620px)"
+          beforeMount={registerEditorThemes}
           path={activeFile}
           language={editorLanguage(language)}
-          theme={theme === "light" ? "light" : "vs-dark"}
+          theme={editorTheme}
           value={files[activeFile] || ""}
           onChange={(value) => setFiles((current) => ({ ...current, [activeFile]: value || "" }))}
           options={{
-            automaticLayout: true, minimap: { enabled: true }, fontSize: Number(user?.fontSize) || 14, lineHeight: 24,
+            automaticLayout: true, minimap: { enabled: true }, fontSize: Number(fontSize) || 16, lineHeight: 24,
             fontFamily: "'JetBrains Mono', 'SFMono-Regular', Consolas, monospace",
             padding: { top: 20, bottom: 20 }, scrollBeyondLastLine: false,
             tabSize: 2, wordWrap: "on", roundedSelection: false,
@@ -222,4 +243,24 @@ function PlaygroundIntro() {
     </div>
     <div className="playground-heading-meta"><span className="connected-dot" /> Compiler catalog integration</div>
   </div>;
+}
+
+function starterCode(language) {
+  return ({
+    bash: '#!/usr/bin/env bash\necho "Hello, world!"\n',
+    c: '#include <stdio.h>\n\nint main(void) {\n    printf("Hello, world!\\n");\n    return 0;\n}\n',
+    cpp: '#include <iostream>\n\nint main() {\n    std::cout << "Hello, world!" << std::endl;\n    return 0;\n}\n',
+    js: 'console.log("Hello, world!");\n',
+    php: '<?php\necho "Hello, world!" . PHP_EOL;\n',
+    python: 'print("Hello, world!")\n',
+    sqlite: "SELECT 'Hello, world!' AS message;\\n"
+  })[language] || "";
+}
+
+function isAllowedFilename(fileName, patterns) {
+  if (!fileName || fileName.startsWith("/") || fileName.includes("\\\\") || fileName.split("/").some((part) => !part || part === "." || part === "..")) return false;
+  return patterns.some((pattern) => {
+    const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, "\\\\$&").replace(/\\*/g, "[^/]+");
+    return new RegExp("^" + escaped + "$").test(fileName);
+  });
 }
