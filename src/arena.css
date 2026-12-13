@@ -735,3 +735,159 @@ body {
   .arena-next-art { min-height:145px; }
   .page-container { padding:17px 12px 28px; }
 }
+
+
+/* Login reference: a gladiator entering a living Colosseum.
+   This is deliberately a presentation-only layer; the only auth action remains
+   the existing PocketBase Google OAuth flow. */
+.login-arena-screen {
+  isolation:isolate;
+  min-height:100svh;
+  padding:22px clamp(24px,4vw,64px) 18px;
+  color:#f1dfc4;
+  background:#241c22 url("/gladiator-arena.svg") center center / cover no-repeat fixed;
+}
+.login-arena-screen::before {
+  z-index:-1;
+  opacity:1;
+  background:
+    linear-gradient(90deg,rgba(20,13,18,.2) 0%,rgba(22,15,20,.08) 25%,rgba(27,18,20,.36) 52%,rgba(18,13,17,.68) 100%),
+    linear-gradient(180deg,rgba(16,13,19,.28),transparent 24%,transparent 70%,rgba(15,13,18,.68));
+  mask-image:none;
+}
+.login-arena-screen .login-ambient { display:none; }
+.login-arena-header { min-height:52px; }
+.login-arena-header .brand {
+  gap:13px;color:#f0c17b;font:700 24px "Cormorant Garamond",Georgia,serif;
+  letter-spacing:0;text-transform:none;
+  text-shadow:0 2px 8px rgba(0,0,0,.65);
+}
+.login-arena-header .brand-mark {
+  width:54px;height:54px;border:0;border-radius:0;
+  color:#e8b76d;background:transparent;box-shadow:none;
+}
+.login-arena-header .brand-temple-mark svg { width:100%;height:100%; }
+.login-arena-header .brand-accent { color:#f0c17b; }
+.login-arena-header .service-note {
+  color:#e2bd82;font:600 10px "Cinzel",serif;letter-spacing:2.5px;
+  text-shadow:0 2px 6px #1b1114;
+}
+.login-arena-header .service-pulse { display:none; }
+.login-arena-layout {
+  width:min(1450px,100%);grid-template-columns:minmax(0,1fr) 430px;
+  gap:clamp(35px,5vw,85px);margin:0 auto;align-items:center;
+}
+.login-arena-story {
+  width:min(530px,100%);margin-left:clamp(250px,30vw,470px);
+  padding:22px 0 28px;text-shadow:0 2px 8px rgba(0,0,0,.65);
+}
+.login-arena-story .overline {
+  color:#e8b66f;font:700 13px "Cinzel",serif;letter-spacing:2.4px;
+}
+.login-arena-story .overline-mark { width:26px;background:#bd493f; }
+.login-arena-story h1 {
+  margin:17px 0 16px;color:#f3e1c7;
+  font:700 clamp(44px,4vw,66px)/.99 "Cormorant Garamond",Georgia,serif;
+  letter-spacing:-1.5px;text-shadow:0 4px 12px rgba(0,0,0,.68);
+}
+.login-arena-story h1 em { color:#edbd73;font-style:normal; }
+.login-arena-story .login-description {
+  max-width:510px;color:#f0ddc2;font:italic 17px/1.55 "Cormorant Garamond",Georgia,serif;
+}
+.login-arena-story .login-proof { display:none; }
+.login-laurel-divider {
+  display:flex;align-items:center;gap:16px;width:min(390px,100%);
+  margin:22px 0 0;color:#e7b96f;text-align:center;
+}
+.login-laurel-divider::before,.login-laurel-divider::after {
+  content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#d6a25d);
+}
+.login-laurel-divider::after { background:linear-gradient(90deg,#d6a25d,transparent); }
+.login-laurel-divider span {
+  display:grid;place-items:center;width:42px;height:42px;border:1px solid rgba(229,185,111,.55);
+  border-radius:50%;font-size:25px;text-shadow:0 2px 8px #171016;
+}
+.login-arena-card {
+  width:100%;padding:28px 30px 22px;
+  border:2px solid #9a7045;border-radius:4px;
+  background:linear-gradient(145deg,rgba(31,22,22,.97),rgba(22,17,20,.98));
+  box-shadow:inset 0 0 0 2px rgba(238,190,122,.12),0 10px 0 rgba(0,0,0,.24),0 28px 90px rgba(0,0,0,.55);
+  backdrop-filter:blur(10px);
+}
+.login-arena-card::before,.login-arena-card::after {
+  position:absolute;content:"";width:18px;height:18px;border-color:#d6a35f;
+}
+.login-arena-card { position:relative; }
+.login-arena-card::before { top:5px;left:5px;border-top:1px solid;border-left:1px solid; }
+.login-arena-card::after { right:5px;bottom:5px;border-right:1px solid;border-bottom:1px solid; }
+.login-arena-card-heading {
+  display:flex;align-items:center;gap:12px;margin:-2px 0 26px;padding-bottom:15px;
+  border-bottom:1px solid rgba(210,164,101,.28);
+  color:#d9b77f;font:700 10px "Cinzel",serif;letter-spacing:2px;
+}
+.login-arena-crest {
+  display:grid;place-items:center;width:42px;height:42px;border:2px solid #bd8a4d;
+  border-radius:50%;color:#2a1c19;background:radial-gradient(circle at 35% 25%,#f1d08e,#b57c3d 72%);
+  box-shadow:inset 0 0 0 3px rgba(57,34,23,.3);
+}
+.login-arena-card h2 {
+  margin:0 0 4px;color:#f1dfc6;
+  font:700 31px "Cormorant Garamond",Georgia,serif;letter-spacing:0;
+}
+.login-arena-card>p {
+  margin:0;color:#cbb99e;font:16px "Cormorant Garamond",Georgia,serif;
+}
+.login-arena-google {
+  min-height:54px;margin-top:27px;padding:0 17px;
+  border:1px solid #d7b77f;border-radius:3px;
+  color:#32251d;background:linear-gradient(#f4e6ce,#dfc49a);
+  box-shadow:0 4px 0 #815b37;font:700 12px "Cinzel",serif;
+  text-transform:none;
+}
+.login-arena-google:hover:not(:disabled) {
+  transform:translateY(-1px);background:linear-gradient(#fff0d9,#e7cda4);
+}
+.login-arena-google .google-glyph { width:19px;height:19px; }
+.login-arena-card .login-card-foot {
+  margin-top:24px;padding-top:14px;border-color:rgba(204,157,94,.3);
+  color:#a58a65;font:8px "IBM Plex Mono",monospace;letter-spacing:.3px;
+}
+.login-arena-footer {
+  min-height:35px;color:#d2b58c;font:10px "Cormorant Garamond",Georgia,serif;
+  text-shadow:0 2px 7px #160f16;
+}
+.login-arena-footer span { display:flex;align-items:center;gap:8px; }
+.login-arena-footer b { color:#e9b86f;font-style:normal;font-weight:700; }
+.login-arena-footer i { color:#d8c5a7;font-style:italic; }
+
+@media (max-width:1250px) {
+  .login-arena-layout { grid-template-columns:minmax(0,1fr) 390px;gap:28px; }
+  .login-arena-story { margin-left:clamp(185px,23vw,330px);width:min(480px,calc(100% - 185px)); }
+  .login-arena-story h1 { font-size:clamp(42px,4.6vw,58px); }
+}
+@media (max-width:900px) {
+  .login-arena-screen { padding:18px 24px 14px;background-position:38% center; }
+  .login-arena-screen::before { background:linear-gradient(90deg,rgba(16,12,17,.45),rgba(16,12,17,.72)),linear-gradient(180deg,rgba(16,12,17,.15),rgba(16,12,17,.65)); }
+  .login-arena-layout { width:min(650px,100%);grid-template-columns:1fr;gap:24px;margin:28px auto; }
+  .login-arena-story { width:100%;margin:0;padding:0 0 0 25%; }
+  .login-arena-story h1 { font-size:clamp(42px,7vw,60px); }
+  .login-arena-story .login-description { font-size:15px; }
+  .login-arena-card { width:min(430px,100%);justify-self:end; }
+}
+@media (max-width:600px) {
+  .login-arena-screen { min-height:100svh;padding:14px 15px 12px;background-position:29% center;background-attachment:scroll; }
+  .login-arena-header .brand { font-size:20px; }
+  .login-arena-header .brand-mark { width:42px;height:42px; }
+  .login-arena-header .service-note { font-size:8px;letter-spacing:1px; }
+  .login-arena-layout { margin:22px auto;gap:20px; }
+  .login-arena-story { padding:0 0 0 10%; }
+  .login-arena-story .overline { font-size:9px;letter-spacing:1.3px; }
+  .login-arena-story h1 { margin:12px 0;font-size:43px; }
+  .login-arena-story .login-description { max-width:340px;font-size:14px; }
+  .login-laurel-divider { margin-top:14px;width:260px; }
+  .login-laurel-divider span { width:32px;height:32px;font-size:19px; }
+  .login-arena-card { justify-self:center;padding:22px 19px 18px; }
+  .login-arena-card h2 { font-size:27px; }
+  .login-arena-card .login-card-foot { flex-wrap:wrap; }
+  .login-arena-footer { align-items:flex-start;gap:8px;flex-direction:column;font-size:9px; }
+}
