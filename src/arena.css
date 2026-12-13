@@ -745,7 +745,7 @@ body {
   min-height:100svh;
   padding:22px clamp(24px,4vw,64px) 18px;
   color:#f1dfc4;
-  background:#241c22 url("/gladiator-arena.svg") center center / cover no-repeat fixed;
+  background:#241c22 url("/gladiator-arena-login.webp") center center / cover no-repeat fixed;
 }
 .login-arena-screen::before {
   z-index:-1;
@@ -920,6 +920,15 @@ body {
     background:linear-gradient(90deg,rgba(16,12,17,.28),rgba(16,12,17,.68)),linear-gradient(180deg,rgba(16,12,17,.1),rgba(16,12,17,.58));
   }
 }
+@media (max-width:600px) {
+  .login-arena-screen { background-position:30% center; }
+}
+
+
+/* The background artwork already carries the CodeMayhem temple wordmark.
+   Keep the existing React sign-in flow, but avoid drawing a second logo over it. */
+.login-arena-header .brand { visibility:hidden; }
+.login-arena-header .service-note { margin-left:auto; }
 @media (max-width:600px) {
   .login-arena-screen { background-position:30% center; }
 }
