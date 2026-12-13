@@ -2328,3 +2328,76 @@ body {
 .login-arena-screen :is(.overline,.service-note,.login-proof b,.login-proof small,.login-card-foot,.login-footer) { font-size:11px; }
 .login-arena-screen .login-description { font-size:15px; }
 .login-arena-screen .login-card>p { font-size:14px; }
+
+
+/* Optional screen-wide dimming. This is a neutral overlay, so the chosen
+   neon palette and image colors remain intact rather than being recolored. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  background: rgba(5, 3, 14, var(--eye-comfort-dim, 0));
+  transition: background 180ms ease;
+}
+
+.eye-comfort-setting {
+  margin-top: 22px;
+  padding: 16px;
+  border: 1px solid rgba(225, 153, 190, .22);
+  border-radius: 5px;
+  background: rgba(28, 13, 43, .52);
+}
+.eye-comfort-heading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.eye-comfort-heading .settings-icon {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+}
+.eye-comfort-heading strong {
+  display: block;
+  color: #f5e6df;
+  font-size: 14px;
+  font-weight: 650;
+}
+.eye-comfort-heading p {
+  margin: 4px 0 0;
+  color: #c4afc5;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.eye-comfort-heading output {
+  margin-left: auto;
+  color: #ffd18a;
+  font: 600 12px "IBM Plex Mono", monospace;
+  white-space: nowrap;
+}
+.eye-comfort-slider {
+  display: block;
+  width: 100%;
+  margin: 18px 0 8px;
+  accent-color: #f28a9d;
+  cursor: pointer;
+}
+.eye-comfort-scale {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: #aa96b1;
+  font: 10px "IBM Plex Mono", monospace;
+}
+.eye-comfort-slider:focus-visible {
+  outline: 2px solid #ffd18a;
+  outline-offset: 5px;
+  border-radius: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  body::after { transition: none; }
+}
