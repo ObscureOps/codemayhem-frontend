@@ -2126,7 +2126,7 @@ body {
   border-right: 1px solid rgba(255, 119, 157, .48);
   background:
     linear-gradient(180deg,rgba(31, 10, 47, .84),rgba(20, 8, 38, .92)),
-    url("/pixel-gladiator-at-sunset.png") 78% center / auto 100% no-repeat,
+    url("/pixel-gladiator-at-sunset.png") left center / auto 100% no-repeat,
     #180b2c;
   box-shadow:
     inset -1px 0 rgba(255, 205, 150, .12),
@@ -2265,7 +2265,7 @@ body {
   .sidebar {
     background:
       linear-gradient(180deg,rgba(31, 10, 47, .92),rgba(20, 8, 38, .96)),
-      url("/neon-sunset-gladiator-arena.png") 78% center / auto 100% no-repeat,
+      url("/pixel-gladiator-at-sunset.png") left center / auto 100% no-repeat,
       #180b2c;
   }
 }
