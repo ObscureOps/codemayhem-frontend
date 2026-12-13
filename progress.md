@@ -221,3 +221,11 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - Removed light editor palettes from the selectable editor themes. Legacy stored light preferences now normalize to GitHub Dark so existing user profiles remain compatible.
 - Kept the current PocketBase OAuth, problem, attempt, solved, compiler, editor, and navigation behavior unchanged. No new backend endpoints, collections, fields, or features; `Source_backend/` remains untouched.
 - Verification pending: lint, tests, production build, and desktop/tablet/mobile browser review.
+
+## Neon sidebar visual correction — 2026-12-13
+
+- Reworked the authenticated sidebar to share the neon sunset Colosseum artwork and deep plum/magenta glass treatment used by the dashboard reference.
+- Updated the brand lockup, temple mark, workspace caption, navigation typography, hover and active states, Settings section, and account footer with matching coral, rose, and warm-gold accents.
+- Kept the sidebar's existing navigation destinations, responsive drawer behavior, account menu, and sign-out behavior unchanged.
+- Presentation-only CSS. No React logic, PocketBase calls, compiler behavior, backend contract, or `Source_backend/` files changed.
+- Desktop and mobile visual verification remains pending.
