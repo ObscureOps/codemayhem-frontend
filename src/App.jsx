@@ -242,7 +242,7 @@ function AppLayout() {
     { to: "/progress", label: "Progress", icon: CheckCircle2 }
   ];
 
-  const title = location.pathname.startsWith("/problems/") ? "Workspace" :
+  const title = location.pathname === "/problems/new" ? "Problem Studio" : location.pathname.startsWith("/problems/") ? "Workspace" :
     ({ "/": "Overview", "/problems": "Problem library", "/playground": "Playground", "/attempts": "My attempts", "/progress": "Progress", "/settings": "Preferences" })[location.pathname] || "Workspace";
 
   function signOut() {
@@ -472,7 +472,7 @@ function ProgressPage() {
       {items.map((item) => <Link to={"/problems/" + item.problem} className="activity-row" key={item.id}>
         <span className="activity-icon activity-icon-green"><CheckCircle2 size={17} /></span><span className="activity-copy"><strong>{item.expand?.problem?.title || "Solved problem"}</strong><small>{languageNames[item.expand?.problem?.language] || "Code challenge"} · Recorded {formatDate(item.created)}</small></span><span className="solved-state"><Check size={13} /> Solved</span><ArrowUpRight size={16} />
       </Link>)}
-    </div> : <EmptyState icon={Sparkles} title="Your first milestone is waiting" text="Solved records created by the backend will appear here as you progress." action={<Link to="/problems" className="button button-primary">Explore problems <ArrowRight size={14} /></Link>} />}
+    </div> : <EmptyState icon={Sparkles} title="Your first milestone is waiting" text="Solve a challenge to record your progress here." action={<Link to="/problems" className="button button-primary">Explore problems <ArrowRight size={14} /></Link>} />}
     <div className="backend-note"><Sparkles size={15} /><span>This page reflects the PocketBase <code>solved</code> collection. A solved record is created only after the reference and submitted implementations both exit successfully and produce matching output.</span></div>
   </div>;
 }
