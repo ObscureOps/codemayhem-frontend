@@ -125,3 +125,12 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - Preserved the only existing sign-in action: PocketBase Google OAuth via the existing `authWithOAuth2({ provider: "google" })` call. No email/password form, registration flow, Discord option, XP, leaderboard, or other unsupported feature was added.
 - Updated only frontend presentation and login markup. No PocketBase collection fields, auth rules, endpoints, compiler behavior, or files under `Source_backend/` were changed.
 - Verification pending: run lint, unit tests, production build, and inspect the login page in desktop and mobile browsers before merging to `main`.
+
+
+## Gladiator illustration refinement — 2026-12-13
+
+- Replaced the original flat, blocky gladiator silhouette with a more detailed original SVG champion: three-quarter helmet profile, sculpted bronze-and-steel cuirass, layered shoulder armor and greaves, flowing oxblood cloak, horsehair crest, laurel insignia, and gladius.
+- Refined the login backdrop overlay so the new illustration reads more clearly while preserving contrast behind the login copy and PocketBase sign-in panel.
+- Removed the trophy glyph and circular medallion from the login card header. Replaced them with a custom Roman helmet-and-laurel mark with no enclosing circle.
+- Kept the same single PocketBase Google OAuth action and all backend contracts unchanged. No new user-facing functionality was added.
+- Verification pending: run lint, tests, production build, and inspect the rendered login at desktop and mobile sizes.
