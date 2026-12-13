@@ -1,17 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 320">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 320" shape-rendering="crispEdges">
 <defs>
- <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#552047"/><stop offset=".58" stop-color="#d64c59"/><stop offset="1" stop-color="#f6a24e"/></linearGradient>
- <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#d99a69"/><stop offset="1" stop-color="#68465b"/></linearGradient>
- <pattern id="grain" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M2 4h3v2H2zm10 8h2v2h-2z" fill="#f5c18b" opacity=".18"/></pattern>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#251333"/><stop offset=".46" stop-color="#8c285d"/><stop offset=".76" stop-color="#ed5b62"/><stop offset="1" stop-color="#ffb45f"/></linearGradient>
+ <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#f4bd78"/><stop offset=".48" stop-color="#bd795f"/><stop offset="1" stop-color="#593650"/></linearGradient>
+ <linearGradient id="shade" x2="0" y2="1"><stop stop-color="#663650"/><stop offset="1" stop-color="#241d3a"/></linearGradient>
+ <linearGradient id="glow" x2="0" y2="1"><stop stop-color="#ffe39a"/><stop offset="1" stop-color="#ff824f"/></linearGradient>
+ <pattern id="grain" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M2 3h2v2H2zM12 10h2v2h-2zM6 15h1v1H6z" fill="#ffe0a0" opacity=".16"/></pattern>
+ <pattern id="brick" width="34" height="18" patternUnits="userSpaceOnUse"><path d="M0 0H34M0 9H34M17 0V9M5 9V18" stroke="#321f3d" stroke-width="2" opacity=".5"/></pattern>
 </defs>
 <rect width="900" height="320" fill="url(#sky)"/>
-<path d="M0 88L80 40l70 34 88-56 90 50 90-38 80 47 90-48 90 46 90-45 142 55v70H0z" fill="#57294f" opacity=".58"/>
-<circle cx="680" cy="90" r="54" fill="#ffcf79" opacity=".85"/>
-<path d="M0 225h900v95H0z" fill="#2d203c"/>
-<path d="M0 255h900v65H0z" fill="url(#stone)"/>
-<g><path d="M230 240V150a220 220 0 0 1 440 0v90z" fill="#8f5d66"/><path d="M255 240V150a195 195 0 0 1 390 0v90z" fill="#39263f"/><path d="M245 150a205 205 0 0 1 410 0h-25a180 180 0 0 0-360 0z" fill="#e2a06e"/><path d="M215 240h470v24H215zM200 264h500v16H200z" fill="#dba16f"/><circle cx="450" cy="150" r="34" fill="#f3bd76" opacity=".7"/><path d="M420 150h60v8h-60z" fill="#6d3d54"/></g>
-<path d="M0 296h900v24H0z" fill="#34233d"/>
-<path d="M0 296h900v24H0z" fill="url(#grain)"/>
-<g fill="#f7c17b" opacity=".8"><path d="M0 282h900v3H0z"/><path d="M0 305h900v2H0z"/></g>
-<rect width="900" height="320" fill="url(#grain)" opacity=".8"/>
+<path d="M0 82L80 48 138 64 212 24 282 55 362 18 436 55 520 24 596 61 676 20 750 53 830 17 900 55V0H0Z" fill="#3c214d" opacity=".62"/>
+<circle cx="694" cy="102" r="56" fill="#ffcf7c" opacity=".15"/><circle cx="694" cy="102" r="36" fill="url(#glow)"/>
+<path d="M0 190L86 170 155 181 230 154 302 176 382 148 468 177 545 150 625 173 712 144 790 169 900 142V320H0Z" fill="#442442" opacity=".58"/>
+
+<!-- Pantheon: unmistakable hemispherical dome, oculus, coffered shell, and portico -->
+<path d="M218 250V175Q221 61 450 47Q679 61 682 175V250Z" fill="url(#shade)" stroke="#e7a66f" stroke-width="5"/>
+<path d="M218 175Q224 63 450 47Q676 63 682 175Q450 135 218 175Z" fill="url(#stone)"/>
+<path d="M267 157Q277 82 450 69Q623 82 633 157Q450 128 267 157Z" fill="#70405a" stroke="#f2b979" stroke-width="4"/>
+<path d="M425 58Q450 43 475 58L468 76H432Z" fill="#2a1c38" stroke="#ffe0a0" stroke-width="4"/>
+<g stroke="#ffd18b" stroke-width="3" fill="none" opacity=".85">
+ <path d="M330 88L347 145M386 73L393 137M450 67V132M514 73L507 137M570 88L553 145"/>
+ <path d="M294 122L311 151M606 122L589 151"/>
+</g>
+<path d="M193 170H707V190H193Z" fill="#f0bd7c" stroke="#4b2a46" stroke-width="4"/>
+<path d="M255 190H645V244H255Z" fill="#8d5b60" stroke="#f0bd7c" stroke-width="4"/>
+<path d="M238 184H662V198H238Z" fill="#f9cf8b"/>
+<g fill="url(#stone)" stroke="#57334c" stroke-width="4">
+ <path d="M276 198H311V242H276Z"/><path d="M337 198H372V242H337Z"/><path d="M398 198H433V242H398Z"/><path d="M459 198H494V242H459Z"/><path d="M520 198H555V242H520Z"/><path d="M581 198H616V242H581Z"/>
+</g>
+<g fill="#f8cb88"><path d="M267 195h53v8h-53zM328 195h53v8h-53zM389 195h53v8h-53zM450 195h53v8h-53zM511 195h53v8h-53zM572 195h53v8h-53z"/></g>
+<path d="M210 245H690V258H210Z" fill="#e9ad72"/><path d="M180 258H720V275H180Z" fill="#684052"/>
+<path d="M160 276H740V290H160Z" fill="#f0b876"/>
+
+<path d="M0 284L118 267 214 278 315 260 418 276 527 257 630 278 744 259 900 276V320H0Z" fill="#211b34"/>
+<path d="M0 296L900 296" stroke="#ffb66b" stroke-width="3" opacity=".72"/>
+<rect width="900" height="320" fill="url(#grain)"/>
+<path d="M0 0H900V8H0Z" fill="#f58a70" opacity=".3"/>
 </svg>
