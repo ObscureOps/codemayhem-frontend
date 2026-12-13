@@ -183,7 +183,6 @@ function LoginPage() {
 
   return (
     <main className="login-screen login-arena-screen">
-      <div className="login-art-shade" />
       <header className="login-header login-arena-header">
         <Brand />
         <span className="service-note"><span className="service-pulse" /> CODE · COMPETE · CONQUER</span>
