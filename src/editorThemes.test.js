@@ -5,7 +5,9 @@ describe("editor appearance preferences", () => {
   it("includes the requested named color schemes", () => {
     const names = editorThemes.map((theme) => theme.id);
     expect(names).toEqual(expect.arrayContaining([
-      "github-dark", "gruvbox-dark", "nord", "acme", "dracula"
+      "github-dark", "gruvbox-dark", "nord", "acme", "dracula",
+      "catppuccin-mocha", "tokyo-night", "one-dark", "rose-pine", "ayu-dark",
+      "night-owl", "kanagawa", "palenight", "everforest"
     ]));
   });
 
