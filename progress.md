@@ -142,3 +142,11 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - The artwork includes the CodeMayhem temple wordmark in the upper-left, so the duplicate React header wordmark is visually hidden while retaining the existing sign-in layout and Google OAuth action.
 - The background remains presentation-only. No auth flow, PocketBase calls, backend contracts, collections, or features were changed.
 - Asset placement is pending: add the generated WebP file at `public/gladiator-arena-login.webp` before previewing the background.
+
+
+## Login artwork and brand alignment — 2026-12-13
+
+- Login background uses the artwork-only file at `/gladiator-arena-login.png`.
+- Restored the real React CodeMayhem header brand so the site logo, not text baked into the artwork, supplies the page branding.
+- Extracted the shared temple-and-laurel mark into `BrandMark` and reused it in the sign-in card; removed the trophy-style emblem and circular badge treatment.
+- Google OAuth action, PocketBase integration, and all backend contracts remain unchanged.
