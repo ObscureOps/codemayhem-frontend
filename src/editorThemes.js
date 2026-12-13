@@ -15,7 +15,7 @@ export function normalizeEditorTheme(value) {
   return editorThemes.some((theme) => theme.id === value) ? value : "github-dark";
 }
 
-export function editorThemeBase(value) {
+export function editorThemeBase() {
   return "dark";
 }
 
