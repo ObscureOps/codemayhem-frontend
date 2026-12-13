@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Editor from "@monaco-editor/react";
-import { ArrowLeft, CheckCircle2, CircleAlert, Play, Save, Terminal } from "lucide-react";
+import { ArrowLeft, CheckCircle2, CircleAlert, Play, Save } from "lucide-react";
 import { decodeWorkspace, encodeWorkspace, editorLanguage, friendlyError, getMyAttempt, getCompilerInfo, pb } from "./backend";
 import { compareWithReference, languageFiles } from "./problemWorkflow";
 
@@ -14,7 +14,6 @@ export default function ProblemWorkspace({ user, theme }) {
   const attempt = useQuery({ queryKey: ["attempt", user.id, id], queryFn: () => getMyAttempt(user.id, id) });
   const record = problem.data;
   const [code, setCode] = useState("");
-  const [stdin, setStdin] = useState("");
   const [ready, setReady] = useState(false);
   const [result, setResult] = useState(null);
   const language = record?.language;
@@ -25,13 +24,12 @@ export default function ProblemWorkspace({ user, theme }) {
     if (!record || attempt.isLoading || ready) return;
     const saved = decodeWorkspace(attempt.data?.solution, filename, record.boilerplate || "");
     setCode(saved.files[filename] ?? Object.values(saved.files)[0] ?? record.boilerplate ?? "");
-    setStdin(saved.input);
     setReady(true);
   }, [record, attempt.data, attempt.isLoading, ready, filename]);
 
   const save = useMutation({
     mutationFn: async () => {
-      const solution = encodeWorkspace({ [filename]: code }, isSqlite ? "" : stdin);
+      const solution = encodeWorkspace({ [filename]: code }, "");
       return attempt.data?.id
         ? pb.collection("attempted").update(attempt.data.id, { solution })
         : pb.collection("attempted").create({ author: user.id, problem: id, solution });
@@ -72,7 +70,6 @@ export default function ProblemWorkspace({ user, theme }) {
         <div className="editor-shell">
           <div className="editor-shell-toolbar"><strong>{filename}</strong><div className="editor-actions"><button className="button button-secondary button-compact" onClick={()=>save.mutate()} disabled={save.isPending}><Save size={13}/> Save attempt</button><button className="button button-primary button-compact" onClick={()=>submit.mutate()} disabled={submit.isPending}><Play size={13}/>{submit.isPending ? "Checking…" : "Run & check"}</button></div></div>
           <Editor height="460px" path={filename} language={editorLanguage(language)} theme={theme === "light" ? "light" : "vs-dark"} value={code} onChange={v=>{setCode(v || "");setResult(null);}} options={{automaticLayout:true,minimap:{enabled:false},fontSize:14,lineHeight:24,padding:{top:18},scrollBeyondLastLine:false}}/>
-          {!isSqlite && <div className="stdin-panel"><div className="stdin-heading"><span><Terminal size={14}/> Standard input</span><small>Not used by the harness workflow</small></div><textarea rows={2} value={stdin} onChange={e=>setStdin(e.target.value)} placeholder="Standard input is not used for these challenges."/></div>}
         </div>
         {result && <div className={"alert " + (result.passed ? "alert-success" : "alert-error")}>{result.passed ? <CheckCircle2 size={16}/> : <CircleAlert size={16}/>}<div><strong>{result.passed ? "Problem solved!" : "Not solved yet"}</strong><p>{result.reason || "Your output and exit status match the reference."}</p><details><summary>Reference execution</summary><pre>{result.expected.output || "(No output)"}</pre><small>Exit status: {result.expected.status}</small></details><details><summary>Your execution</summary><pre>{result.actual.output || "(No output)"}</pre><small>Exit status: {result.actual.status}</small></details></div></div>}
         {(submit.error || save.error) && <div className="alert alert-error">{friendlyError(submit.error || save.error)}</div>}
