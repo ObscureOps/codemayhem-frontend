@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Editor from "@monaco-editor/react";
@@ -17,8 +17,9 @@ export default function ProblemWorkspace({ user, theme }) {
   const [ready, setReady] = useState(false);
   const [result, setResult] = useState(null);
   const language = record?.language;
-  const isSqlite = language === "sqlite";
   const filename = languageFiles[language]?.boilerplate || "solution.txt";
+
+  useEffect(() => { setReady(false); setResult(null); }, [id]);
 
   useEffect(() => {
     if (!record || attempt.isLoading || ready) return;
