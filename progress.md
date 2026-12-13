@@ -115,3 +115,13 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - Reorganized sidebar navigation to match the reference while keeping existing routes reachable through dashboard actions and links.
 - No files under `Source_backend/` changed. No backend contracts, collections, endpoints, or API calls were added or changed.
 - Verification still required: run lint, tests, production build, and inspect desktop/mobile browser rendering before merging to `main`.
+
+
+## Gladiator login reference pass — 2026-12-13
+
+- Rebuilt the login screen to follow the supplied gladiator-and-Colosseum reference: full-bleed arena artwork, gladiator foreground, centered brand story, laurel divider, framed sign-in panel, and matching footer.
+- Added original local SVG artwork at `public/gladiator-arena.svg`; no third-party image service or runtime image dependency is required.
+- Updated the CodeMayhem brand mark to a small temple-and-laurel emblem so the login header and authenticated shell share the same visual identity.
+- Preserved the only existing sign-in action: PocketBase Google OAuth via the existing `authWithOAuth2({ provider: "google" })` call. No email/password form, registration flow, Discord option, XP, leaderboard, or other unsupported feature was added.
+- Updated only frontend presentation and login markup. No PocketBase collection fields, auth rules, endpoints, compiler behavior, or files under `Source_backend/` were changed.
+- Verification pending: run lint, unit tests, production build, and inspect the login page in desktop and mobile browsers before merging to `main`.
