@@ -40,7 +40,7 @@ export default function ProblemWorkspace({ user, theme }) {
   const submit = useMutation({
     mutationFn: async () => {
       const comparison = await compareWithReference(language, record.harness, record.solution, code);
-      const savedSolution = encodeWorkspace({ [filename]: code }, isSqlite ? "" : stdin);
+      const savedSolution = encodeWorkspace({ [filename]: code }, "");
       if (attempt.data?.id) await pb.collection("attempted").update(attempt.data.id, { solution: savedSolution });
       else await pb.collection("attempted").create({ author: user.id, problem: id, solution: savedSolution });
       if (comparison.passed) {
@@ -58,8 +58,9 @@ export default function ProblemWorkspace({ user, theme }) {
     }
   });
 
-  if (problem.isLoading || attempt.isLoading || !ready) return <div className="loading-page">Preparing your problem…</div>;
+  if (problem.isLoading || attempt.isLoading || compiler.isLoading || !ready) return <div className="loading-page">Preparing your problem…</div>;
   if (problem.error) return <div className="alert alert-error">{friendlyError(problem.error)}</div>;
+  if (compiler.error) return <div className="alert alert-error">{friendlyError(compiler.error)}</div>;
   if (!compiler.data?.[language]) return <div className="alert alert-error">This language is not currently advertised by compilerms.</div>;
 
   return <div className="workspace-page">
