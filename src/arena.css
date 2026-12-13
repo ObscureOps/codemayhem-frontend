@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&family=Fira+Code:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=Source+Code+Pro:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap");
 
 /* CODEMAYHEM: THE ARENA — original Roman-colosseum inspired visual system.
    This file is presentation-only. React behavior and backend integrations remain unchanged. */
@@ -2324,3 +2324,7 @@ body {
 .file-count { align-self:center;margin-left:auto;padding:0 12px;color:#bda9c4;font:11px "IBM Plex Mono",monospace; }
 .public-playground-shell .public-playground-tag,.public-playground-shell .public-playground-footer { font-size:12px; }
 .public-playground-shell .playground-heading-meta { font-size:12px; }
+
+.login-arena-screen :is(.overline,.service-note,.login-proof b,.login-proof small,.login-card-foot,.login-footer) { font-size:11px; }
+.login-arena-screen .login-description { font-size:15px; }
+.login-arena-screen .login-card>p { font-size:14px; }
