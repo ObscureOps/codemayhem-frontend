@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isAllowedFilename, starterCode } from "./Playground";
+import { isAllowedFilename, starterCode } from "./playgroundUtils";
 
 describe("Playground starter snippets", () => {
   it.each(["bash", "c", "cpp", "js", "php", "python", "sqlite"])(
