@@ -247,10 +247,8 @@ export default function Playground({ editorTheme, fontSize, setEditorTheme, setF
         </div>
       </div>
       <div className="file-tabs">
-        <div className="file-tab-list">
-          {Object.keys(files).map((fileName) => <button key={fileName} className={"file-tab" + (activeFile === fileName ? " file-tab-active" : "")} onClick={() => setActiveFile(fileName)}><FileCode2 size={13} />{fileName}</button>)}
-        </div>
         <span className="editor-language">{languageNames[language] || language}</span>
+        <span className="file-count">{Object.keys(files).length} {Object.keys(files).length === 1 ? "file" : "files"}</span>
       </div>
       <div className="playground-file-operations">
         {Object.keys(files).map((fileName) => <div className={"playground-file-item" + (activeFile === fileName ? " is-active" : "")} key={fileName}>
