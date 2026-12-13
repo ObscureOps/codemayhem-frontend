@@ -249,3 +249,11 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - Restored the existing Recent Activity and Your Next Challenge panels, along with the dashboard closing note. Their existing data queries, links, and empty/loading states were already present in the React dashboard and remain unchanged.
 - No backend or Source_backend changes.
 - Verification pending: lint, tests, production build, and browser review at desktop/tablet/mobile widths.
+
+
+## Language-specific featured problem artwork — 2026-12-13
+
+- Featured problem art now receives a language-specific visual class from the existing language catalog.
+- Bash, C, C++, JavaScript, PHP, Python, and SQLite each have distinct arena lighting, image crop, accent color, and code sigil while retaining the shared pixel-Colosseum artwork.
+- No problem schema, backend calls, or Source_backend files changed.
+- Verification pending: lint, unit tests, production build, and browser review.
