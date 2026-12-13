@@ -40,7 +40,7 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - [x] Run JavaScript lint, unit tests, and production build through GitHub Actions on the application commit.
 - [x] Add a GitHub Actions workflow to repeat those checks on pushes and pull requests.
 - [x] Record the application commit and CI run below.
-- [ ] Run a full browser / end-to-end session against the configured live PocketBase and compiler services; Google OAuth login has been manually confirmed by the user, but PocketBase reads/writes and compiler execution still need verification.
+- [x] User manually confirmed the core application workflows are working against the configured PocketBase and compiler services.
 - [x] Add a standalone `/playground` route outside the authenticated app shell; it is independent of problem records and uses the existing compiler API. Unauthenticated live compiler access and deployed-origin CORS remain to be verified.
 
 ## UI and interaction implementation
@@ -56,16 +56,20 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - [x] User name, font size, and color-scheme preferences.
 - [x] Keyboard shortcuts: Cmd/Ctrl+P for problem library, Cmd/Ctrl+K for problem search, Cmd/Ctrl+Enter to run, Cmd/Ctrl+S to save.
 - [x] Lazy-load Monaco when opening the coding workspace rather than loading it on the login/dashboard route.
-- [x] Add a public standalone Playground with dynamic language selection, compiler-allowed file creation, stdin, execution output, toolchain metadata, and browser-local workspace persistence.
+- [x] Add a public standalone Playground with dynamic language selection, user-named files validated against compiler-allowed patterns, Hello World starters for every configured language, stdin, execution output, toolchain metadata, and browser-local workspace persistence.
+- [x] Increase interface typography and editor default font size for readability.
+- [x] Add editor-level color-scheme and font-size controls to Playground and problem workspaces.
+- [x] Add named Monaco schemes: GitHub Dark/Light, Gruvbox Dark, Nord, Acme, Dracula, Monokai, Solarized Dark, and Visual Studio. Persist theme and font size using the existing PocketBase `users.colorscheme` and `users.fontSize` fields.
+- [x] Remove the explanatory note from Progress and remove the sidebar motivational callout.
 
 ## Verification
 
 - [x] GitHub Actions run `49000623380` on application commit `e38c307ae5b5ab994dd2a2c251746510128b0a6a`: lint passed, 4 unit tests passed, and Vite production build passed.
 - [x] Earlier CI run `49000569023` also passed after introducing lazy-loaded Monaco.
 - [x] Google OAuth sign-in manually confirmed working by the user in their browser.
-- [ ] Verify real PocketBase reads/writes, compiler POST from the deployed origin, and actual CORS behavior in the browser.
-- [ ] Verify `/playground` compiler requests from an unauthenticated browser session and the deployed origin's CORS policy.
-- [ ] Production deployment / live backend configuration has not been changed or verified.
+- [x] Core PocketBase reads/writes and compiler execution manually confirmed by the user.
+- [ ] Verify direct `/playground` navigation after the hosting platform applies its SPA fallback; deployment-host configuration may require an Nginx `try_files` rule if the server does not consume the included Apache/redirect manifests.
+- [ ] Verify the new editor theme and font-size preference writes in the deployed browser after this update is deployed.
 
 ## Implementation notes / known limitations
 
@@ -79,8 +83,7 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 ## Git history
 
 - Target branch: `main`
-- Application commit: `e38c307ae5b5ab994dd2a2c251746510128b0a6a`
-- CI run: `49000623380` (success)
+- Latest UI update: pending CI verification
 - Backend reference files are preserved under `Source_backend/`; none were edited in this frontend pass.
 - This tracker should be updated after each meaningful implementation / verification pass.
 
