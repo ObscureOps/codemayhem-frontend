@@ -67,6 +67,11 @@ export default function App() {
   }, true), []);
 
   useEffect(() => {
+    document.documentElement.style.setProperty("--eye-comfort-dim", String(eyeComfort / 100));
+    try { localStorage.setItem("codemayhem-eye-comfort", String(eyeComfort)); } catch { /* optional preference */ }
+  }, [eyeComfort]);
+
+  useEffect(() => {
     document.documentElement.dataset.theme = theme;
     try { localStorage.setItem("codemayhem-theme", theme); } catch { /* optional preference */ }
   }, [theme]);
@@ -91,6 +96,10 @@ export default function App() {
     theme,
     editorTheme,
     fontSize,
+    eyeComfort,
+    setEyeComfort(next) {
+      setEyeComfortState(Math.min(30, Math.max(0, Number(next) || 0)));
+    },
     async setEditorTheme(next) {
       const normalized = normalizeEditorTheme(next);
       setEditorThemeState(normalized);
