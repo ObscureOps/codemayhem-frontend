@@ -2087,8 +2087,6 @@ body {
   border-color:#ffc16f;
   background:linear-gradient(105deg,rgba(127,39,91,.72),rgba(42,23,70,.98));
 }
-.arena-dashboard .arena-bottom-grid,
-.arena-dashboard>.dashboard-footnote { display:none; }
 
 /* The dark arena is the only application appearance; editor palettes remain
    independently selectable, but all available palettes use dark surfaces. */
