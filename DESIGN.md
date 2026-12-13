@@ -26,3 +26,11 @@ The dashboard reference is the primary visual target: a pixel-illustrated Roman 
 - Do not add endpoints, collections, fields, backend business logic, or invented capabilities.
 - Preserve PocketBase authentication, collection queries/writes, compiler request/response contracts, harness execution, attempt saving, solved comparison, and editor behavior.
 - Visual and navigation work must preserve the existing workflows and route destinations.
+
+
+## Login page reference
+
+- The unauthenticated page uses a full-screen original gladiator and Colosseum illustration, warm sunset lighting, oxblood banners, antique gold details, and the same Cinzel/Cormorant/IBM Plex type system as the authenticated shell.
+- Layout follows the supplied reference: CodeMayhem temple/laurel identity at top-left, arena slogan at top-right, story and laurel divider near center-left, Google sign-in panel at right, and restrained footer.
+- The Google OAuth button is the only authentication control because that is the only login provider present in the current frontend/backend integration. Do not add email/password, sign-up, Discord, or reset-password UI without verified support in `Source_backend/`.
+- The illustration is a static local SVG asset. It does not introduce a service, endpoint, feature, or backend dependency.
