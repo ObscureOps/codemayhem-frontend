@@ -22,6 +22,8 @@ import {
 
 const Editor = lazy(() => import("@monaco-editor/react"));
 const Playground = lazy(() => import("./Playground.jsx"));
+const ProblemStudio = lazy(() => import("./ProblemStudio.jsx"));
+const ProblemWorkspace = lazy(() => import("./ProblemWorkspace.jsx"));
 
 const AuthContext = createContext(null);
 const ThemeContext = createContext(null);
@@ -96,7 +98,8 @@ export default function App() {
           <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
             <Route index element={<DashboardPage />} />
             <Route path="problems" element={<ProblemsPage />} />
-            <Route path="problems/:id" element={<ProblemPage />} />
+            <Route path="problems/new" element={<StudioRoute />} />
+            <Route path="problems/:id" element={<ProblemWorkspaceRoute />} />
             <Route path="attempts" element={<AttemptsPage />} />
             <Route path="progress" element={<ProgressPage />} />
             <Route path="settings" element={<SettingsPage />} />
@@ -129,6 +132,10 @@ function PlaygroundRoute() {
     <footer className="public-playground-footer"><span>CODEMAYHEM · PLAYGROUND</span><span>Powered by the existing compiler service</span></footer>
   </main>;
 }
+
+function StudioRoute() { const { user } = useAuth(); return <Suspense fallback={<div className="loading-page">Opening Problem Studio…</div>}><ProblemStudio user={user} /></Suspense>; }
+
+function ProblemWorkspaceRoute() { const { user } = useAuth(); const { theme } = useTheme(); return <Suspense fallback={<div className="loading-page">Preparing your workspace…</div>}><ProblemWorkspace user={user} theme={theme} /></Suspense>; }
 
 function ProtectedRoute({ children }) {
   const { user } = useAuth();
@@ -420,6 +427,7 @@ function ProblemsPage() {
 
   return <div className="problems-page">
     <PageIntro kicker="THE CHALLENGE LIBRARY" title={<>Find your next <em>challenge.</em></>} description="A collection of problems to sharpen your thinking and strengthen your fundamentals." count={problems.data?.items?.length} countLabel="published problems" />
+    <div className="studio-entry-row"><span>Have an idea for a challenge?</span><Link to="/problems/new" className="button button-primary button-compact">Create a problem <ArrowRight size={14}/></Link></div>
     <div className="filter-toolbar">
       <label className="search-box"><Search size={16} /><input ref={searchRef} aria-label="Search problems" placeholder="Search by title or description…" value={search} onChange={(event) => setSearch(event.target.value)} /><kbd>⌘ K</kbd></label>
       <label className="filter-select"><SlidersHorizontal size={15} /><select aria-label="Filter by language" value={language} onChange={(event) => setLanguage(event.target.value)}>
