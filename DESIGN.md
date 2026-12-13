@@ -34,3 +34,11 @@ The dashboard reference is the primary visual target: a pixel-illustrated Roman 
 - Layout follows the supplied reference: CodeMayhem temple/laurel identity at top-left, arena slogan at top-right, story and laurel divider near center-left, Google sign-in panel at right, and restrained footer.
 - The Google OAuth button is the only authentication control because that is the only login provider present in the current frontend/backend integration. Do not add email/password, sign-up, Discord, or reset-password UI without verified support in `Source_backend/`.
 - The illustration is a static local SVG asset. It does not introduce a service, endpoint, feature, or backend dependency.
+
+
+## Shared login and authenticated visual language
+
+- The login and authenticated app share the same midnight-indigo foundation, violet/plum panel tones, sunset-gold controls, restrained crimson accents, and typography roles.
+- The gladiator artwork stays on the login screen. Authenticated pages retain the pixel Colosseum environment so the coding workspace remains legible and visually functional.
+- Use Cormorant Garamond for expressive headings, Space Grotesk for interface/body text, IBM Plex Mono for technical metadata, and Silkscreen sparingly for tiny game-like labels. Avoid using pixel lettering for long text or primary headings.
+- Keep transitions subtle and respect reduced-motion preferences. Do not add new game mechanics, metrics, or backend features for visual effect.
