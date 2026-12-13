@@ -1,35 +1,105 @@
-# CodeMayhem product design
+# CodeMayhem frontend — progress tracker
 
-## Design intent
+Last updated: 2026-12-13
 
-Build a premium, focused developer product: calm, precise, high-information, and dependable. The interface should feel deliberately designed rather than decorated.
+## Product boundary
 
-## Visual principles
+The frontend consumes the backend documented in `Source_backend/`. Backend behavior and data contracts are authoritative. Do not edit backend files as part of frontend work unless explicitly requested.
 
-- Dark graphite is the primary canvas; a carefully tuned light theme is also supported.
-- Use one violet brand accent for focus, selection, and primary actions. Reserve green and red for meaningful execution or save states.
-- Typography is the hierarchy. Use a readable sans-serif for product UI and monospace only for code, filenames, and technical metadata.
-- Prefer soft separators, consistent spacing, and aligned surfaces over heavy shadows, noisy gradients, or excessive cards.
-- Keep navigation quiet. Give the problem statement, editor, and run output the strongest visual priority.
-- Every control needs hover, focus-visible, disabled, loading, empty, and error states where applicable.
-- Responsive layouts must remain usable on tablet and mobile; the coding workspace may prioritize a stacked layout on narrow screens.
+### Services
 
-## Interaction principles
+- PocketBase: `https://codemayhem-api.dcism.org`
+- Compiler service: `https://compilerms.dcism.org/`
+- PocketBase version noted by backend: `0.43.1`
 
-- Navigation is predictable and preserves context.
-- Search and filters update the visible problem list immediately.
-- Monaco editor tabs reflect actual workspace files.
-- Run output is clearly distinguished from saved attempts and solved progress.
-- Saving has visible pending, success, and error feedback.
-- Theme and profile preferences are persisted only through existing user fields.
-- Never imply a backend capability that is not in the supplied API contract.
+### Confirmed PocketBase collections
 
-## Reference reading
+- `users` (auth): `name`, `avatar`, `colorscheme`, `fontSize`, email and auth metadata.
+- `problems`: `title`, `description`, `language`, `harness`, `solution`, `boilerplate`, `author`. Problem-library queries request display fields only; the problem workspace loads `harness` and `solution` for execution.
+- `attempted`: `author`, `problem`, `solution`; unique per author/problem in the supplied export.
+- `solved`: `author`, `problem`, `solution`; created only after a successful harness comparison and displayed as recorded progress.
 
-The visual language is informed by public product-design writing and established SaaS interface patterns:
+### Confirmed compiler API
 
-- Linear, “A calmer interface for a product in motion” (March 12, 2026): https://linear.app/now/behind-the-latest-design-refresh
-- SaaSUI, product UI and interaction pattern library: https://www.saasui.design/saas-design-inspiration
-- U.S. CMS Design System, designer guidance on consistency, patterns, and spacing: https://design.cms.gov/getting-started/for-designers/
+- `GET /` → `{ "info": { [language]: { "toolchain": { [name]: versionText }, "allowedFiles": string[] } } }`
+- `GET /{language}/allowedFiles` → allowed filename patterns.
+- `POST /{language}` with `{ "files": { [filename]: sourceText }, "input": string }`.
+- Response → `{ "toolchain": object, "name": string, "output": string, "status": number }`.
+- Current supplied config includes: `bash`, `c`, `cpp`, `js`, `php`, `python`, `sqlite`.
+- SQLite accepts SQL text through `input` and expects an empty `files` map.
+- The compiler remains an execution service, not a judge endpoint. The frontend follows the backend-provided harness workflow: run reference and submitted code with the same harness, require status 0 from both, then compare returned output before recording solved progress.
 
-This is an original CodeMayhem design direction. Do not copy other companies' logos, naming, or proprietary assets.
+## Work completed in this implementation pass
+
+- [x] Read all four files in `Source_backend/` from the repository's `main` branch.
+- [x] Extracted PocketBase collection names, fields, relation structure, and relevant user-facing rules.
+- [x] Extracted compiler endpoints, request/response shapes, configured languages, and filename rules.
+- [x] Chose original premium developer-product visual direction; documented it in `DESIGN.md`.
+- [x] Build and connect the React + Vite + JavaScript application.
+- [x] Implement Google OAuth, dashboard, problem library, code workspace, run output, saved attempts, progress, and preferences.
+- [x] Run JavaScript lint, unit tests, and production build through GitHub Actions on the application commit.
+- [x] Add a GitHub Actions workflow to repeat those checks on pushes and pull requests.
+- [x] Record the application commit and CI run below.
+- [x] User manually confirmed the core application workflows are working against the configured PocketBase and compiler services.
+- [x] Add a standalone `/playground` route outside the authenticated app shell; it is independent of problem records and uses the existing compiler API. Unauthenticated live compiler access and deployed-origin CORS remain to be verified.
+
+## UI and interaction implementation
+
+- [x] Premium dark-first CodeMayhem UI with light theme, responsive sidebar navigation, account menu, and settings page.
+- [x] Google OAuth sign-in through the existing PocketBase `users` auth collection.
+- [x] Dashboard metrics read from PocketBase and compiler metadata.
+- [x] Problem library with search, live compiler-language filters, and backend-recorded solved filtering.
+- [x] Problem workspace with Monaco, file tabs, add-file dialog, run output, toolchain details, and output copy.
+- [x] Dynamic editor language and file naming from the compiler's advertised language/allow-file catalog.
+- [x] Save / restore workspace attempts using the existing `attempted.solution` text field.
+- [x] Attempts history and solved-progress views backed by PocketBase.
+- [x] User name, font size, and color-scheme preferences.
+- [x] Keyboard shortcuts: Cmd/Ctrl+P for problem library, Cmd/Ctrl+K for problem search, Cmd/Ctrl+Enter to run, Cmd/Ctrl+S to save.
+- [x] Lazy-load Monaco when opening the coding workspace rather than loading it on the login/dashboard route.
+- [x] Add a public standalone Playground with dynamic language selection, user-named files validated against compiler-allowed patterns, Hello World starters for every configured language, stdin, execution output, toolchain metadata, and browser-local workspace persistence.
+- [x] Add Apache, Netlify/Cloudflare Pages, and Vercel SPA route fallback configuration for direct URL navigation.
+- [x] Increase interface typography and editor default font size for readability.
+- [x] Add editor-level color-scheme and font-size controls to Playground and problem workspaces.
+- [x] Add named Monaco schemes: GitHub Dark/Light, Gruvbox Dark, Nord, Acme, Dracula, Monokai, Solarized Dark, and Visual Studio. Persist theme and font size using the existing PocketBase `users.colorscheme` and `users.fontSize` fields.
+- [x] Remove the explanatory note from Progress and remove the sidebar motivational callout.
+
+## UI redesign — Abyssal Depth
+
+- [x] Created an isolated `ui/krillion-terraria-redesign` branch so the current `main` UI remains the preserved baseline.
+- [x] Added an original pixel-art underwater background asset at `public/abyssal-world.svg`.
+- [x] Added a presentation-only visual layer in `src/abyssal.css`, imported after the existing stylesheet. It restyles the shell, navigation, dashboard, cards, library, workspace frames, editor controls, console, dialogs, settings, login, and Playground with oceanic pixel-arcade styling.
+- [x] Preserved the existing React components, state, PocketBase operations, compiler calls, Monaco integration, and backend contracts. No `Source_backend/` files were changed.
+- [ ] Run CI on the redesign branch and review the rendered result at desktop and mobile sizes before merging to `main`.
+
+## Verification
+
+- [x] GitHub Actions run `49066201859` on commit `1446a30af1c0638adc77be5310e656a8dd9f90d7`: lint passed, unit tests passed, and Vite production build passed.
+- [x] Earlier CI run `49000569023` also passed after introducing lazy-loaded Monaco.
+- [x] Google OAuth sign-in manually confirmed working by the user in their browser.
+- [x] Core PocketBase reads/writes and compiler execution manually confirmed by the user.
+- [ ] Verify direct `/playground` navigation after the hosting platform applies its SPA fallback; deployment-host configuration may require an Nginx `try_files` rule if the server does not consume the included Apache/redirect manifests.
+- [ ] Verify the new editor theme and font-size preference writes in the deployed browser after this update is deployed.
+
+## Implementation notes / known limitations
+
+- Saved workspaces use the existing `attempted.solution` text field as a JSON envelope: `{ files, input }`. Older plain-text attempts should still load.
+- Keep all compiler languages and allowed filename patterns dynamic from `GET /`; the checked-in Jsonnet config is useful context, but live service metadata wins.
+- Do not hard-code a language as available if the compiler root endpoint does not advertise it.
+- Do not claim the frontend was tested against production unless a live request actually succeeded.
+- The successful production build reports a remaining large JavaScript chunk (about 727 kB minified); Monaco is lazy-loaded, but further bundle splitting is a future optimization.
+- Confirm deployed-origin CORS and the configured Google OAuth provider redirect with the backend owner during deployment.
+
+## Git history
+
+- Target branch: `main`
+- Latest UI update: `1446a30af1c0638adc77be5310e656a8dd9f90d7` (CI run `49066201859`, success)
+- Backend reference files are preserved under `Source_backend/`; none were edited in this frontend pass.
+- This tracker should be updated after each meaningful implementation / verification pass.
+
+## Harness workflow
+
+- `harness` is executable main/test code; `solution` is the reference implementation; `boilerplate` is the starter shown in the editor.
+- C/C++ use `src/main.c` / `src/solution.c` and `src/main.cpp` / `src/solution.cpp`; Python, JavaScript, PHP, and Bash use paired main/solution files matching the compiler entry points.
+- SQLite is sent as `solution + newline + harness` through the compiler `input` field and an empty `files` object.
+- Language selection comes from the live compiler catalog. The examples cover the seven languages in the checked-in backend configuration.
+- Core live backend reads/writes and compiler execution were confirmed by the user; newly added editor preference writes and direct-route hosting behavior still require post-deployment verification.
