@@ -47,13 +47,13 @@ describe("problem harness execution contract", () => {
   it("combines SQLite solution before harness and sends it as input", () => {
     expect(executionPayload("sqlite", "SELECT * FROM result;", "CREATE TABLE result(value); INSERT INTO result VALUES (42);")).toEqual({
       files: {},
-      input: "CREATE TABLE result(value); INSERT INTO result VALUES (42);\\nSELECT * FROM result;"
+      input: "CREATE TABLE result(value); INSERT INTO result VALUES (42);\nSELECT * FROM result;"
     });
   });
 
   it("sources the Bash solution from the harness", () => {
     expect(sourceFiles("bash", "echo \"test\"", "add() { echo $(($1 + $2)); }")).toEqual({
-      "main.sh": "source /rodir/solution.sh\\necho \"test\"",
+      "main.sh": "source /rodir/solution.sh\necho \"test\"",
       "solution.sh": "add() { echo $(($1 + $2)); }"
     });
   });
