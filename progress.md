@@ -274,3 +274,15 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - Shared palette and lighting tie the illustrations to the neon sunset / Colosseum visual language; each image remains text-free so language metadata stays in the card UI.
 - Frontend-only asset changes. No React behavior, PocketBase integration, compiler calls, or `Source_backend/` files changed.
 - CI and browser rendering have not yet been verified for this refresh.
+
+
+## Playground customization and UI readability — 2026-12-13
+
+- Expanded the Monaco color-scheme catalog with Catppuccin Mocha, Tokyo Night, One Dark Pro, Rosé Pine, Ayu Dark, Night Owl, Kanagawa, Palenight, and Everforest.
+- Added a Playground-only font-family selector with JetBrains Mono, Fira Code, IBM Plex Mono, Cascadia Code, Source Code Pro, Consolas, and system monospace choices. The selection is saved locally in this browser; no new profile field is assumed.
+- Added rename and delete controls for Playground source files, with compiler allow-list validation, collision checks, active-file switching, and protection against deleting the final file.
+- Preserved SQLite's special compiler input contract while allowing its single SQL document to be renamed.
+- Removed PocketBase-specific implementation captions from the login and settings UI, generalized the problem-loading error, and removed the Playground backend-contract explainer under the heading.
+- Increased secondary interface typography and control sizing with a restrained minimum type scale; Monaco editor font-size remains independently controlled.
+- No new backend endpoints, collections, fields, or behavior. No files under `Source_backend/` changed.
+- CI and browser verification are pending.
