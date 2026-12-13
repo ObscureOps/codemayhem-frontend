@@ -949,3 +949,221 @@ body {
   box-shadow:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35));
 }
 .login-arena-card-heading .login-arena-crest svg { width:100%;height:100%; }
+
+
+/* Login composition refinement: integrate the sign-in surface with the arena art. */
+.login-arena-screen {
+  min-height:100svh;
+  min-height:100dvh;
+  overflow-x:hidden;
+  overflow-y:auto;
+  background-color:#211619;
+  background-image:url("/gladiator-arena-login.png");
+  background-repeat:no-repeat;
+  background-position:center center;
+  background-size:cover;
+  background-attachment:scroll;
+}
+.login-arena-screen::before {
+  opacity:1;
+  background:
+    linear-gradient(90deg,
+      rgba(18,11,14,.08) 0%,
+      rgba(18,11,14,.04) 34%,
+      rgba(22,13,16,.18) 56%,
+      rgba(17,11,14,.48) 100%),
+    linear-gradient(180deg,
+      rgba(15,10,13,.20) 0%,
+      transparent 22%,
+      transparent 72%,
+      rgba(12,9,12,.48) 100%);
+}
+.login-arena-layout {
+  width:min(1420px,100%);
+  grid-template-columns:minmax(0,1fr) minmax(340px,405px);
+  gap:clamp(30px,4.2vw,68px);
+  margin:clamp(22px,4vh,48px) auto;
+  align-items:center;
+}
+.login-arena-story {
+  width:auto;
+  max-width:510px;
+  margin-left:clamp(210px,23vw,365px);
+  padding:20px 0 26px;
+}
+.login-arena-story h1 {
+  font-size:clamp(43px,4.2vw,62px);
+  line-height:.98;
+  letter-spacing:-1.2px;
+}
+.login-arena-story .login-description {
+  max-width:470px;
+  font-size:clamp(15px,1.15vw,17px);
+  line-height:1.5;
+}
+.login-arena-card {
+  width:100%;
+  max-width:405px;
+  justify-self:end;
+  padding:30px 30px 24px;
+  border:1px solid rgba(205,157,99,.56);
+  border-radius:7px;
+  background:
+    linear-gradient(145deg,rgba(37,25,25,.82),rgba(20,15,18,.88));
+  box-shadow:
+    inset 0 1px 0 rgba(255,231,190,.10),
+    inset 0 0 0 1px rgba(80,49,39,.45),
+    0 18px 54px rgba(8,5,7,.40);
+  -webkit-backdrop-filter:blur(18px) saturate(.82);
+  backdrop-filter:blur(18px) saturate(.82);
+}
+.login-arena-card::before,
+.login-arena-card::after {
+  width:13px;
+  height:13px;
+  opacity:.72;
+}
+.login-arena-card-heading {
+  gap:12px;
+  margin:0 0 23px;
+  padding-bottom:16px;
+  border-bottom:1px solid rgba(205,157,99,.25);
+}
+.login-arena-card-heading .login-arena-crest {
+  width:34px;
+  height:34px;
+  flex-basis:34px;
+  color:#e5b66f;
+  filter:drop-shadow(0 2px 5px rgba(0,0,0,.45));
+}
+.login-arena-card-heading>span:last-child {
+  color:#d7b47d;
+  font-size:9px;
+  letter-spacing:2.1px;
+}
+.login-arena-card h2 {
+  margin:0 0 5px;
+  color:#f3e4cf;
+  font-size:clamp(28px,2.2vw,32px);
+  line-height:1.05;
+}
+.login-arena-card>p {
+  color:rgba(235,216,190,.78);
+  font-size:16px;
+}
+.login-arena-google {
+  min-height:51px;
+  margin-top:25px;
+  padding:0 16px;
+  border:1px solid rgba(218,174,111,.68);
+  border-radius:4px;
+  color:#f3e2c6;
+  background:linear-gradient(135deg,rgba(117,55,43,.96),rgba(77,34,33,.98));
+  box-shadow:
+    inset 0 1px 0 rgba(255,224,176,.13),
+    0 3px 0 rgba(35,17,18,.78),
+    0 8px 18px rgba(7,4,6,.20);
+  font:600 11px "Cinzel",serif;
+  letter-spacing:.65px;
+  transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease;
+}
+.login-arena-google:hover:not(:disabled) {
+  transform:translateY(-1px);
+  border-color:#e7c58e;
+  background:linear-gradient(135deg,rgba(139,66,48,.98),rgba(91,39,36,.99));
+  box-shadow:inset 0 1px 0 rgba(255,224,176,.18),0 4px 0 rgba(35,17,18,.78),0 10px 22px rgba(7,4,6,.28);
+}
+.login-arena-google:focus-visible {
+  outline:2px solid #f1cb8d;
+  outline-offset:3px;
+}
+.login-arena-google .google-glyph {
+  width:18px;
+  height:18px;
+  padding:2px;
+  border-radius:50%;
+  background:#fff;
+}
+.login-arena-card .login-card-foot {
+  margin-top:22px;
+  padding-top:13px;
+  color:rgba(218,190,151,.72);
+  border-color:rgba(205,157,99,.24);
+  font-size:8px;
+  letter-spacing:.35px;
+}
+.login-arena-footer {
+  padding-top:6px;
+  color:rgba(238,215,184,.86);
+}
+.login-arena-footer b { color:#efc17b; }
+
+@media (max-width:1200px) {
+  .login-arena-layout {
+    grid-template-columns:minmax(0,1fr) minmax(320px,380px);
+    gap:28px;
+  }
+  .login-arena-story {
+    margin-left:clamp(175px,20vw,270px);
+  }
+  .login-arena-story h1 { font-size:clamp(40px,4.4vw,54px); }
+  .login-arena-card { padding:27px 25px 22px; }
+}
+@media (max-width:900px) {
+  .login-arena-screen {
+    background-position:38% center;
+  }
+  .login-arena-screen::before {
+    background:
+      linear-gradient(90deg,rgba(15,10,13,.30),rgba(17,11,14,.54)),
+      linear-gradient(180deg,rgba(15,10,13,.12),rgba(15,10,13,.52));
+  }
+  .login-arena-layout {
+    width:min(620px,100%);
+    grid-template-columns:minmax(0,1fr);
+    gap:22px;
+    margin:24px auto;
+  }
+  .login-arena-story {
+    max-width:490px;
+    width:100%;
+    margin:0 0 0 auto;
+    padding:10px 0 0 18%;
+  }
+  .login-arena-story h1 { font-size:clamp(42px,7vw,58px); }
+  .login-arena-card {
+    width:min(405px,100%);
+    max-width:none;
+    justify-self:end;
+  }
+}
+@media (max-width:600px) {
+  .login-arena-screen {
+    min-height:100svh;
+    padding:13px 16px 14px;
+    background-position:31% center;
+  }
+  .login-arena-header .brand { font-size:19px; }
+  .login-arena-header .brand-mark { width:39px;height:39px; }
+  .login-arena-header .service-note { font-size:7px;letter-spacing:.8px; }
+  .login-arena-layout {
+    width:100%;
+    gap:18px;
+    margin:20px auto;
+  }
+  .login-arena-story { padding:0 0 0 8%; }
+  .login-arena-story .overline { font-size:8px;letter-spacing:1px; }
+  .login-arena-story h1 { margin:10px 0;font-size:clamp(37px,11vw,46px); }
+  .login-arena-story .login-description { font-size:14px; }
+  .login-laurel-divider { width:min(260px,100%);margin-top:12px; }
+  .login-arena-card { padding:22px 19px 18px; }
+  .login-arena-card-heading { margin-bottom:18px; }
+  .login-arena-card h2 { font-size:27px; }
+  .login-arena-card>p { font-size:15px; }
+  .login-arena-google { min-height:48px;margin-top:20px; }
+  .login-arena-card .login-card-foot { gap:7px;font-size:7px; }
+  .login-arena-footer { gap:7px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .login-arena-google { transition:none; }
+}
