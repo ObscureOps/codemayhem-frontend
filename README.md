@@ -33,11 +33,11 @@ The defaults come from `Source_backend/note.md`. Override them for local develop
 The app uses the collections defined in `Source_backend/PocketBaseExportCollection.json`:
 
 - `users`: Google OAuth identity, avatar, display name, and editor preferences.
-- `problems`: title, description, language, boilerplate, and author.
+- `problems`: title, description, language, harness, reference solution, boilerplate, and author.
 - `attempted`: the user's saved workspace per problem.
-- `solved`: existing backend-created progress records, shown read-only.
+- `solved`: progress records created after the frontend runs the same harness against the reference and submitted solutions, confirms both exit statuses are zero, and compares output.
 
-Problem queries explicitly select display fields and do not request the `harness` or `solution` fields. A saved editor workspace is serialized to JSON in the existing `attempted.solution` text field, preserving multiple files and standard input. Legacy plain-text attempts remain readable.
+Problem-library queries select display fields only. Opening a problem loads its harness and reference solution for the execution workflow. Problem Studio validates a reference solution before creating the record. A saved editor workspace is serialized to JSON in the existing `attempted.solution` text field.
 
 ### Compiler microservice
 
@@ -52,7 +52,7 @@ The app discovers language names, toolchain versions, and allowed file patterns 
 
 The result uses the backend's `toolchain`, `name`, `output`, and `status` fields. SQLite receives its query as `input` and an empty `files` object, matching its supplied configuration.
 
-The current compiler contract is an execution service, not an online-judge verdict API. The UI therefore displays actual output and exit status, but does not invent Accepted/Wrong Answer results or create `solved` records from a successful process exit.
+The compiler is an execution service, not an online-judge verdict API. The frontend implements the backend-specified harness workflow: execute the reference and submitted solution with the same harness, require both statuses to be zero, and compare their outputs. SQLite is the exception: send reference/submitted SQL followed by harness SQL as `input`, with an empty `files` object. Normal language harnesses use separate main and solution files and do not use standard input.
 
 ## Quality checks
 
