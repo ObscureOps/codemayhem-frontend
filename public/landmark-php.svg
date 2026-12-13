@@ -1,17 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 320">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 320" shape-rendering="crispEdges">
 <defs>
- <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#552047"/><stop offset=".58" stop-color="#d64c59"/><stop offset="1" stop-color="#f6a24e"/></linearGradient>
- <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#d99a69"/><stop offset="1" stop-color="#68465b"/></linearGradient>
- <pattern id="grain" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M2 4h3v2H2zm10 8h2v2h-2z" fill="#f5c18b" opacity=".18"/></pattern>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#251333"/><stop offset=".46" stop-color="#8c285d"/><stop offset=".76" stop-color="#ed5b62"/><stop offset="1" stop-color="#ffb45f"/></linearGradient>
+ <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#f4bd78"/><stop offset=".48" stop-color="#bd795f"/><stop offset="1" stop-color="#593650"/></linearGradient>
+ <linearGradient id="shade" x2="0" y2="1"><stop stop-color="#663650"/><stop offset="1" stop-color="#241d3a"/></linearGradient>
+ <linearGradient id="glow" x2="0" y2="1"><stop stop-color="#ffe39a"/><stop offset="1" stop-color="#ff824f"/></linearGradient>
+ <pattern id="grain" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M2 3h2v2H2zM12 10h2v2h-2zM6 15h1v1H6z" fill="#ffe0a0" opacity=".16"/></pattern>
+ <pattern id="brick" width="34" height="18" patternUnits="userSpaceOnUse"><path d="M0 0H34M0 9H34M17 0V9M5 9V18" stroke="#321f3d" stroke-width="2" opacity=".5"/></pattern>
 </defs>
 <rect width="900" height="320" fill="url(#sky)"/>
-<path d="M0 88L80 40l70 34 88-56 90 50 90-38 80 47 90-48 90 46 90-45 142 55v70H0z" fill="#57294f" opacity=".58"/>
-<circle cx="680" cy="90" r="54" fill="#ffcf79" opacity=".85"/>
-<path d="M0 225h900v95H0z" fill="#2d203c"/>
-<path d="M0 255h900v65H0z" fill="url(#stone)"/>
-<g><path d="M190 130h520v125H190z" fill="#68465a"/><path d="M155 125L450 45l295 80z" fill="#d99469"/><path d="M180 118L450 53l270 65" fill="none" stroke="#f2bd7b" stroke-width="13"/><path d="M210 135v120h24V135zm105 0v120h24V135zm105 0v120h24V135zm105 0v120h24V135zm105 0v120h24V135z" fill="#e7b27b"/><path d="M175 255h550v22H175z" fill="#d18d69"/><path d="M140 277h620v12H140z" fill="#38263f"/></g>
-<path d="M0 296h900v24H0z" fill="#34233d"/>
-<path d="M0 296h900v24H0z" fill="url(#grain)"/>
-<g fill="#f7c17b" opacity=".8"><path d="M0 282h900v3H0z"/><path d="M0 305h900v2H0z"/></g>
-<rect width="900" height="320" fill="url(#grain)" opacity=".8"/>
+<path d="M0 82L80 48 138 64 212 24 282 55 362 18 436 55 520 24 596 61 676 20 750 53 830 17 900 55V0H0Z" fill="#3c214d" opacity=".62"/>
+<circle cx="694" cy="102" r="56" fill="#ffcf7c" opacity=".15"/><circle cx="694" cy="102" r="36" fill="url(#glow)"/>
+<path d="M0 190L86 170 155 181 230 154 302 176 382 148 468 177 545 150 625 173 712 144 790 169 900 142V320H0Z" fill="#442442" opacity=".58"/>
+
+<!-- Greek Doric temple: triangular pediment, fluted columns, wide stair platform -->
+<path d="M214 117L450 35 686 117Z" fill="#9b5d61" stroke="#f5c27f" stroke-width="5"/>
+<path d="M250 108L450 47 650 108Z" fill="#3c2543"/>
+<path d="M226 117H674V137H226Z" fill="#f4c17c" stroke="#57344c" stroke-width="4"/>
+<path d="M250 138H650V248H250Z" fill="#694052"/>
+<g fill="url(#stone)" stroke="#57334a" stroke-width="4">
+ <path d="M266 144H297V240H266Z"/><path d="M326 144H357V240H326Z"/><path d="M386 144H417V240H386Z"/><path d="M446 144H477V240H446Z"/><path d="M506 144H537V240H506Z"/><path d="M566 144H597V240H566Z"/><path d="M626 144H657V240H626Z"/>
+</g>
+<g stroke="#8a5360" stroke-width="3"><path d="M275 148V235M284 148V235M335 148V235M344 148V235M395 148V235M404 148V235M455 148V235M464 148V235M515 148V235M524 148V235M575 148V235M584 148V235M635 148V235M644 148V235"/></g>
+<g fill="#f8cd8b"><path d="M260 137h43v11h-43zM320 137h43v11h-43zM380 137h43v11h-43zM440 137h43v11h-43zM500 137h43v11h-43zM560 137h43v11h-43zM620 137h43v11h-43z"/></g>
+<path d="M222 240H678V257H222Z" fill="#f0b879"/><path d="M194 257H706V274H194Z" fill="#9a5b5e"/><path d="M160 274H740V291H160Z" fill="#f1bd7c"/>
+<path d="M450 61L465 100H435Z" fill="#f4bd7c"/><circle cx="450" cy="86" r="8" fill="#4b2947"/>
+<path d="M0 294H900V320H0Z" fill="#261d36"/>
+
+<path d="M0 284L118 267 214 278 315 260 418 276 527 257 630 278 744 259 900 276V320H0Z" fill="#211b34"/>
+<path d="M0 296L900 296" stroke="#ffb66b" stroke-width="3" opacity=".72"/>
+<rect width="900" height="320" fill="url(#grain)"/>
+<path d="M0 0H900V8H0Z" fill="#f58a70" opacity=".3"/>
 </svg>
