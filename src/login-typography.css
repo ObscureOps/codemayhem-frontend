@@ -130,3 +130,43 @@
     font-size: 25px;
   }
 }
+
+/* Login brand lockup: a compact arcade wordmark that belongs in the neon
+   pixel-art arena while reusing the exact temple mark from the app shell. */
+.login-arena-header .brand {
+  gap:11px;
+  color:#ffe0a0;
+  font-family:"Space Grotesk",sans-serif;
+  font-size:19px;
+  font-weight:800;
+  line-height:1;
+  letter-spacing:.075em;
+  text-transform:uppercase;
+  text-shadow:0 2px 0 rgba(57,20,48,.9),0 0 14px rgba(255,174,99,.28);
+}
+.login-arena-header .brand-mark {
+  width:48px;
+  height:48px;
+  color:#ffd18a;
+  filter:
+    drop-shadow(1px 1px 0 rgba(105,35,75,.9))
+    drop-shadow(0 0 7px rgba(255,174,99,.42));
+}
+.login-arena-header .brand-mark svg {
+  shape-rendering:geometricPrecision;
+}
+.login-arena-header .brand-accent {
+  color:#ffad79;
+  text-shadow:0 2px 0 rgba(77,24,62,.95),0 0 12px rgba(255,105,126,.3);
+}
+@media (max-width:600px) {
+  .login-arena-header .brand {
+    gap:8px;
+    font-size:16px;
+    letter-spacing:.055em;
+  }
+  .login-arena-header .brand-mark {
+    width:42px;
+    height:42px;
+  }
+}
