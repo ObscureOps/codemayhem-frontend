@@ -8,8 +8,8 @@ import { executeReference, languageFiles } from "./problemWorkflow";
 const examples = {
   c: {
     harness: '#include <assert.h>\n#include <stdio.h>\nint add(int a, int b);\nint main(void) { assert(add(1, 2) == 3); puts("All tests passed"); return 0; }',
-    solution: 'int add(int a, int b) { return a + b; }',
-    boilerplate: 'int add(int a, int b) {\n    // Write your solution here.\n    return 0;\n}'
+    solution: 'int add(int a, int b);\nint add(int a, int b) { return a + b; }',
+    boilerplate: 'int add(int a, int b);\nint add(int a, int b) {\n    // Write your solution here.\n    return 0;\n}'
   },
   cpp: {
     harness: '#include <cassert>\n#include <iostream>\nint add(int a, int b);\nint main() { assert(add(1, 2) == 3); std::cout << "All tests passed\\n"; }',
