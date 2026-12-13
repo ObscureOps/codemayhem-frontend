@@ -296,3 +296,9 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - The default remains unchanged (off), so users who prefer the original vivid appearance keep it.
 - No PocketBase operations, compiler behavior, routes, collections, endpoints, or Source_backend files changed.
 - CI and browser verification are pending.
+
+
+## Browser tab title refinement — 2026-12-13
+
+- Changed the document title to `CodeMayhem | Practice with purpose`, using the requested vertical-bar separator instead of the previous dash.
+- No application behavior, routing, backend integration, or `Source_backend/` files changed.
