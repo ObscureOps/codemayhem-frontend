@@ -1938,7 +1938,7 @@ body {
   color:#fff0dc;
   background-image:
     linear-gradient(180deg,rgba(19,7,34,.64),rgba(16,7,31,.82)),
-    url("/neon-sunset-gladiator-arena.png");
+    url("/pixel-gladiator-at-sunset.png");
   background-position:center top,center center;
   background-size:cover,cover;
   background-attachment:fixed;
@@ -1987,8 +1987,7 @@ body {
   z-index:0;
   content:"";
   inset:0;
-  background:url("/neon-sunset-gladiator-arena.png") center 48%/cover no-repeat;
-  transform:scaleX(-1);
+  background:url("/pixel-gladiator-at-sunset.png") center 48%/cover no-repeat;
   opacity:.98;
 }
 .arena-welcome::after {
@@ -2127,7 +2126,7 @@ body {
   border-right: 1px solid rgba(255, 119, 157, .48);
   background:
     linear-gradient(180deg,rgba(31, 10, 47, .84),rgba(20, 8, 38, .92)),
-    url("/neon-sunset-gladiator-arena.png") 78% center / auto 100% no-repeat,
+    url("/pixel-gladiator-at-sunset.png") 78% center / auto 100% no-repeat,
     #180b2c;
   box-shadow:
     inset -1px 0 rgba(255, 205, 150, .12),
