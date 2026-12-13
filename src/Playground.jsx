@@ -207,7 +207,7 @@ export default function Playground({ editorTheme, fontSize, setEditorTheme, setF
           value={files[activeFile] || ""}
           onChange={(value) => setFiles((current) => ({ ...current, [activeFile]: value || "" }))}
           options={{
-            automaticLayout: true, minimap: { enabled: true }, fontSize: Number(fontSize) || 16, lineHeight: 24,
+            automaticLayout: true, minimap: { enabled: true }, fontSize: Number(fontSize) || 16, lineHeight: 26,
             fontFamily: "'JetBrains Mono', 'SFMono-Regular', Consolas, monospace",
             padding: { top: 20, bottom: 20 }, scrollBeyondLastLine: false,
             tabSize: 2, wordWrap: "on", roundedSelection: false,
