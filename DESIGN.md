@@ -1,38 +1,30 @@
 # CodeMayhem product design
 
-## Design direction: The Arena
+## Direction: The Arena, balanced
 
-CodeMayhem's visual identity is a Roman Colosseum reimagined as a premium retro-RPG coding arena. The metaphor is simple: problems are trials, each execution is a test in the arena, and solved challenges are victories earned through skill.
-
-The interface should feel atmospheric and distinctive without becoming a novelty costume. The workbench remains a serious programming environment: code, problem statements, execution output, and navigation always take priority over decoration.
+CodeMayhem is a serious coding practice platform with a subtle Roman Colosseum identity. The arena is a visual metaphor for focused practice, not a game world. Krillio/Terraria are references for distinctive typography, tactile detail, and crafted visual personality, not for copying game HUDs or pixel-game layouts.
 
 ## Visual principles
 
-- Dark volcanic stone, weathered travertine, bronze, parchment, and deep oxblood accents.
-- Warm torchlight and late-afternoon arena sunlight; restrained metallic highlights rather than constant glow.
-- Classical Roman display typography for major headings, readable sans-serif for explanatory text, and IBM Plex Mono for technical metadata. Monaco remains the code editor.
-- Original Colosseum architecture, arches, arena floor, standards, and torch motifs.
-- Terraria-like tactile panel treatment: clear frames, layered borders, compact tabs, deliberate hover states, and satisfying active states.
-- Retro-RPG/HUD information hierarchy: compact labels, challenge metrics, clear status indicators, and visible execution results.
-- Keep a parchment/travertine light appearance available through the existing theme preference.
-- Every control needs hover, focus-visible, disabled, loading, empty, and error states where applicable.
-- Responsive layouts must remain usable on tablet and mobile.
+- Professional dashboard structure first: clear hierarchy, useful density, familiar navigation, readable cards, and calm spacing.
+- Use the Colosseum as restrained atmosphere: architectural imagery, laurel details, muted oxblood, antique bronze, and warm stone.
+- Palette: charcoal and slate for the dark interface; parchment and travertine for light mode; bronze is an accent, not a constant glow.
+- Display typography may feel classical; interface copy stays highly legible; technical metadata uses a restrained monospace; Monaco remains the code editor.
+- Use thin borders, soft depth, and small tactile details. Avoid heavy pixel frames, fantasy HUDs, oversized game badges, and decorative clutter.
+- Keep problem statements, editor, compiler output, attempts, and progress as the main content.
+- Responsive layouts and accessible focus/disabled/loading/error states remain required.
 
-## Interaction principles
+## Real product structure
 
-- Navigation is predictable and preserves context.
-- Search and filters update the visible problem list immediately.
-- Monaco editor tabs reflect actual workspace files.
-- Run output is clearly distinguished from saved attempts and solved progress.
-- Saving has visible pending, success, and error feedback.
-- Theme and profile preferences are persisted only through existing user fields.
-- Visual redesigns must preserve current PocketBase collections/fields, authentication flow, compiler request/response contract, problem harness workflow, and all existing application behavior.
-- `Source_backend/` is the source of truth and remains read-only during UI work. No new backend endpoint, collection, field, or business capability may be invented.
+The dashboard uses existing PocketBase data for available problems, saved attempts, solved problems, and live compiler language count. Featured cards are actual problems. Recent activity is actual saved attempts.
 
-## Original assets
+Existing navigation and workflows are Dashboard, Problem Library, Playground, My Attempts, Progress, Preferences, and Problem Studio. Problem Studio is an existing route linked from the Problem Library.
 
-- `public/arena-world.svg` — original Colosseum panorama used as the atmospheric backdrop.
-- `src/arena.css` — presentation-only theme layer imported after the existing app styles.
-- The earlier Abyssal Depth experiment remains in the branch as an inactive fallback reference; it is not imported by the active application.
+Do not visually imply features that do not exist. There is no current leaderboard, XP/level system, streak counter, or daily challenge feature. Do not fabricate data or add new backend-dependent functionality to imitate a mockup.
 
-All CodeMayhem scenery and visual assets are original. The project uses broad visual principles, not copied logos, proprietary sprites, or exact branded screens.
+## Non-negotiable implementation boundary
+
+- `Source_backend/` is the source of truth and remains read-only.
+- No new endpoint, collection, field, backend business logic, or invented capability.
+- Preserve existing PocketBase authentication, collection queries/writes, compiler request/response contracts, problem harness workflow, saved attempts, solved comparison, and editor behavior.
+- Visual work should be presentation-only unless an explicitly requested frontend interaction can be implemented entirely with existing data and contracts.
