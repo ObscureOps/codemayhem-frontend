@@ -1,5 +1,5 @@
 import { createContext, lazy, Suspense, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { Navigate, NavLink, Outlet, Route, Routes, Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Navigate, NavLink, Outlet, Route, Routes, Link, useLocation, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,9 +15,7 @@ import {
   UserRound, X, Zap
 } from "lucide-react";
 import {
-  avatarUrl, compilerPayload, decodeWorkspace, defaultFileName, editorLanguage,
-  encodeWorkspace, friendlyError, getCompilerInfo, getMyAttempt, getMyRecords,
-  getProblemList, pb, problemFields, runCompiler
+  avatarUrl, friendlyError, getCompilerInfo, getMyRecords, getProblemList, pb
 } from "./backend";
 
 const Editor = lazy(() => import("@monaco-editor/react"));
@@ -449,194 +447,6 @@ function PageIntro({ kicker, title, description, count, countLabel }) {
   return <section className="page-intro"><div><span className="eyebrow"><span className="eyebrow-line" /> {kicker}</span><h1>{title}</h1><p>{description}</p></div>{count !== undefined && <div className="intro-stat"><strong>{count ?? "—"}</strong><span>{countLabel}</span></div>}</section>;
 }
 
-function ProblemPage() {
-  const { id } = useParams();
-  const { user } = useAuth();
-  const { theme } = useTheme();
-  const queryClient = useQueryClient();
-  const [files, setFiles] = useState({});
-  const [activeFile, setActiveFile] = useState("");
-  const [stdin, setStdin] = useState("");
-  const [runResult, setRunResult] = useState(null);
-  const [notice, setNotice] = useState(null);
-  const [ready, setReady] = useState(false);
-  const [addOpen, setAddOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
-
-  const problem = useQuery({
-    queryKey: ["problem", id],
-    queryFn: () => pb.collection("problems").getOne(id, { fields: problemFields })
-  });
-  const compiler = useQuery({ queryKey: ["compiler-info"], queryFn: getCompilerInfo, staleTime: 120_000 });
-  const attempt = useQuery({
-    queryKey: ["attempt", user.id, id],
-    queryFn: () => getMyAttempt(user.id, id)
-  });
-
-  useEffect(() => {
-    setReady(false);
-    setRunResult(null);
-    setNotice(null);
-  }, [id]);
-
-  const record = problem.data;
-  const languageInfo = compiler.data?.[record?.language];
-  const isSqlite = record?.language === "sqlite";
-
-  useEffect(() => {
-    if (!record || !compiler.data || attempt.isLoading || ready) return;
-    const initialName = defaultFileName(record.language, languageInfo?.allowedFiles || []);
-    const workspace = decodeWorkspace(attempt.data?.solution, initialName, record.boilerplate || "");
-    const nextFiles = { ...workspace.files };
-    if (isSqlite && !nextFiles["query.sql"]) nextFiles["query.sql"] = workspace.input || record.boilerplate || "";
-    setFiles(nextFiles);
-    setActiveFile(Object.keys(nextFiles)[0] || initialName);
-    setStdin(workspace.input);
-    setReady(true);
-  }, [record, compiler.data, languageInfo, attempt.data, attempt.isLoading, ready, isSqlite]);
-
-  const runner = useMutation({
-    mutationFn: () => {
-      const payload = compilerPayload(record.language, files, stdin);
-      return runCompiler(record.language, payload.files, payload.input);
-    },
-    onSuccess: (result) => { setRunResult(result); setNotice(null); },
-    onError: (error) => { setRunResult(null); setNotice({ type: "error", text: friendlyError(error) }); }
-  });
-
-  const saver = useMutation({
-    mutationFn: async () => {
-      const solution = encodeWorkspace(files, isSqlite ? "" : stdin);
-      if (attempt.data?.id) return pb.collection("attempted").update(attempt.data.id, { solution });
-      return pb.collection("attempted").create({ author: user.id, problem: id, solution });
-    },
-    onSuccess: async () => {
-      setNotice({ type: "success", text: "Your workspace has been saved." });
-      await queryClient.invalidateQueries({ queryKey: ["attempt", user.id, id] });
-      await queryClient.invalidateQueries({ queryKey: ["attempts", user.id] });
-    },
-    onError: (error) => setNotice({ type: "error", text: friendlyError(error) })
-  });
-
-  const allowedFiles = languageInfo?.allowedFiles || [];
-  const addableFiles = allowedFiles.map((pattern) => pattern.replace("*", "helper"))
-    .filter((fileName) => !Object.prototype.hasOwnProperty.call(files, fileName));
-
-  function addFile(fileName) {
-    setFiles((current) => ({ ...current, [fileName]: "" }));
-    setActiveFile(fileName);
-    setAddOpen(false);
-  }
-
-  async function copyOutput() {
-    if (!runResult?.output) return;
-    try {
-      await navigator.clipboard.writeText(runResult.output);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1500);
-    } catch {
-      setNotice({ type: "error", text: "Clipboard access is unavailable in this browser." });
-    }
-  }
-
-  useEffect(() => {
-    function onKeyDown(event) {
-      if ((event.ctrlKey || event.metaKey) && event.key === "Enter" && record && ready && !runner.isPending) {
-        event.preventDefault();
-        runner.mutate();
-      }
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s" && record && ready && !saver.isPending) {
-        event.preventDefault();
-        saver.mutate();
-      }
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  });
-
-  if (problem.isLoading || compiler.isLoading || attempt.isLoading || (!ready && !problem.error && !compiler.error)) {
-    return <div className="loading-page"><span className="spinner" /> Preparing your workspace…</div>;
-  }
-  if (problem.error) return <EmptyState icon={CircleAlert} title="Problem unavailable" text={friendlyError(problem.error)} action={<Link className="button button-secondary" to="/problems">Back to library</Link>} />;
-
-  const description = (record.description || "").split(/\r?\n/);
-
-  return <div className="workspace-page">
-    <div className="workspace-breadcrumb"><Link to="/problems"><ArrowLeft size={14} /> Problem library</Link><span>/</span><strong>{record.title}</strong></div>
-    <div className="workspace-title-row"><div><span className="eyebrow"><span className="eyebrow-line" /> PROBLEM WORKSPACE</span><h1>{record.title}</h1><p>Read carefully, work through an approach, and run your solution.</p></div><LanguagePill language={record.language} /></div>
-    {compiler.error ? <InlineError>Compiler service unavailable: {friendlyError(compiler.error)}</InlineError> : !languageInfo ? <InlineError>The compiler service does not advertise support for “{record.language}”.</InlineError> : (
-      <div className="workspace-layout">
-        <motion.aside className="prompt-panel" initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }}>
-          <div className="panel-heading"><span><BookOpen size={15} /> Problem brief</span><span className="panel-overline">DESCRIPTION</span></div>
-          <div className="prompt-content">{description.map((line, index) => <p key={index}>{line || "\u00a0"}</p>)}</div>
-          <div className="prompt-bottom"><div className="prompt-hint"><Sparkles size={14} /><span>Take a moment to plan before you code. A clear approach makes debugging easier.</span></div></div>
-        </motion.aside>
-
-        <section className="editor-column">
-          <div className="editor-shell">
-            <div className="editor-shell-toolbar">
-              <div className="editor-shell-label"><span className="connected-dot" /><strong>Editor</strong><span className="editor-subtitle">Your working files</span></div>
-              <div className="editor-actions">
-                <span className="keyboard-tip">⌘ ↵ Run</span>
-                <button className="button button-secondary button-compact" onClick={() => saver.mutate()} disabled={saver.isPending}><Check size={13} />{saver.isPending ? "Saving…" : "Save"}<kbd>⌘ S</kbd></button>
-                <button className="button button-primary button-compact" onClick={() => runner.mutate()} disabled={runner.isPending}><Play size={13} fill="currentColor" />{runner.isPending ? "Running…" : "Run code"}</button>
-              </div>
-            </div>
-            <div className="file-tabs">
-              <div className="file-tab-list">
-                {Object.keys(files).map((fileName) => <button key={fileName} className={"file-tab" + (activeFile === fileName ? " file-tab-active" : "")} onClick={() => setActiveFile(fileName)}><FileCode2 size={13} />{fileName}</button>)}
-              </div>
-              {addableFiles.length > 0 && <Dialog.Root open={addOpen} onOpenChange={setAddOpen}>
-                <Dialog.Trigger asChild><button className="add-file-trigger"><FilePlus2 size={14} /> Add file</button></Dialog.Trigger>
-                <Dialog.Portal>
-                  <Dialog.Overlay className="dialog-overlay" />
-                  <Dialog.Content className="dialog-content">
-                    <div className="dialog-header"><div><span className="eyebrow">WORKSPACE FILES</span><Dialog.Title>Add a source file</Dialog.Title><Dialog.Description>Choose a filename allowed by the compiler service.</Dialog.Description></div><Dialog.Close asChild><button className="icon-action" aria-label="Close"><X size={17} /></button></Dialog.Close></div>
-                    <div className="file-options">{addableFiles.map((fileName) => <button key={fileName} onClick={() => addFile(fileName)}><FileCode2 size={15} /><span>{fileName}</span><ArrowRight size={14} /></button>)}</div>
-                  </Dialog.Content>
-                </Dialog.Portal>
-              </Dialog.Root>}
-              <span className="editor-language">{languageNames[record.language] || record.language}</span>
-            </div>
-            <div className="monaco-host">
-            <Suspense fallback={<div className="editor-loading"><span className="spinner" /> Loading code editor…</div>}>
-              <Editor
-                height="430px"
-                path={activeFile}
-                language={editorLanguage(record.language)}
-                theme={theme === "light" ? "light" : "vs-dark"}
-                value={files[activeFile] || ""}
-                onChange={(value) => setFiles((current) => ({ ...current, [activeFile]: value || "" }))}
-                options={{
-                  automaticLayout: true, minimap: { enabled: false }, fontSize: Number(user?.fontSize) || 13, lineHeight: 23,
-                  fontFamily: "'JetBrains Mono', 'SFMono-Regular', Consolas, monospace",
-                  padding: { top: 18, bottom: 18 }, scrollBeyondLastLine: false,
-                  tabSize: 2, wordWrap: "on", roundedSelection: false,
-                  renderLineHighlight: "all", overviewRulerBorder: false,
-                  scrollbar: { verticalScrollbarSize: 8, horizontalScrollbarSize: 8 },
-                  suggestOnTriggerCharacters: true
-                }}
-              />
-            </Suspense>
-            </div>
-            <div className="stdin-panel">
-              <div className="stdin-heading"><span><Terminal size={14} /> {isSqlite ? "SQL query" : "Standard input"}</span><small>{isSqlite ? "The SQL editor content is sent as input" : "Optional · passed to stdin"}</small></div>
-              {isSqlite ? <p className="stdin-note">SQLite runs against an in-memory database. Write the query in <code>query.sql</code>.</p> : <textarea value={stdin} onChange={(event) => setStdin(event.target.value)} placeholder="Enter input for your program…" rows={2} />}
-            </div>
-            <div className="output-panel">
-              <div className="output-topbar"><span><Terminal size={14} /> Console output</span><div>{runResult && <span className={"exit-code" + (runResult.status === 0 ? " exit-success" : " exit-error")}>Exit code {runResult.status}</span>}{runResult?.output && <button className="copy-output" onClick={copyOutput}><Copy size={13} />{copied ? "Copied" : "Copy"}</button>}</div></div>
-              <pre className={"console-output" + (!runResult ? " console-empty" : "")}>{runResult ? runResult.output || "(No output returned.)" : "Run your program to inspect its output here."}</pre>
-              {runResult && <div className="run-metadata"><span>Execution step: <b>{runResult.name || "Program"}</b></span><span>{Object.keys(runResult.toolchain || {}).length} toolchain component(s)</span></div>}
-              {runResult?.toolchain && <details className="toolchain-details"><summary>Toolchain versions</summary>{Object.entries(runResult.toolchain).map(([name, version]) => <div key={name}><b>{name}</b><span>{version.trim()}</span></div>)}</details>}
-            </div>
-          </div>
-          {notice && <div className={"toast-inline " + (notice.type === "success" ? "toast-success" : "toast-error")}>{notice.type === "success" ? <CheckCircle2 size={15} /> : <CircleAlert size={15} />}{notice.text}</div>}
-          <div className="contract-note"><CircleAlert size={14} /><span>This backend exposes code execution and output, not an online-judge verdict. A successful exit is not automatically marked as a solved problem.</span></div>
-        </section>
-      </div>
-    )}
-  </div>;
-}
 
 function AttemptsPage() {
   const { user } = useAuth();
@@ -665,7 +475,7 @@ function ProgressPage() {
         <span className="activity-icon activity-icon-green"><CheckCircle2 size={17} /></span><span className="activity-copy"><strong>{item.expand?.problem?.title || "Solved problem"}</strong><small>{languageNames[item.expand?.problem?.language] || "Code challenge"} · Recorded {formatDate(item.created)}</small></span><span className="solved-state"><Check size={13} /> Solved</span><ArrowUpRight size={16} />
       </Link>)}
     </div> : <EmptyState icon={Sparkles} title="Your first milestone is waiting" text="Solved records created by the backend will appear here as you progress." action={<Link to="/problems" className="button button-primary">Explore problems <ArrowRight size={14} /></Link>} />}
-    <div className="backend-note"><Sparkles size={15} /><span>This page reflects the PocketBase <code>solved</code> collection. The frontend does not create solved records from a successful compiler exit.</span></div>
+    <div className="backend-note"><Sparkles size={15} /><span>This page reflects the PocketBase <code>solved</code> collection. A solved record is created only after the reference and submitted implementations both exit successfully and produce matching output.</span></div>
   </div>;
 }
 
