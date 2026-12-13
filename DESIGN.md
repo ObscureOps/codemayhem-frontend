@@ -33,6 +33,6 @@ The interface should feel atmospheric and distinctive without becoming a novelty
 
 - `public/arena-world.svg` — original Colosseum panorama used as the atmospheric backdrop.
 - `src/arena.css` — presentation-only theme layer imported after the existing app styles.
-- The prior Abyssal Depth experiment remains in the isolated redesign branch as a fallback reference; The Arena is the active visual layer.
+- The earlier Abyssal Depth experiment remains in the branch as an inactive fallback reference; it is not imported by the active application.
 
 All CodeMayhem scenery and visual assets are original. The project uses broad visual principles, not copied logos, proprietary sprites, or exact branded screens.
