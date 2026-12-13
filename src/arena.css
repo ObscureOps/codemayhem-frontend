@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap");
 
 /* CODEMAYHEM: THE ARENA — original Roman-colosseum inspired visual system.
    This file is presentation-only. React behavior and backend integrations remain unchanged. */
@@ -1166,4 +1166,163 @@ body {
 }
 @media (prefers-reduced-motion:reduce) {
   .login-arena-google { transition:none; }
+}
+
+
+/* Neon sunset login artwork — the uploaded illustration is background art only.
+   Brand, copy and the PocketBase OAuth control remain real interface elements. */
+.login-arena-screen {
+  min-height:100svh;
+  background-color:#100e1c;
+  background-image:url("/neon-sunset-gladiator-arena.png");
+  background-position:center center;
+  background-size:cover;
+  background-repeat:no-repeat;
+  background-attachment:fixed;
+  color:#f1e6d7;
+}
+.login-arena-screen::before {
+  opacity:1;
+  background:
+    linear-gradient(90deg,
+      rgba(13,12,27,.12) 0%,
+      rgba(16,13,29,.08) 27%,
+      rgba(16,14,31,.28) 48%,
+      rgba(12,13,29,.72) 100%),
+    linear-gradient(180deg,
+      rgba(10,10,22,.30) 0%,
+      rgba(12,11,25,.02) 24%,
+      rgba(12,11,25,.16) 68%,
+      rgba(10,10,22,.76) 100%);
+  mask-image:none;
+}
+.login-arena-header .brand {
+  color:#f0c47d;
+  text-shadow:0 2px 12px rgba(8,7,18,.8);
+}
+.login-arena-header .service-note {
+  color:#f1c47e;
+  font-family:"Silkscreen","IBM Plex Mono",monospace;
+  font-size:8px;
+  letter-spacing:1px;
+  text-shadow:0 2px 9px rgba(7,7,18,.95);
+}
+.login-arena-story {
+  text-shadow:0 3px 16px rgba(8,7,18,.9);
+}
+.login-arena-story .overline {
+  color:#f1c17b;
+  font-family:"Silkscreen","IBM Plex Mono",monospace;
+  font-size:9px;
+  letter-spacing:1px;
+}
+.login-arena-story h1 {
+  color:#fff0dc;
+  text-shadow:0 3px 18px rgba(9,7,20,.86);
+}
+.login-arena-story h1 em {
+  color:#ffc16f;
+  text-shadow:0 3px 20px rgba(48,9,39,.8);
+}
+.login-arena-story .login-description {
+  color:#f0dfd6;
+  text-shadow:0 2px 12px rgba(10,8,22,.95);
+}
+.login-arena-card {
+  border:1px solid rgba(218,174,112,.72);
+  border-radius:5px;
+  background:
+    linear-gradient(145deg,rgba(19,21,43,.94),rgba(14,13,31,.94));
+  box-shadow:
+    inset 0 1px 0 rgba(255,224,179,.13),
+    inset 0 0 0 1px rgba(119,91,151,.22),
+    0 0 0 4px rgba(13,12,27,.30),
+    0 18px 60px rgba(5,4,16,.56);
+  backdrop-filter:blur(16px) saturate(1.12);
+}
+.login-arena-card::before,.login-arena-card::after {
+  border-color:#e3b56f;
+}
+.login-arena-card-heading {
+  border-color:rgba(216,173,112,.30);
+  color:#e8bd7a;
+  font-family:"Silkscreen","IBM Plex Mono",monospace;
+  font-size:8px;
+  letter-spacing:1px;
+}
+.login-arena-card-heading .login-arena-crest {
+  color:#f0c47b;
+  filter:drop-shadow(0 0 9px rgba(227,174,104,.2));
+}
+.login-arena-card h2 {
+  color:#fff0dc;
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:34px;
+  font-weight:700;
+}
+.login-arena-card>p {
+  color:rgba(235,222,216,.78);
+  font:16px/1.5 "Cormorant Garamond",Georgia,serif;
+}
+.login-arena-google {
+  border:1px solid rgba(229,190,129,.84);
+  border-radius:4px;
+  color:#211a24;
+  background:linear-gradient(180deg,#f0d29a,#c99556);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.42),
+    0 3px 0 #765034,
+    0 9px 24px rgba(5,4,15,.26);
+  font:700 10px "Silkscreen","IBM Plex Mono",monospace;
+  letter-spacing:.15px;
+}
+.login-arena-google:hover:not(:disabled) {
+  border-color:#ffe0a7;
+  background:linear-gradient(180deg,#ffe2ae,#d7a565);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 0 #765034,0 12px 28px rgba(5,4,15,.34);
+}
+.login-arena-google .google-glyph {
+  width:18px;
+  height:18px;
+  padding:2px;
+  border-radius:50%;
+  background:#fff;
+}
+.login-arena-card .login-card-foot {
+  border-color:rgba(213,171,111,.25);
+  color:rgba(224,197,158,.70);
+}
+.login-arena-footer {
+  color:rgba(244,220,190,.9);
+  text-shadow:0 2px 10px rgba(5,4,16,.95);
+}
+.login-arena-footer b { color:#f2c27b; }
+
+@media (max-width:900px) {
+  .login-arena-screen {
+    background-position:36% center;
+    background-attachment:scroll;
+  }
+  .login-arena-screen::before {
+    background:
+      linear-gradient(90deg,rgba(12,11,25,.28),rgba(12,11,25,.62)),
+      linear-gradient(180deg,rgba(10,9,22,.2),rgba(10,9,22,.58));
+  }
+  .login-arena-story {
+    margin:0;
+    padding:0 0 0 18%;
+  }
+}
+@media (max-width:600px) {
+  .login-arena-screen {
+    background-position:31% center;
+    padding:13px 16px 14px;
+  }
+  .login-arena-story { padding:0 0 0 4%; }
+  .login-arena-story h1 { font-size:clamp(36px,10vw,45px); }
+  .login-arena-card {
+    width:100%;
+    background:linear-gradient(145deg,rgba(19,21,43,.96),rgba(14,13,31,.97));
+  }
+  .login-arena-google { font-size:8px; }
 }
