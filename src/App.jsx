@@ -329,7 +329,7 @@ function DashboardPage() {
   const attemptItems = attempts.data?.items || [];
   const solvedItems = solved.data?.items || [];
   const solvedIds = new Set(solvedItems.map((record) => record.problem));
-  const firstName = (user?.name || "developer").trim().split(/\\s+/)[0];
+  const firstName = (user?.name || "developer").trim().split(/\s+/)[0];
   const busy = problems.isLoading || attempts.isLoading || solved.isLoading;
   const nextProblem = problemItems.find((problem) => !solvedIds.has(problem.id)) || problemItems[0];
   const completion = problemItems.length ? Math.min(100, Math.round((solvedItems.length / problemItems.length) * 100)) : 0;
@@ -348,7 +348,7 @@ function DashboardPage() {
           <div className="hero-glow" />
           <div className="hero-editor-card">
             <div className="hero-editor-top"><span /><span /><span /><small>main.c</small><MoreHorizontal size={14} /></div>
-            <pre><i>01</i> <b>#include</b> <u>&lt;stdio.h&gt;</u>{"\\n"}<i>02</i>{"\\n"}<i>03</i> <b>int</b> main(<b>void</b>) {"{"}{"\\n"}<i>04</i>   puts(<u>"Keep going."</u>);{"\\n"}<i>05</i>   <b>return</b> 0;{"\\n"}<i>06</i> {"}"}</pre>
+            <pre><i>01</i> <b>#include</b> <u>&lt;stdio.h&gt;</u>{"\n"}<i>02</i>{"\n"}<i>03</i> <b>int</b> main(<b>void</b>) {"{"}{"\n"}<i>04</i>   puts(<u>"Keep going."</u>);{"\n"}<i>05</i>   <b>return</b> 0;{"\n"}<i>06</i> {"}"}</pre>
             <div className="hero-editor-status"><span><i /> Ready to run</span><span>UTF-8 · C23</span></div>
           </div>
         </div>
@@ -406,7 +406,7 @@ function DashboardPage() {
         {problems.isLoading ? <SkeletonList /> : problems.error ? <InlineError>Could not load a challenge.</InlineError> : nextProblem ? (
           <Link to={"/problems/" + nextProblem.id} className="arena-next-card">
             <div className="arena-next-art"><span>CODEMAYHEM</span><strong>THE<br />ARENA</strong><i>✥</i></div>
-            <div className="arena-next-copy"><LanguagePill language={nextProblem.language} /><h3>{nextProblem.title}</h3><p>{(nextProblem.description || "Open this problem to read the challenge.").replace(/\\s+/g, " ").slice(0, 92)}{nextProblem.description?.length > 92 ? "…" : ""}</p><span className="button button-primary button-compact">{solvedIds.has(nextProblem.id) ? "Revisit problem" : "Try challenge"} <ArrowRight size={13} /></span></div>
+            <div className="arena-next-copy"><LanguagePill language={nextProblem.language} /><h3>{nextProblem.title}</h3><p>{(nextProblem.description || "Open this problem to read the challenge.").replace(/\s+/g, " ").slice(0, 92)}{nextProblem.description?.length > 92 ? "…" : ""}</p><span className="button button-primary button-compact">{solvedIds.has(nextProblem.id) ? "Revisit problem" : "Try challenge"} <ArrowRight size={13} /></span></div>
           </Link>
         ) : <EmptyState icon={BookOpen} title="No challenge available yet" text="A published problem will appear here when one is available." />}
       </section>
