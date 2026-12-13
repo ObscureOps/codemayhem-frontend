@@ -245,7 +245,7 @@ function PlaygroundIntro() {
   </div>;
 }
 
-function starterCode(language) {
+export function starterCode(language) {
   return ({
     bash: '#!/usr/bin/env bash\necho "Hello, world!"\n',
     c: '#include <stdio.h>\n\nint main(void) {\n    printf("Hello, world!\\n");\n    return 0;\n}\n',
@@ -253,7 +253,7 @@ function starterCode(language) {
     js: 'console.log("Hello, world!");\n',
     php: '<?php\necho "Hello, world!" . PHP_EOL;\n',
     python: 'print("Hello, world!")\n',
-    sqlite: "SELECT 'Hello, world!' AS message;\\n"
+    sqlite: "SELECT 'Hello, world!' AS message;" + "\n"
   })[language] || "";
 }
 
