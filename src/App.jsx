@@ -210,7 +210,7 @@ function LoginPage() {
             {!busy && <ArrowRight size={16} />}
           </button>
           {error && <div className="alert alert-error">{error}</div>}
-          <div className="login-card-foot"><span>SECURE ACCOUNT ACCESS</span><span>Powered by PocketBase OAuth</span></div>
+          <div className="login-card-foot"><span>SECURE ACCOUNT ACCESS</span></div>
         </motion.section>
       </div>
 
@@ -383,7 +383,7 @@ function DashboardPage() {
     <div className="arena-section-grid">
       <section className="arena-featured-section">
         <div className="arena-section-title"><div><span className="eyebrow">CURATED FOR PRACTICE</span><h2><Trophy size={18} /> Featured Problems</h2></div><Link to="/problems" className="inline-link">View all <ArrowUpRight size={14} /></Link></div>
-        {problems.isLoading ? <SkeletonList /> : problems.error ? <InlineError>Could not load problems from PocketBase.</InlineError> : (
+        {problems.isLoading ? <SkeletonList /> : problems.error ? <InlineError>Could not load problems.</InlineError> : (
           <div className="arena-featured-grid">
             {problemItems.slice(0, 3).map((problem, index) => <ProblemCard key={problem.id} problem={problem} solved={solvedIds.has(problem.id)} index={index} featured />)}
             {!problemItems.length && <EmptyState icon={BookOpen} title="No problems published yet" text="Published challenges will appear here." />}
@@ -582,12 +582,12 @@ function SettingsPage() {
         {errors.name && <span className="field-error">{errors.name.message}</span>}
         <label className="field-label">Editor font size<select className="field-control" {...register("fontSize")}>{[12,13,14,15,16,17,18,20,22,24,26,28].map((size) => <option value={size} key={size}>{size}px</option>)}</select></label>
         {errors.fontSize && <span className="field-error">{errors.fontSize.message}</span>}
-        <p className="field-caption">Font size is stored in your PocketBase profile and applied to the code editor.</p>
+        
       </section>
       <section className="settings-card">
         <div className="settings-section-heading"><span className="settings-icon"><Code2 size={17} /></span><div><h2>Editor appearance</h2><p>Choose a code palette for the dark arena workspace.</p></div></div>
         <label className="field-label">Editor color scheme<select className="field-control" value={editorTheme} onChange={(event) => changeTheme(event.target.value)}>{editorThemes.map((scheme) => <option value={scheme.id} key={scheme.id}>{scheme.label}</option>)}</select></label>
-        <p className="field-caption">The CodeMayhem workspace stays in its dark arena theme. Your selected code palette is saved to your PocketBase profile.</p>
+        
       </section>
       <div className="settings-actions">{status && <div className={"toast-inline " + (status.type === "success" ? "toast-success" : "toast-error")}>{status.type === "success" ? <CheckCircle2 size={15} /> : <CircleAlert size={15} />}{status.text}</div>}<button className="button button-primary" type="submit" disabled={saving}>{saving ? "Saving…" : "Save profile changes"} <ArrowRight size={14} /></button></div>
     </form>
