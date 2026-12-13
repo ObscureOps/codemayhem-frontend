@@ -160,3 +160,14 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - Kept the existing BrandMark, login state, Google OAuth handler, PocketBase integration, and all backend contracts unchanged.
 - No new routes, records, endpoints, or product features were introduced.
 - Visual result still requires local browser review at desktop, tablet, and mobile sizes.
+
+
+## Neon sunset login background — 2026-12-13
+
+- Updated the login presentation to use the new neon sunset gladiator-and-Colosseum artwork as a clean background image, with no baked-in logo or text.
+- Kept the real CodeMayhem temple logo, heading, footer, and Google OAuth button as HTML/React UI elements.
+- Blended the sign-in panel into the authenticated app palette using deep indigo/plum glass, restrained bronze framing, and warm gold controls.
+- Added a restrained pixel-display font accent for micro-labels while retaining the existing Cinzel/Cormorant display typography and readable body font.
+- Preserved the existing PocketBase Google OAuth handler and all application behavior. No new features or backend changes.
+- The new image file must be copied to `public/neon-sunset-gladiator-arena.png` before the local preview can display it.
+- Verification pending: lint, tests, production build, and desktop/mobile browser review.
