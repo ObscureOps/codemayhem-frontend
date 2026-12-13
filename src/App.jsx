@@ -1,24 +1,22 @@
 import { createContext, lazy, Suspense, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, NavLink, Outlet, Route, Routes, Link, useLocation, useNavigate } from "react-router-dom";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import * as Dialog from "@radix-ui/react-dialog";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { motion } from "motion/react";
 import {
   Activity, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check,
-  CheckCircle2, ChevronDown, CircleAlert, Code2, Copy, FileCode2,
-  FilePlus2, LayoutDashboard, LogOut, Menu, Moon, MoreHorizontal,
-  Play, Search, Settings2, SlidersHorizontal, Sparkles, Sun, Terminal,
+  CheckCircle2, ChevronDown, CircleAlert, Code2, FileCode2,
+  LayoutDashboard, LogOut, Menu, Moon, MoreHorizontal,
+  Search, Settings2, SlidersHorizontal, Sparkles, Sun, Terminal,
   UserRound, X, Zap
 } from "lucide-react";
 import {
   avatarUrl, friendlyError, getCompilerInfo, getMyRecords, getProblemList, pb
 } from "./backend";
 
-const Editor = lazy(() => import("@monaco-editor/react"));
 const Playground = lazy(() => import("./Playground.jsx"));
 const ProblemStudio = lazy(() => import("./ProblemStudio.jsx"));
 const ProblemWorkspace = lazy(() => import("./ProblemWorkspace.jsx"));
