@@ -9,8 +9,8 @@ import { motion } from "motion/react";
 import {
   Activity, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check,
   CheckCircle2, ChevronDown, CircleAlert, Code2, FileCode2,
-  LayoutDashboard, LogOut, Menu, Moon, MoreHorizontal, Hammer, Trophy,
-  Search, Settings2, SlidersHorizontal, Sparkles, Sun, Terminal,
+  LayoutDashboard, LogOut, Menu, MoreHorizontal, Hammer, Trophy,
+  Search, Settings2, SlidersHorizontal, Sparkles, Terminal,
   UserRound, X
 } from "lucide-react";
 import {
@@ -96,14 +96,6 @@ export default function App() {
         pb.collection("users").update(user.id, { fontSize: size }).then(setUser).catch(() => {});
       }
     },
-    toggleTheme() {
-      const next = theme === "dark" ? "github-light" : "github-dark";
-      const normalized = normalizeEditorTheme(next);
-      setEditorThemeState(normalized);
-      setTheme(editorThemeBase(normalized));
-      try { localStorage.setItem("codemayhem-editor-theme", normalized); } catch { /* optional preference */ }
-      if (user?.id) pb.collection("users").update(user.id, { colorscheme: normalized }).then(setUser).catch(() => {});
-    }
   }), [theme, editorTheme, fontSize, user]);
 
   return (
@@ -131,13 +123,12 @@ export default function App() {
 
 function PlaygroundRoute() {
   const { user } = useAuth();
-  const { theme, editorTheme, fontSize, setEditorTheme, setFontSize, toggleTheme } = useTheme();
+  const { theme, editorTheme, fontSize, setEditorTheme, setFontSize } = useTheme();
   return <main className="public-playground-shell">
     <header className="public-playground-header">
       <Brand />
       <div className="public-playground-header-actions">
         <span className="public-playground-tag"><span className="connected-dot" /> Independent coding space</span>
-        <button className="icon-action" onClick={toggleTheme} aria-label="Toggle theme" title="Toggle theme">{theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}</button>
         {user ? <Link className="button button-secondary button-compact" to="/">Back to CodeMayhem <ArrowUpRight size={13} /></Link> : <Link className="button button-primary button-compact" to="/login">Sign in <ArrowRight size={13} /></Link>}
       </div>
     </header>
@@ -253,7 +244,6 @@ function Brand({ compact = false }) {
 
 function AppLayout() {
   const { user, logout } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -324,7 +314,6 @@ function AppLayout() {
           </div>
           <div className="topbar-right">
             <span className="environment-chip"><i /> Practice environment</span>
-            <button className="icon-action" onClick={toggleTheme} aria-label="Toggle light and dark theme" title="Toggle theme">{theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}</button>
             <button className="topbar-avatar" onClick={() => navigate("/settings")} aria-label="Open preferences">{avatar ? <img src={avatar} alt="" /> : <UserRound size={16} />}</button>
           </div>
         </header>
@@ -591,9 +580,9 @@ function SettingsPage() {
         <p className="field-caption">Font size is stored in your PocketBase profile and applied to the code editor.</p>
       </section>
       <section className="settings-card">
-        <div className="settings-section-heading"><span className="settings-icon"><Sun size={17} /></span><div><h2>Appearance</h2><p>Choose the canvas that feels right for your eyes.</p></div></div>
+        <div className="settings-section-heading"><span className="settings-icon"><Code2 size={17} /></span><div><h2>Editor appearance</h2><p>Choose a code palette for the dark arena workspace.</p></div></div>
         <label className="field-label">Editor color scheme<select className="field-control" value={editorTheme} onChange={(event) => changeTheme(event.target.value)}>{editorThemes.map((scheme) => <option value={scheme.id} key={scheme.id}>{scheme.label}</option>)}</select></label>
-        <p className="field-caption">Your editor theme is saved to your PocketBase profile and follows you across coding workspaces.</p>
+        <p className="field-caption">The CodeMayhem workspace stays in its dark arena theme. Your selected code palette is saved to your PocketBase profile.</p>
       </section>
       <div className="settings-actions">{status && <div className={"toast-inline " + (status.type === "success" ? "toast-success" : "toast-error")}>{status.type === "success" ? <CheckCircle2 size={15} /> : <CircleAlert size={15} />}{status.text}</div>}<button className="button button-primary" type="submit" disabled={saving}>{saving ? "Saving…" : "Save profile changes"} <ArrowRight size={14} /></button></div>
     </form>
