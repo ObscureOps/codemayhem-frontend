@@ -63,11 +63,11 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - [x] Add named Monaco schemes: GitHub Dark/Light, Gruvbox Dark, Nord, Acme, Dracula, Monokai, Solarized Dark, and Visual Studio. Persist theme and font size using the existing PocketBase `users.colorscheme` and `users.fontSize` fields.
 - [x] Remove the explanatory note from Progress and remove the sidebar motivational callout.
 
-## UI redesign — The Arena (current direction)
+## UI redesign — The Arena, balanced (current direction)
 
-- [x] Reframed the visual identity from underwater pixel-arcade to Roman Colosseum / gladiator arena, keeping the Terraria-like tactile interface details.
+- [x] Reframed the visual identity from underwater pixel-arcade to a restrained Roman Colosseum identity with Krillio/Terraria-inspired craft and typography.
 - [x] Added original Colosseum artwork at `public/arena-world.svg` with stone arches, arena floor, sunlight, standards, and torches.
-- [x] Added `src/arena.css` as a presentation-only theme layer, imported after the base application styles. It applies stone, bronze, oxblood, parchment, and warm torchlight styling across the existing application.
+- [x] Added a balanced presentation layer to `src/arena.css`: professional SaaS layout first, subtle Colosseum atmosphere, softer surfaces, thinner borders, restrained bronze, and clear technical typography.
 - [x] Kept the earlier Abyssal experiment as an inactive fallback file; it is not loaded by the active application.
 - [x] Left React components, state, PocketBase operations, compiler calls, Monaco integration, and backend contracts untouched. No `Source_backend/` files were changed.
 - [ ] Run CI and review rendered desktop/mobile pages before merging to `main`.
