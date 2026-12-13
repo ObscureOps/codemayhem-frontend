@@ -171,3 +171,13 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - Preserved the existing PocketBase Google OAuth handler and all application behavior. No new features or backend changes.
 - The new image file must be copied to `public/neon-sunset-gladiator-arena.png` before the local preview can display it.
 - Verification pending: lint, tests, production build, and desktop/mobile browser review.
+
+
+## Neon login typography refinement — 2026-12-13
+
+- Replaced the login page's classical serif headline and italic body copy with bold geometric Space Grotesk typography that better matches the illustrated retro-game artwork.
+- Reserved Silkscreen pixel lettering for small arena labels and IBM Plex Mono for technical footer metadata, keeping small text readable.
+- Tightened the sign-in panel into a pixel-game-inspired dark indigo surface with stepped shadowing and warm gold controls.
+- Kept the existing React login layout, CodeMayhem logo, Google OAuth handler, PocketBase integration, and all backend contracts unchanged.
+- No new features, routes, collections, endpoints, or backend changes.
+- Visual verification remains pending in the user's local browser.
