@@ -211,3 +211,88 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - Added a subtle authenticated-shell entrance transition to soften the login-to-dashboard handoff; respects reduced-motion preferences.
 - Presentation-only changes. No React behavior, navigation, PocketBase operations, compiler requests, editor behavior, data fields, or Source_backend files changed.
 - Verification pending: run lint, tests, production build, and inspect dashboard plus key workspace routes at desktop, tablet, and mobile widths.
+
+
+## Neon Colosseum dashboard and dark-only appearance — 2026-12-13
+
+- Reworked the authenticated dashboard to use the existing `public/neon-sunset-gladiator-arena.png` artwork as the shared atmospheric background and mirrored hero artwork, placing the gladiator on the right while keeping dashboard copy readable on the left.
+- Matched the dashboard panels, progress card, featured problem area, and quick actions to the login palette: midnight plum, indigo-black, neon rose, sunset coral, and warm gold.
+- Removed the light/dark toggle from the authenticated shell and public Playground header.
+- Removed light editor palettes from the selectable editor themes. Legacy stored light preferences now normalize to GitHub Dark so existing user profiles remain compatible.
+- Kept the current PocketBase OAuth, problem, attempt, solved, compiler, editor, and navigation behavior unchanged. No new backend endpoints, collections, fields, or features; `Source_backend/` remains untouched.
+- Verification pending: lint, tests, production build, and desktop/tablet/mobile browser review.
+
+## Neon sidebar visual correction — 2026-12-13
+
+- Reworked the authenticated sidebar to share the neon sunset Colosseum artwork and deep plum/magenta glass treatment used by the dashboard reference.
+- Updated the brand lockup, temple mark, workspace caption, navigation typography, hover and active states, Settings section, and account footer with matching coral, rose, and warm-gold accents.
+- Kept the sidebar's existing navigation destinations, responsive drawer behavior, account menu, and sign-out behavior unchanged.
+- Presentation-only CSS. No React logic, PocketBase calls, compiler behavior, backend contract, or `Source_backend/` files changed.
+- Desktop and mobile visual verification remains pending.
+
+
+## Pixel gladiator dashboard artwork — 2026-12-13
+
+- Switched the authenticated app atmosphere, dashboard welcome panel, and sidebar image layer to the new pixel-art gladiator-at-sunset asset at `/pixel-gladiator-at-sunset.png`.
+- Removed the hero image's horizontal mirroring because the new artwork already places the gladiator on the right, preserving the intended text-safe area on the left.
+- Kept the neon plum glass overlays, dashboard layout, navigation, and all application/backend behavior unchanged.
+- Asset placement is pending: copy `Pixel Gladiator at Sunset.png` from the local Downloads folder into `public/pixel-gladiator-at-sunset.png`.
+- Run lint, tests, production build, and review desktop/tablet/mobile rendering after the asset is added.
+
+
+- Sidebar artwork crop refined: anchor the sidebar background to the left edge of the new pixel-art image at desktop and mobile widths. This keeps the fire/torch and left-side Colosseum masonry visible instead of the gladiator on the right.
+
+
+## Dashboard lower sections restored — 2026-12-13
+
+- Removed an unintended presentation rule that hid the entire lower dashboard row and its footnote.
+- Restored the existing Recent Activity and Your Next Challenge panels, along with the dashboard closing note. Their existing data queries, links, and empty/loading states were already present in the React dashboard and remain unchanged.
+- No backend or Source_backend changes.
+- Verification pending: lint, tests, production build, and browser review at desktop/tablet/mobile widths.
+
+
+## Language-specific featured problem artwork — 2026-12-13
+
+- Featured problem art now receives a language-specific visual class from the existing language catalog.
+- Bash, C, C++, JavaScript, PHP, Python, and SQLite each have distinct arena lighting, image crop, accent color, and code sigil while retaining the shared pixel-Colosseum artwork.
+- No problem schema, backend calls, or Source_backend files changed.
+- Verification pending: lint, unit tests, production build, and browser review.
+
+
+## Distinct Greek and Roman landmark artwork — 2026-12-13
+
+- Replaced language-colored crops and overlaid programming text/symbols with seven standalone pixel-art SVG landmarks.
+- Featured cards now use landmark-only artwork: aqueduct, Colosseum, Pantheon, triumphal arch, Greek temple, Parthenon-inspired temple, and Roman forum architecture.
+- Language names remain in the existing normal card metadata, outside the image.
+- No backend contracts, PocketBase behavior, or Source_backend files changed.
+- Verification pending: CI and browser review.
+
+## Featured problem landmark artwork refresh (2026-12-13)
+
+- Replaced all seven placeholder-like featured-problem SVGs with individually composed pixel-art scenes.
+- The artwork now uses distinct architectural silhouettes: aqueduct, Colosseum, Pantheon, triumphal arch, Greek Doric temple, Roman Forum ruins, and Roman thermae.
+- Shared palette and lighting tie the illustrations to the neon sunset / Colosseum visual language; each image remains text-free so language metadata stays in the card UI.
+- Frontend-only asset changes. No React behavior, PocketBase integration, compiler calls, or `Source_backend/` files changed.
+- CI and browser rendering have not yet been verified for this refresh.
+
+
+## Playground customization and UI readability — 2026-12-13
+
+- Expanded the Monaco color-scheme catalog with Catppuccin Mocha, Tokyo Night, One Dark Pro, Rosé Pine, Ayu Dark, Night Owl, Kanagawa, Palenight, and Everforest.
+- Added a Playground-only font-family selector with JetBrains Mono, Fira Code, IBM Plex Mono, Cascadia Code, Source Code Pro, Consolas, and system monospace choices. The selection is saved locally in this browser; no new profile field is assumed.
+- Added rename and delete controls for Playground source files, with compiler allow-list validation, collision checks, active-file switching, and protection against deleting the final file.
+- Preserved SQLite's special compiler input contract while allowing its single SQL document to be renamed.
+- Removed PocketBase-specific implementation captions from the login and settings UI, generalized the problem-loading error, and removed the Playground backend-contract explainer under the heading.
+- Increased secondary interface typography and control sizing with a restrained minimum type scale; Monaco editor font-size remains independently controlled.
+- No new backend endpoints, collections, fields, or behavior. No files under `Source_backend/` changed.
+- CI and browser verification are pending.
+
+
+## Optional eye-comfort display control — 2026-12-13
+
+- Added an Eye comfort slider to Settings, with adjustable screen dimming from the original brightness to a maximum 30% reduction.
+- The dimming is applied as a neutral, screen-wide overlay so the existing neon Colosseum palette, artwork, and theme selections are preserved rather than recolored.
+- The setting updates immediately and persists in the current browser using local storage. It does not add profile fields or require backend changes.
+- The default remains unchanged (off), so users who prefer the original vivid appearance keep it.
+- No PocketBase operations, compiler behavior, routes, collections, endpoints, or Source_backend files changed.
+- CI and browser verification are pending.

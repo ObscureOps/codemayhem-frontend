@@ -5,14 +5,18 @@ describe("editor appearance preferences", () => {
   it("includes the requested named color schemes", () => {
     const names = editorThemes.map((theme) => theme.id);
     expect(names).toEqual(expect.arrayContaining([
-      "github-dark", "gruvbox-dark", "nord", "acme", "dracula"
+      "github-dark", "gruvbox-dark", "nord", "acme", "dracula",
+      "catppuccin-mocha", "tokyo-night", "one-dark", "rose-pine", "ayu-dark",
+      "night-owl", "kanagawa", "palenight", "everforest"
     ]));
   });
 
-  it("maps legacy light and dark preferences to supported editor themes", () => {
-    expect(normalizeEditorTheme("light")).toBe("github-light");
+  it("forces legacy light preferences into the dark arena theme", () => {
+    expect(normalizeEditorTheme("light")).toBe("github-dark");
+    expect(normalizeEditorTheme("github-light")).toBe("github-dark");
+    expect(normalizeEditorTheme("vs-light")).toBe("github-dark");
     expect(normalizeEditorTheme("dark")).toBe("github-dark");
-    expect(editorThemeBase("github-light")).toBe("light");
+    expect(editorThemeBase("github-dark")).toBe("dark");
     expect(editorThemeBase("nord")).toBe("dark");
   });
 });

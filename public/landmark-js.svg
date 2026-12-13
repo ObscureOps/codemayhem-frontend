@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 320" shape-rendering="crispEdges">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#251333"/><stop offset=".46" stop-color="#8c285d"/><stop offset=".76" stop-color="#ed5b62"/><stop offset="1" stop-color="#ffb45f"/></linearGradient>
+ <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#f4bd78"/><stop offset=".48" stop-color="#bd795f"/><stop offset="1" stop-color="#593650"/></linearGradient>
+ <linearGradient id="shade" x2="0" y2="1"><stop stop-color="#663650"/><stop offset="1" stop-color="#241d3a"/></linearGradient>
+ <linearGradient id="glow" x2="0" y2="1"><stop stop-color="#ffe39a"/><stop offset="1" stop-color="#ff824f"/></linearGradient>
+ <pattern id="grain" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M2 3h2v2H2zM12 10h2v2h-2zM6 15h1v1H6z" fill="#ffe0a0" opacity=".16"/></pattern>
+ <pattern id="brick" width="34" height="18" patternUnits="userSpaceOnUse"><path d="M0 0H34M0 9H34M17 0V9M5 9V18" stroke="#321f3d" stroke-width="2" opacity=".5"/></pattern>
+</defs>
+<rect width="900" height="320" fill="url(#sky)"/>
+<path d="M0 82L80 48 138 64 212 24 282 55 362 18 436 55 520 24 596 61 676 20 750 53 830 17 900 55V0H0Z" fill="#3c214d" opacity=".62"/>
+<circle cx="694" cy="102" r="56" fill="#ffcf7c" opacity=".15"/><circle cx="694" cy="102" r="36" fill="url(#glow)"/>
+<path d="M0 190L86 170 155 181 230 154 302 176 382 148 468 177 545 150 625 173 712 144 790 169 900 142V320H0Z" fill="#442442" opacity=".58"/>
+
+<!-- Triumphal arch: central passage, two side portals, sculpted attic and relief blocks -->
+<path d="M218 279V105H682V279Z" fill="url(#shade)" stroke="#f0b879" stroke-width="5"/>
+<path d="M337 279V174Q450 57 563 174V279Z" fill="#241c36" stroke="#eeb477" stroke-width="6"/>
+<path d="M258 279V208Q297 157 336 208V279Z" fill="#251c37" stroke="#eab074" stroke-width="5"/>
+<path d="M564 279V208Q603 157 642 208V279Z" fill="#251c37" stroke="#eab074" stroke-width="5"/>
+<path d="M202 100H698V127H202Z" fill="#eeb77a" stroke="#5c3650" stroke-width="5"/>
+<path d="M225 64H675V101H225Z" fill="url(#stone)" stroke="#f6ca88" stroke-width="4"/>
+<path d="M247 47H653V65H247Z" fill="#5a3450"/>
+<g fill="#f7c983" stroke="#57324c" stroke-width="3"><path d="M246 127H280V277H246Z"/><path d="M319 127H346V277H319Z"/><path d="M554 127H581V277H554Z"/><path d="M620 127H654V277H620Z"/></g>
+<g fill="#7b4356" stroke="#f5bd7a" stroke-width="3">
+ <rect x="270" y="75" width="68" height="24"/><rect x="562" y="75" width="68" height="24"/>
+ <path d="M362 75h176v24H362z"/>
+</g>
+<g fill="#ffd18a"><path d="M265 129h52v8h-52zM550 129h52v8h-52zM352 165h196v8H352z"/></g>
+<path d="M365 279V181Q450 91 535 181V279" fill="none" stroke="#ffcf8b" stroke-width="4"/>
+<path d="M0 285L900 285V320H0Z" fill="#2a1d37"/><path d="M160 293H740" stroke="#f1ad70" stroke-width="5"/>
+
+<path d="M0 284L118 267 214 278 315 260 418 276 527 257 630 278 744 259 900 276V320H0Z" fill="#211b34"/>
+<path d="M0 296L900 296" stroke="#ffb66b" stroke-width="3" opacity=".72"/>
+<rect width="900" height="320" fill="url(#grain)"/>
+<path d="M0 0H900V8H0Z" fill="#f58a70" opacity=".3"/>
+</svg>

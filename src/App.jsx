@@ -9,8 +9,8 @@ import { motion } from "motion/react";
 import {
   Activity, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check,
   CheckCircle2, ChevronDown, CircleAlert, Code2, FileCode2,
-  LayoutDashboard, LogOut, Menu, Moon, MoreHorizontal, Hammer, Trophy,
-  Search, Settings2, SlidersHorizontal, Sparkles, Sun, Terminal,
+  LayoutDashboard, LogOut, Menu, MoreHorizontal, Hammer, Trophy,
+  Search, Settings2, SlidersHorizontal, Sparkles, Terminal, Eye,
   UserRound, X
 } from "lucide-react";
 import {
@@ -37,6 +37,11 @@ const languageColors = {
   php: "lang-php", python: "lang-python", sqlite: "lang-sqlite"
 };
 
+const languageLandmarks = {
+  bash: "landmark-bash", c: "landmark-c", cpp: "landmark-cpp", js: "landmark-js",
+  php: "landmark-php", python: "landmark-python", sqlite: "landmark-sqlite"
+};
+
 export default function App() {
   const [user, setUser] = useState(pb.authStore.record || null);
   const [editorTheme, setEditorThemeState] = useState(() => normalizeEditorTheme(pb.authStore.record?.colorscheme || (() => {
@@ -44,6 +49,12 @@ export default function App() {
   })()));
   const [theme, setTheme] = useState(() => editorThemeBase(editorTheme));
   const [fontSize, setFontSizeState] = useState(() => Number(pb.authStore.record?.fontSize) || 16);
+  const [eyeComfort, setEyeComfortState] = useState(() => {
+    try {
+      const saved = localStorage.getItem("codemayhem-eye-comfort");
+      return saved === null ? 0 : Math.min(30, Math.max(0, Number(saved) || 0));
+    } catch { return 0; }
+  });
 
   useEffect(() => pb.authStore.onChange((_token, record) => {
     setUser(record || null);
@@ -54,6 +65,11 @@ export default function App() {
       setFontSizeState(Number(record.fontSize) || 16);
     }
   }, true), []);
+
+  useEffect(() => {
+    document.documentElement.style.setProperty("--eye-comfort-dim", String(eyeComfort / 100));
+    try { localStorage.setItem("codemayhem-eye-comfort", String(eyeComfort)); } catch { /* optional preference */ }
+  }, [eyeComfort]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -80,6 +96,10 @@ export default function App() {
     theme,
     editorTheme,
     fontSize,
+    eyeComfort,
+    setEyeComfort(next) {
+      setEyeComfortState(Math.min(30, Math.max(0, Number(next) || 0)));
+    },
     async setEditorTheme(next) {
       const normalized = normalizeEditorTheme(next);
       setEditorThemeState(normalized);
@@ -96,15 +116,7 @@ export default function App() {
         pb.collection("users").update(user.id, { fontSize: size }).then(setUser).catch(() => {});
       }
     },
-    toggleTheme() {
-      const next = theme === "dark" ? "github-light" : "github-dark";
-      const normalized = normalizeEditorTheme(next);
-      setEditorThemeState(normalized);
-      setTheme(editorThemeBase(normalized));
-      try { localStorage.setItem("codemayhem-editor-theme", normalized); } catch { /* optional preference */ }
-      if (user?.id) pb.collection("users").update(user.id, { colorscheme: normalized }).then(setUser).catch(() => {});
-    }
-  }), [theme, editorTheme, fontSize, user]);
+  }), [theme, editorTheme, fontSize, eyeComfort, user]);
 
   return (
     <AuthContext.Provider value={auth}>
@@ -131,13 +143,12 @@ export default function App() {
 
 function PlaygroundRoute() {
   const { user } = useAuth();
-  const { theme, editorTheme, fontSize, setEditorTheme, setFontSize, toggleTheme } = useTheme();
+  const { theme, editorTheme, fontSize, setEditorTheme, setFontSize } = useTheme();
   return <main className="public-playground-shell">
     <header className="public-playground-header">
       <Brand />
       <div className="public-playground-header-actions">
         <span className="public-playground-tag"><span className="connected-dot" /> Independent coding space</span>
-        <button className="icon-action" onClick={toggleTheme} aria-label="Toggle theme" title="Toggle theme">{theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}</button>
         {user ? <Link className="button button-secondary button-compact" to="/">Back to CodeMayhem <ArrowUpRight size={13} /></Link> : <Link className="button button-primary button-compact" to="/login">Sign in <ArrowRight size={13} /></Link>}
       </div>
     </header>
@@ -214,7 +225,7 @@ function LoginPage() {
             {!busy && <ArrowRight size={16} />}
           </button>
           {error && <div className="alert alert-error">{error}</div>}
-          <div className="login-card-foot"><span>SECURE ACCOUNT ACCESS</span><span>Powered by PocketBase OAuth</span></div>
+          <div className="login-card-foot"><span>SECURE ACCOUNT ACCESS</span></div>
         </motion.section>
       </div>
 
@@ -253,7 +264,6 @@ function Brand({ compact = false }) {
 
 function AppLayout() {
   const { user, logout } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -324,7 +334,6 @@ function AppLayout() {
           </div>
           <div className="topbar-right">
             <span className="environment-chip"><i /> Practice environment</span>
-            <button className="icon-action" onClick={toggleTheme} aria-label="Toggle light and dark theme" title="Toggle theme">{theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}</button>
             <button className="topbar-avatar" onClick={() => navigate("/settings")} aria-label="Open preferences">{avatar ? <img src={avatar} alt="" /> : <UserRound size={16} />}</button>
           </div>
         </header>
@@ -389,7 +398,7 @@ function DashboardPage() {
     <div className="arena-section-grid">
       <section className="arena-featured-section">
         <div className="arena-section-title"><div><span className="eyebrow">CURATED FOR PRACTICE</span><h2><Trophy size={18} /> Featured Problems</h2></div><Link to="/problems" className="inline-link">View all <ArrowUpRight size={14} /></Link></div>
-        {problems.isLoading ? <SkeletonList /> : problems.error ? <InlineError>Could not load problems from PocketBase.</InlineError> : (
+        {problems.isLoading ? <SkeletonList /> : problems.error ? <InlineError>Could not load problems.</InlineError> : (
           <div className="arena-featured-grid">
             {problemItems.slice(0, 3).map((problem, index) => <ProblemCard key={problem.id} problem={problem} solved={solvedIds.has(problem.id)} index={index} featured />)}
             {!problemItems.length && <EmptyState icon={BookOpen} title="No problems published yet" text="Published challenges will appear here." />}
@@ -442,7 +451,7 @@ function SectionHeading({ label, title, action }) {
 
 function ProblemCard({ problem, solved, index, featured = false }) {
   return <Link to={"/problems/" + problem.id} className={"problem-card" + (featured ? " arena-problem-card" : "")}>
-    {featured && <div className={"arena-problem-art arena-problem-art-" + index}><span>{languageNames[problem.language] || problem.language || "CODE"}</span></div>}
+    {featured && <div className={"arena-problem-art " + (languageLandmarks[problem.language] || "landmark-default")} aria-hidden="true" />}
     <div className="problem-card-top"><span className="problem-number">{String(index + 1).padStart(2, "0")}</span><LanguagePill language={problem.language} />{solved && <span className="solved-tag"><Check size={11} /> Solved</span>}<ArrowUpRight size={16} className="problem-card-arrow" /></div>
     <h3>{problem.title}</h3>
     <p>{(problem.description || "Open this challenge to read its description.").replace(/\s+/g, " ").slice(0, 118)}{problem.description?.length > 118 ? "…" : ""}</p>
@@ -547,7 +556,7 @@ const settingsSchema = z.object({
 
 function SettingsPage() {
   const { user, refreshUser } = useAuth();
-  const { editorTheme, setEditorTheme } = useTheme();
+  const { editorTheme, setEditorTheme, eyeComfort, setEyeComfort } = useTheme();
   const [status, setStatus] = useState(null);
   const [saving, setSaving] = useState(false);
   const avatar = avatarUrl(user);
@@ -588,12 +597,21 @@ function SettingsPage() {
         {errors.name && <span className="field-error">{errors.name.message}</span>}
         <label className="field-label">Editor font size<select className="field-control" {...register("fontSize")}>{[12,13,14,15,16,17,18,20,22,24,26,28].map((size) => <option value={size} key={size}>{size}px</option>)}</select></label>
         {errors.fontSize && <span className="field-error">{errors.fontSize.message}</span>}
-        <p className="field-caption">Font size is stored in your PocketBase profile and applied to the code editor.</p>
+        
       </section>
       <section className="settings-card">
-        <div className="settings-section-heading"><span className="settings-icon"><Sun size={17} /></span><div><h2>Appearance</h2><p>Choose the canvas that feels right for your eyes.</p></div></div>
+        <div className="settings-section-heading"><span className="settings-icon"><Code2 size={17} /></span><div><h2>Editor appearance</h2><p>Choose a code palette for the dark arena workspace.</p></div></div>
         <label className="field-label">Editor color scheme<select className="field-control" value={editorTheme} onChange={(event) => changeTheme(event.target.value)}>{editorThemes.map((scheme) => <option value={scheme.id} key={scheme.id}>{scheme.label}</option>)}</select></label>
-        <p className="field-caption">Your editor theme is saved to your PocketBase profile and follows you across coding workspaces.</p>
+        <div className="eye-comfort-setting">
+          <div className="eye-comfort-heading">
+            <span className="settings-icon"><Eye size={17} /></span>
+            <div><strong>Eye comfort</strong><p>Lower the overall screen intensity without changing your colors or theme.</p></div>
+            <output htmlFor="eye-comfort-level">{eyeComfort === 0 ? "Off" : eyeComfort + "%"}</output>
+          </div>
+          <input id="eye-comfort-level" className="eye-comfort-slider" type="range" min="0" max="30" step="5" value={eyeComfort} onChange={(event) => setEyeComfort(event.target.value)} aria-label="Eye comfort dimming" />
+          <div className="eye-comfort-scale"><span>Original brightness</span><span>Gentle dimming</span><span>Maximum</span></div>
+        </div>
+        
       </section>
       <div className="settings-actions">{status && <div className={"toast-inline " + (status.type === "success" ? "toast-success" : "toast-error")}>{status.type === "success" ? <CheckCircle2 size={15} /> : <CircleAlert size={15} />}{status.text}</div>}<button className="button button-primary" type="submit" disabled={saving}>{saving ? "Saving…" : "Save profile changes"} <ArrowRight size={14} /></button></div>
     </form>

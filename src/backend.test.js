@@ -15,6 +15,12 @@ describe("backend contract helpers", () => {
     });
   });
 
+  it("keeps SQLite execution working after the SQL file is renamed", () => {
+    expect(compilerPayload("sqlite", { "arena-query.sql": "SELECT 7;" }, "unused")).toEqual({
+      files: {}, input: "SELECT 7;"
+    });
+  });
+
   it("preserves files and stdin when a workspace is saved and restored", () => {
     const workspace = { "src/main.c": "int main(void) { return 0; }", "include/math.h": "#pragma once" };
     expect(decodeWorkspace(encodeWorkspace(workspace, "5"), "src/main.c")).toEqual({
