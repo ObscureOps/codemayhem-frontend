@@ -37,38 +37,85 @@
 <!-- foreground stone ruins left -->
 <path d="M0 720l150-65 80 45 100-30 130 80v150H0z" fill="#211f27" stroke="#876348" stroke-width="9"/>
 <path d="M0 770l130-48 88 44 90-18 115 65" fill="none" stroke="#b48a60" stroke-width="9"/>
-<!-- Gladiator: cloak first -->
-<path d="M340 350q-125 38-180 180-70 125-160 205 145 5 260-45 95-40 170-135l95-110z" fill="url(#cape)" stroke="#b65b48" stroke-width="8"/>
-<path d="M290 385q-125 115-145 245M340 405q-40 115-130 205M390 440q-5 105-95 195" fill="none" stroke="#c16b52" stroke-width="7" opacity=".5"/>
-<path d="M245 470q-95 145-215 215l40 12q125-70 205-198" fill="#a32d39" opacity=".55"/>
-<!-- body silhouette -->
-<path d="M370 320q-58 25-74 92l-22 140q-8 55 37 92l60 40 105-27 52-118-30-147q-31-76-128-72z" fill="url(#armor)" stroke="#bd9669" stroke-width="8"/>
-<!-- shoulder armor -->
-<path d="M330 355q-58-24-91 28l-24 68q42 25 102 1l40-56z" fill="#8a674c" stroke="#d0a06b" stroke-width="8"/>
-<path d="M450 355q57-22 85 31l18 62q-47 30-99 2l-31-49z" fill="#7e5b43" stroke="#c69a67" stroke-width="8"/>
-<!-- helmet and plume -->
-<path d="M320 300q-2-82 74-103 85 8 93 96l-22 65-117 4z" fill="#292b35" stroke="#c59a67" stroke-width="9"/>
-<path d="M335 282q48-58 115-11l-5 42-110 3z" fill="#b88b59"/>
-<path d="M344 211q-26-74 12-123 25 50 42 79 34-74 83-83-23 63-52 119" fill="#a52e39" stroke="#d36d50" stroke-width="7"/>
-<path d="M344 310h126l-20 52h-87z" fill="#171d29" stroke="#c49a69" stroke-width="7"/>
-<path d="M363 329h88M370 345h74" stroke="#d7b17a" stroke-width="5"/>
-<!-- arm and bracer -->
-<path d="M470 410q44 15 67 70l43 128-46 35-72-133-38-65z" fill="url(#armor)" stroke="#b98c5e" stroke-width="8"/>
-<path d="M514 565l55 26 21 48-48 31-44-44z" fill="#9d754d" stroke="#d3a66d" stroke-width="7"/>
-<!-- other arm -->
-<path d="M292 420q-54 45-68 110l-30 95 49 30 71-110 31-83z" fill="#59463c" stroke="#bd9468" stroke-width="8"/>
-<!-- belt and skirt plates -->
-<path d="M307 584l176-26 28 58-188 39z" fill="#382a2b" stroke="#c59b69" stroke-width="8"/>
-<path d="M325 638l60-5-8 114-52 7zM390 632l58-6 14 123-56 7zM454 620l52-7 30 110-48 22z" fill="#5b4639" stroke="#b98d5e" stroke-width="7"/>
-<!-- legs -->
-<path d="M350 725l88-8-20 116-63 15-42-27zM444 720l74-9 35 105-42 34-63-20z" fill="#35343a" stroke="#a9835d" stroke-width="8"/>
-<path d="M313 824l111-20 15 50-130 25zM500 821l90-8 45 44-116 23z" fill="#292832" stroke="#b48b61" stroke-width="8"/>
-<!-- sword -->
-<path d="M560 645l170 202-14 17-188-181z" fill="#b8b6a9" stroke="#4b4241" stroke-width="7"/>
-<path d="M522 612l62 56-22 22-61-55z" fill="#8e5c3b" stroke="#d2a06a" stroke-width="7"/>
-<path d="M503 595l38 33-22 26-40-33z" fill="#d0a56e"/>
-<!-- laurel badge on cape -->
-<g fill="none" stroke="#d9b36f" stroke-width="7"><path d="M280 520q-42-28-35-68M280 520q-10-46 18-68M280 520q-38-4-50-32M280 520q42-28 35-68M280 520q10-46-18-68M280 520q38-4 50-32"/></g>
+<!-- Heroic gladiator: layered crimson paludamentum and sculpted lorica -->
+<defs>
+ <linearGradient id="capeHero" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d04a43"/><stop offset=".32" stop-color="#8d2635"/><stop offset=".72" stop-color="#501e2b"/><stop offset="1" stop-color="#241a27"/></linearGradient>
+ <linearGradient id="bronzeHero" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0cb8b"/><stop offset=".22" stop-color="#a9794c"/><stop offset=".5" stop-color="#4b3a35"/><stop offset=".78" stop-color="#24232b"/><stop offset="1" stop-color="#111923"/></linearGradient>
+ <linearGradient id="steelHero" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e2d2b5"/><stop offset=".35" stop-color="#8d8a82"/><stop offset=".7" stop-color="#343640"/><stop offset="1" stop-color="#171923"/></linearGradient>
+ <linearGradient id="skinHero" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d7a477"/><stop offset=".55" stop-color="#936449"/><stop offset="1" stop-color="#49332e"/></linearGradient>
+ <linearGradient id="plumeHero" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0a15e"/><stop offset=".35" stop-color="#bd3b3b"/><stop offset="1" stop-color="#5a1d32"/></linearGradient>
+ <filter id="warriorShadow" x="-40%" y="-20%" width="180%" height="160%"><feGaussianBlur stdDeviation="13"/></filter>
+ <pattern id="leatherHero" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M2 2l2 2m5 3 2 2" stroke="#e0b27a" stroke-opacity=".22" stroke-width="1.5"/></pattern>
+</defs>
+<!-- ground shadow -->
+<ellipse cx="345" cy="846" rx="320" ry="38" fill="#090d16" opacity=".62" filter="url(#warriorShadow)"/>
+<!-- cape flowing left in the arena wind -->
+<path d="M365 294Q245 292 206 394Q171 500 107 590Q58 663 0 739Q139 728 230 682Q326 635 408 532L506 399Z" fill="url(#capeHero)" stroke="#d17b58" stroke-width="8" stroke-linejoin="round"/>
+<path d="M343 330Q255 408 226 520Q192 619 83 704Q215 665 285 566Q352 468 421 391" fill="none" stroke="#f0a16a" stroke-opacity=".48" stroke-width="8"/>
+<path d="M376 360Q312 457 294 553Q273 628 202 679M425 394Q374 489 359 558Q345 611 306 648" fill="none" stroke="#3e1828" stroke-opacity=".72" stroke-width="11"/>
+<path d="M75 706Q185 685 262 605Q202 703 75 706Z" fill="#e06a55" opacity=".36"/>
+<!-- rear leg and greave -->
+<path d="M355 652Q312 708 293 785L273 866 338 882 392 808 430 718Z" fill="url(#steelHero)" stroke="#c69b69" stroke-width="9"/>
+<path d="M294 808l91-21-7 44-96 25zM281 858l70 9-18 30-68-8z" fill="#292a34" stroke="#a67b54" stroke-width="6"/>
+<!-- forward leg -->
+<path d="M445 647Q480 704 493 770L519 850 454 878 410 819 386 730Z" fill="url(#bronzeHero)" stroke="#c89b68" stroke-width="9"/>
+<path d="M423 773l83-19 18 43-91 27zM445 844l79-14 36 37-101 24z" fill="#262832" stroke="#d0a16a" stroke-width="7"/>
+<!-- tunic and hip -->
+<path d="M315 559Q402 531 489 584L510 691 455 755 327 726 280 658Z" fill="#332b30" stroke="#bd9162" stroke-width="9"/>
+<path d="M308 633l184-29 24 62-188 40z" fill="url(#bronzeHero)" stroke="#e0b57b" stroke-width="8"/>
+<path d="M331 701l54-7-2 69-55 12zM393 692l57-9 15 75-58 11zM457 681l43-9 27 66-49 17z" fill="url(#steelHero)" stroke="#b88a5c" stroke-width="6"/>
+<!-- torso cuirass -->
+<path d="M327 316Q383 283 452 321Q507 354 516 434L492 585Q421 632 313 587L278 467Q277 365 327 316Z" fill="url(#bronzeHero)" stroke="#e0b57b" stroke-width="11" stroke-linejoin="round"/>
+<path d="M319 365Q390 338 478 372L487 448Q401 474 299 447Z" fill="#242832" stroke="#a97a50" stroke-width="6"/>
+<path d="M310 468Q395 493 499 459L483 554Q399 591 326 552Z" fill="#554039" stroke="#c79a68" stroke-width="7"/>
+<path d="M330 482Q399 505 478 482M335 515Q401 536 475 511" fill="none" stroke="#e4bb7f" stroke-width="5" opacity=".72"/>
+<path d="M375 354l27 21 27-21-8 77-20 20-21-20z" fill="#8e2937" stroke="#d6a66d" stroke-width="5"/>
+<!-- right shoulder: layered pteruges and pauldron -->
+<path d="M450 335Q506 304 550 350L583 414Q544 454 482 430L440 383Z" fill="url(#steelHero)" stroke="#d7ad76" stroke-width="10"/>
+<path d="M475 344Q515 325 548 365L557 397Q516 420 479 393Z" fill="#77604a" stroke="#edc58a" stroke-width="5"/>
+<path d="M492 423l45 19-16 55-49-18zM536 416l43-5 7 58-47 13z" fill="url(#bronzeHero)" stroke="#b98a5d" stroke-width="6"/>
+<!-- left shoulder and arm -->
+<path d="M310 356Q260 327 226 371L193 431Q222 473 285 457L338 414Z" fill="url(#steelHero)" stroke="#d4a66f" stroke-width="9"/>
+<path d="M236 389l-22 43 39 21 36-39z" fill="#6f5442" stroke="#e2b77c" stroke-width="5"/>
+<path d="M235 451Q197 489 187 559L171 632Q198 660 234 639L285 541 294 467Z" fill="url(#skinHero)" stroke="#bd9065" stroke-width="8"/>
+<path d="M175 565l67 18-13 74-71-13z" fill="url(#steelHero)" stroke="#d9ad77" stroke-width="8"/>
+<path d="M180 578l54 13M174 601l58 12" stroke="#e6c28d" stroke-width="4"/>
+<!-- right arm, bent toward sword grip -->
+<path d="M500 411Q555 421 582 474L621 558Q606 591 568 601L517 528 466 467Z" fill="url(#skinHero)" stroke="#c89b6d" stroke-width="9"/>
+<path d="M550 522l61-17 31 55-68 39-40-37z" fill="url(#steelHero)" stroke="#d6a86f" stroke-width="8"/>
+<path d="M558 534l66-14M566 552l61-15" stroke="#e8c38c" stroke-width="4"/>
+<!-- neck -->
+<path d="M362 281l4 66q27 35 65 0l-5-76z" fill="url(#skinHero)" stroke="#9a704f" stroke-width="6"/>
+<!-- helmet shell, three-quarter profile facing right -->
+<path d="M305 264Q288 192 336 145Q378 102 449 129Q512 150 519 223L501 309 463 345 365 329 317 303Z" fill="url(#steelHero)" stroke="#e3b979" stroke-width="11" stroke-linejoin="round"/>
+<path d="M321 234Q333 155 405 147Q466 146 495 204L482 246Q422 217 353 253Z" fill="#9b754f" stroke="#d9b27b" stroke-width="7"/>
+<path d="M329 261Q399 226 492 257L479 301Q408 322 337 294Z" fill="#171d28" stroke="#c59a69" stroke-width="8"/>
+<!-- face opening and cheek guard -->
+<path d="M367 263Q414 245 471 268L455 300Q415 311 373 291Z" fill="#0d1520"/>
+<path d="M472 257l42 17-14 74-44 23-16-46z" fill="url(#bronzeHero)" stroke="#d7aa72" stroke-width="7"/>
+<path d="M458 310l43 19-8 24-46-14z" fill="#252832" stroke="#d4a66f" stroke-width="5"/>
+<path d="M371 287l89 8M380 306l71 5" stroke="#e7c58f" stroke-width="5"/>
+<!-- nose guard, rivets and helmet crest mount -->
+<path d="M409 249l20 4 5 66-18 14-16-16z" fill="#b78a59" stroke="#e6c18a" stroke-width="4"/>
+<g fill="#f1d29a"><circle cx="345" cy="253" r="5"/><circle cx="478" cy="230" r="5"/><circle cx="486" cy="293" r="5"/><circle cx="465" cy="333" r="4"/></g>
+<!-- magnificent crimson horsehair crest -->
+<path d="M377 150Q335 89 369 22Q407 65 425 104Q453 38 519 20Q500 96 455 161L429 183Z" fill="url(#plumeHero)" stroke="#e29a63" stroke-width="8" stroke-linejoin="round"/>
+<path d="M386 133Q378 82 383 54M415 139Q438 78 492 42M437 150Q467 110 500 76" fill="none" stroke="#f5bd7b" stroke-opacity=".65" stroke-width="5"/>
+<path d="M372 160Q418 180 463 156" fill="none" stroke="#6c2732" stroke-width="9"/>
+<!-- ornamental cheek/helmet etching -->
+<path d="M341 208q35-34 72-24M350 218q28-22 54-17M478 205l16 23" fill="none" stroke="#f1d19b" stroke-opacity=".7" stroke-width="4"/>
+<!-- gladius, held low at right -->
+<path d="M610 579L778 829 757 850 580 610Z" fill="url(#steelHero)" stroke="#e0c49a" stroke-width="7"/>
+<path d="M603 575l-37-40-19 20 42 45z" fill="#6e3e2e" stroke="#d2a36d" stroke-width="7"/>
+<path d="M548 538l-21-20-16 17 20 22z" fill="#d3a56d" stroke="#6b4938" stroke-width="5"/>
+<path d="M573 577l-30-30" stroke="#f0d4a7" stroke-width="4"/>
+<!-- laurel insignia on cape -->
+<g fill="none" stroke="#e5bd78" stroke-width="6" stroke-linecap="round">
+ <path d="M210 510Q163 474 174 429M210 510Q171 477 195 447M210 510Q161 496 151 463M210 510Q257 474 246 429M210 510Q249 477 225 447M210 510Q259 496 269 463"/>
+</g>
+<path d="M210 510l0-46" stroke="#e5bd78" stroke-width="5"/>
+<!-- warm edge light -->
+<path d="M307 264Q290 194 336 145Q378 102 449 129M327 316Q277 337 278 467M450 322Q506 354 516 434" fill="none" stroke="#f6d49a" stroke-opacity=".55" stroke-width="5"/>
 <!-- vignette, atmosphere -->
 <rect width="1600" height="900" fill="url(#grain)"/>
 <rect width="1600" height="900" fill="#160f18" opacity=".22"/>
