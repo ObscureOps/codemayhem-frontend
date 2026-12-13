@@ -9,7 +9,7 @@ import { motion } from "motion/react";
 import {
   Activity, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check,
   CheckCircle2, ChevronDown, CircleAlert, Code2, FileCode2,
-  LayoutDashboard, LogOut, Menu, Moon, MoreHorizontal,
+  LayoutDashboard, LogOut, Menu, Moon, MoreHorizontal, Hammer, Trophy,
   Search, Settings2, SlidersHorizontal, Sparkles, Sun, Terminal,
   UserRound, X
 } from "lucide-react";
@@ -256,15 +256,14 @@ function AppLayout() {
   useEffect(() => setMobileOpen(false), [location.pathname]);
 
   const navItems = [
-    { to: "/", label: "Overview", icon: LayoutDashboard, end: true },
-    { to: "/problems", label: "Problem library", icon: BookOpen },
+    { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
+    { to: "/problems", label: "Problem Library", icon: BookOpen },
     { to: "/playground", label: "Playground", icon: Code2 },
-    { to: "/attempts", label: "My attempts", icon: Terminal },
-    { to: "/progress", label: "Progress", icon: CheckCircle2 }
+    { to: "/problems/new", label: "Problem Studio", icon: Hammer }
   ];
 
   const title = location.pathname === "/problems/new" ? "Problem Studio" : location.pathname.startsWith("/problems/") ? "Workspace" :
-    ({ "/": "Overview", "/problems": "Problem library", "/playground": "Playground", "/attempts": "My attempts", "/progress": "Progress", "/settings": "Preferences" })[location.pathname] || "Workspace";
+    ({ "/": "Dashboard", "/problems": "Problem Library", "/playground": "Playground", "/attempts": "My attempts", "/progress": "Progress", "/settings": "Preferences" })[location.pathname] || "Workspace";
 
   function signOut() {
     logout();
@@ -330,61 +329,88 @@ function DashboardPage() {
   const attemptItems = attempts.data?.items || [];
   const solvedItems = solved.data?.items || [];
   const solvedIds = new Set(solvedItems.map((record) => record.problem));
-  const firstName = (user?.name || "developer").trim().split(/\s+/)[0];
+  const firstName = (user?.name || "developer").trim().split(/\\s+/)[0];
   const busy = problems.isLoading || attempts.isLoading || solved.isLoading;
+  const nextProblem = problemItems.find((problem) => !solvedIds.has(problem.id)) || problemItems[0];
+  const completion = problemItems.length ? Math.min(100, Math.round((solvedItems.length / problemItems.length) * 100)) : 0;
 
-  return <div className="dashboard-page">
-    <motion.section className="hero-panel" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-      <div className="hero-copy">
-        <span className="eyebrow"><span className="eyebrow-line" /> YOUR PERSONAL WORKSPACE</span>
-        <h1>Good to have you<br /><em>{firstName}.</em></h1>
-        <p>There’s always something new to figure out. Find a challenge and get into the flow.</p>
-        <Link to="/problems" className="button button-primary hero-button">Explore problems <ArrowRight size={15} /></Link>
-      </div>
-      <div className="hero-visual" aria-hidden="true">
-        <div className="hero-glow" />
-        <div className="hero-orbit hero-orbit-one" /><div className="hero-orbit hero-orbit-two" />
-        <div className="hero-editor-card">
-          <div className="hero-editor-top"><span /><span /><span /><small>main.c</small><MoreHorizontal size={14} /></div>
-          <pre><i>01</i> <b>#include</b> <u>&lt;stdio.h&gt;</u>{"\n"}<i>02</i>{"\n"}<i>03</i> <b>int</b> main(<b>void</b>) {"{"}{"\n"}<i>04</i>   puts(<u>"Keep going."</u>);{"\n"}<i>05</i>   <b>return</b> 0;{"\n"}<i>06</i> {"}"}</pre>
-          <div className="hero-editor-status"><span><i /> Ready to run</span><span>UTF-8 · C23</span></div>
+  return <div className="dashboard-page arena-dashboard">
+    <div className="arena-dashboard-top">
+      <motion.section className="hero-panel arena-welcome" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+        <div className="hero-copy">
+          <span className="eyebrow"><span className="eyebrow-line" /> YOUR PERSONAL WORKSPACE</span>
+          <h1>Welcome back,<br /><em>{firstName}!</em></h1>
+          <p>Sharpen your skills, take on new challenges, and keep building your craft.</p>
+          <div className="arena-divider"><span>✥</span></div>
+          <Link to="/problems" className="button button-primary hero-button">Browse Problems <ArrowRight size={15} /></Link>
         </div>
-        <span className="hero-orbit-star star-a">✳</span><span className="hero-orbit-star star-b">✦</span>
-      </div>
-      <div className="hero-index">01 <span>/</span> 04</div>
-    </motion.section>
-
-    <section className="metric-grid">
-      <Metric icon={BookOpen} label="Available problems" value={busy ? "—" : problemItems.length} detail="Ready to explore" tone="violet" />
-      <Metric icon={Terminal} label="Saved attempts" value={busy ? "—" : attemptItems.length} detail="Your working history" tone="blue" />
-      <Metric icon={CheckCircle2} label="Solved problems" value={busy ? "—" : solvedItems.length} detail="Backend-recorded progress" tone="green" />
-      <Metric icon={Code2} label="Languages online" value={languages.data ? Object.keys(languages.data).length : "—"} detail="Live compiler catalog" tone="amber" />
-    </section>
-
-    <section className="dashboard-lower">
-      <div className="content-section">
-        <SectionHeading label="CURATED FOR PRACTICE" title="Find something to solve" action={<Link to="/problems" className="inline-link">All problems <ArrowUpRight size={14} /></Link>} />
-        {problems.isLoading ? <SkeletonList /> : problems.error ? <InlineError>Could not load problems from PocketBase.</InlineError> : (
-          <div className="featured-grid">
-            {problemItems.slice(0, 4).map((problem, index) => <ProblemCard key={problem.id} problem={problem} solved={solvedIds.has(problem.id)} index={index} />)}
-            {!problemItems.length && <EmptyState icon={BookOpen} title="No problems published yet" text="When problems are added to the CodeMayhem collection, they will appear here." />}
+        <div className="hero-visual" aria-hidden="true">
+          <div className="hero-glow" />
+          <div className="hero-editor-card">
+            <div className="hero-editor-top"><span /><span /><span /><small>main.c</small><MoreHorizontal size={14} /></div>
+            <pre><i>01</i> <b>#include</b> <u>&lt;stdio.h&gt;</u>{"\\n"}<i>02</i>{"\\n"}<i>03</i> <b>int</b> main(<b>void</b>) {"{"}{"\\n"}<i>04</i>   puts(<u>"Keep going."</u>);{"\\n"}<i>05</i>   <b>return</b> 0;{"\\n"}<i>06</i> {"}"}</pre>
+            <div className="hero-editor-status"><span><i /> Ready to run</span><span>UTF-8 · C23</span></div>
           </div>
-        )}
-      </div>
-      <aside className="content-section recent-section">
-        <SectionHeading label="PICK UP WHERE YOU LEFT OFF" title="Recent attempts" action={<Link to="/attempts" className="inline-link">View history <ArrowUpRight size={14} /></Link>} />
-        {attempts.isLoading ? <SkeletonList /> : attempts.error ? <InlineError>Could not load saved attempts.</InlineError> : (
-          <div className="recent-panel">
-            {attemptItems.slice(0, 4).map((attempt) => <Link className="recent-entry" to={"/problems/" + attempt.problem} key={attempt.id}>
-              <span className="recent-entry-icon"><FileCode2 size={15} /></span>
-              <span className="recent-entry-copy"><strong>{attempt.expand?.problem?.title || "Saved problem"}</strong><small>Last saved {formatDate(attempt.updated || attempt.created)}</small></span>
-              <ArrowUpRight size={15} />
-            </Link>)}
-            {!attemptItems.length && <div className="recent-empty"><span className="quiet-icon"><Sparkles size={17} /></span><strong>Your next session starts here.</strong><p>Save an attempt from any problem to keep it close.</p></div>}
-          </div>
-        )}
+        </div>
+      </motion.section>
+
+      <aside className="arena-progress-card">
+        <div className="arena-panel-heading"><span className="arena-laurel">❧</span><div><span className="eyebrow">YOUR PROGRESS</span><h2>Practice overview</h2></div></div>
+        <div className="arena-progress-main">
+          <div className="arena-crest"><Trophy size={28} /></div>
+          <div><strong>{busy ? "—" : solvedItems.length} <small>solved</small></strong><span>Problems completed</span></div>
+        </div>
+        <div className="arena-progress-track"><span style={{ width: completion + "%" }} /></div>
+        <div className="arena-progress-caption"><span>{busy ? "Loading progress…" : completion + "% of published problems solved"}</span><Link to="/progress">View progress <ArrowUpRight size={13} /></Link></div>
+        <div className="arena-progress-stats">
+          <div><strong>{busy ? "—" : attemptItems.length}</strong><span>Saved attempts</span></div>
+          <div><strong>{languages.data ? Object.keys(languages.data).length : "—"}</strong><span>Languages</span></div>
+        </div>
       </aside>
-    </section>
+    </div>
+
+    <div className="arena-section-grid">
+      <section className="arena-featured-section">
+        <div className="arena-section-title"><div><span className="eyebrow">CURATED FOR PRACTICE</span><h2><Trophy size={18} /> Featured Problems</h2></div><Link to="/problems" className="inline-link">View all <ArrowUpRight size={14} /></Link></div>
+        {problems.isLoading ? <SkeletonList /> : problems.error ? <InlineError>Could not load problems from PocketBase.</InlineError> : (
+          <div className="arena-featured-grid">
+            {problemItems.slice(0, 3).map((problem, index) => <ProblemCard key={problem.id} problem={problem} solved={solvedIds.has(problem.id)} index={index} />)}
+            {!problemItems.length && <EmptyState icon={BookOpen} title="No problems published yet" text="Published challenges will appear here." />}
+          </div>
+        )}
+      </section>
+
+      <aside className="arena-quick-actions">
+        <div className="arena-section-title"><div><span className="eyebrow">YOUR WORKSPACE</span><h2><Sparkles size={18} /> Quick Actions</h2></div></div>
+        <Link to="/problems/new" className="arena-action-link"><Hammer size={17} /><span>Create a Problem</span><ArrowUpRight size={15} /></Link>
+        <Link to="/playground" className="arena-action-link"><Code2 size={17} /><span>Open Playground</span><ArrowUpRight size={15} /></Link>
+        <Link to="/attempts" className="arena-action-link"><Terminal size={17} /><span>My Attempts</span><ArrowUpRight size={15} /></Link>
+        <Link to="/settings" className="arena-action-link"><Settings2 size={17} /><span>Preferences</span><ArrowUpRight size={15} /></Link>
+      </aside>
+    </div>
+
+    <div className="arena-bottom-grid">
+      <section className="arena-activity-panel">
+        <div className="arena-section-title"><div><span className="eyebrow">PICK UP WHERE YOU LEFT OFF</span><h2><Activity size={18} /> Recent Activity</h2></div><Link to="/attempts" className="inline-link">View all <ArrowUpRight size={14} /></Link></div>
+        {attempts.isLoading ? <SkeletonList /> : attempts.error ? <InlineError>Could not load saved attempts.</InlineError> : attemptItems.length ? (
+          <div className="arena-activity-list">
+            {attemptItems.slice(0, 4).map((attempt) => <Link className="arena-activity-row" to={"/problems/" + attempt.problem} key={attempt.id}>
+              <span className="arena-activity-dot" /><span className="arena-activity-copy"><strong>{attempt.expand?.problem?.title || "Saved problem"}</strong><small>Workspace saved · {formatDate(attempt.updated || attempt.created)}</small></span><ArrowUpRight size={14} />
+            </Link>)}
+          </div>
+        ) : <div className="arena-empty-activity">Your saved workspaces will appear here after your first save.</div>}
+      </section>
+
+      <section className="arena-next-panel">
+        <div className="arena-section-title"><div><span className="eyebrow">READY WHEN YOU ARE</span><h2><BookOpen size={18} /> Your Next Challenge</h2></div></div>
+        {problems.isLoading ? <SkeletonList /> : problems.error ? <InlineError>Could not load a challenge.</InlineError> : nextProblem ? (
+          <Link to={"/problems/" + nextProblem.id} className="arena-next-card">
+            <div className="arena-next-art"><span>CODEMAYHEM</span><strong>THE<br />ARENA</strong><i>✥</i></div>
+            <div className="arena-next-copy"><LanguagePill language={nextProblem.language} /><h3>{nextProblem.title}</h3><p>{(nextProblem.description || "Open this problem to read the challenge.").replace(/\\s+/g, " ").slice(0, 92)}{nextProblem.description?.length > 92 ? "…" : ""}</p><span className="button button-primary button-compact">{solvedIds.has(nextProblem.id) ? "Revisit problem" : "Try challenge"} <ArrowRight size={13} /></span></div>
+          </Link>
+        ) : <EmptyState icon={BookOpen} title="No challenge available yet" text="A published problem will appear here when one is available." />}
+      </section>
+    </div>
     <div className="dashboard-footnote"><Sparkles size={15} /><span>Good code comes from curiosity, patience, and a willingness to try again.</span></div>
   </div>;
 }
