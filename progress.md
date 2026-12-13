@@ -104,3 +104,14 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - SQLite is sent as `solution + newline + harness` through the compiler `input` field and an empty `files` object.
 - Language selection comes from the live compiler catalog. The examples cover the seven languages in the checked-in backend configuration.
 - Core live backend reads/writes and compiler execution were confirmed by the user; newly added editor preference writes and direct-route hosting behavior still require post-deployment verification.
+
+
+## Dashboard reference-match pass — 2026-12-13
+
+- Rebuilt the dashboard composition around the supplied Colosseum reference: welcome hero, real progress overview, featured problems, quick actions, recent saved workspaces, and a next-challenge panel.
+- Added an original pixel-art Colosseum SVG backdrop and pixel-framed featured problem artwork.
+- Kept XP, streaks, leaderboard, and a daily challenge out of the interface because these are not supported by current backend data or existing product behavior.
+- The progress panel uses existing solved, attempted, published-problem, and compiler-catalog data only. The next-challenge panel links to an existing unsolved problem (or the first available problem), not a scheduled daily challenge.
+- Reorganized sidebar navigation to match the reference while keeping existing routes reachable through dashboard actions and links.
+- No files under `Source_backend/` changed. No backend contracts, collections, endpoints, or API calls were added or changed.
+- Verification still required: run lint, tests, production build, and inspect desktop/mobile browser rendering before merging to `main`.
