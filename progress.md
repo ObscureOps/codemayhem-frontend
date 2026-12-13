@@ -190,3 +190,14 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - Changed the login background attachment to scroll for more predictable viewport sizing.
 - Presentation-only CSS change. No React behavior, PocketBase OAuth, compiler integration, backend contract, or `Source_backend/` file was changed.
 - Local browser review is still needed at desktop, tablet, and mobile breakpoints; no CI or visual test is claimed for this change.
+
+
+## Responsive login layout correction — 2026-12-13
+
+- Replaced the squeezed two-column login composition at tablet and narrow-window widths with a deliberate stacked layout.
+- Moved the desktop-to-tablet breakpoint to 1179px so the hero copy no longer loses its usable width beside the OAuth card.
+- Added compact tablet spacing and typography, hides only the nonessential proof list at narrower tablet widths, and keeps the existing login story and Google sign-in card readable.
+- Added mobile-specific header wrapping, full-width sign-in card sizing, and horizontal overflow protection.
+- Allows the page to scroll naturally when the available viewport height is short instead of compressing or clipping the login content.
+- Presentation-only CSS. The existing Brand component, Google OAuth handler, PocketBase integration, routes, compiler behavior, and all Source_backend files remain unchanged.
+- CI and local browser review at the target widths remain pending.
