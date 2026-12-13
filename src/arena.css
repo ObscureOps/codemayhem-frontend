@@ -2116,3 +2116,157 @@ body {
   .arena-featured-section,.arena-quick-actions { padding:15px; }
   .arena-featured-grid { grid-template-columns:minmax(0,1fr); }
 }
+
+/* Neon Colosseum sidebar — match the supplied dashboard reference.
+   Keep the arena image visible beneath a deep plum glass tint so the rail
+   belongs to the same scene instead of reading as a separate navy panel. */
+.sidebar {
+  position: fixed;
+  isolation: isolate;
+  overflow: hidden;
+  border-right: 1px solid rgba(255, 119, 157, .48);
+  background:
+    linear-gradient(180deg,rgba(31, 10, 47, .84),rgba(20, 8, 38, .92)),
+    url("/neon-sunset-gladiator-arena.png") 78% center / auto 100% no-repeat,
+    #180b2c;
+  box-shadow:
+    inset -1px 0 rgba(255, 205, 150, .12),
+    8px 0 30px rgba(8, 3, 24, .34);
+}
+.sidebar::before {
+  z-index: 2;
+  height: 3px;
+  background: linear-gradient(90deg,#ff6c9c 0%,#f5a36d 48%,#ffc875 100%);
+  box-shadow: 0 0 12px rgba(255, 83, 145, .42);
+}
+.sidebar-brand-row {
+  position: relative;
+  z-index: 1;
+  min-height: 58px;
+  padding: 0 4px 13px;
+  border-bottom: 1px solid rgba(247, 151, 174, .34);
+  box-shadow: 0 1px rgba(255, 207, 151, .08);
+}
+.sidebar .brand {
+  gap: 9px;
+  color: #ffe7c5;
+  font: 700 17px/1 "Cormorant Garamond",Georgia,serif;
+  letter-spacing: -.015em;
+  text-transform: none;
+  text-shadow: 0 1px 12px rgba(255, 128, 143, .26);
+}
+.sidebar .brand-mark {
+  width: 36px;
+  height: 36px;
+  border: 1px solid #ffc777;
+  border-radius: 4px;
+  color: #ffe0a0;
+  background: linear-gradient(145deg,rgba(122, 48, 92, .92),rgba(35, 15, 58, .96));
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 206, 137, .14),
+    0 0 0 1px rgba(255, 110, 151, .3),
+    0 0 16px rgba(224, 60, 132, .2);
+}
+.sidebar .brand-mark svg { filter: drop-shadow(0 1px 3px rgba(255, 181, 109, .35)); }
+.sidebar .brand-accent { color: #ffc16f; }
+.sidebar-caption {
+  position: relative;
+  z-index: 1;
+  margin: 34px 10px 12px;
+  color: #ffbd86;
+  font: 700 9px "Silkscreen","IBM Plex Mono",monospace;
+  letter-spacing: .08em;
+  text-shadow: 0 0 10px rgba(255, 105, 151, .24);
+}
+.sidebar .main-nav {
+  position: relative;
+  z-index: 1;
+  gap: 7px;
+}
+.sidebar .nav-item {
+  min-height: 43px;
+  margin: 0 4px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: #e3c9dc;
+  background: rgba(28, 12, 48, .28);
+  font: 500 14px "Cormorant Garamond",Georgia,serif;
+  font-size: 16px;
+  letter-spacing: .005em;
+  box-shadow: none;
+  transition: color .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+.sidebar .nav-item svg {
+  flex: 0 0 auto;
+  color: #efa0ad;
+  filter: drop-shadow(0 0 5px rgba(240, 87, 144, .18));
+}
+.sidebar .nav-item:hover {
+  color: #fff0df;
+  border-color: rgba(255, 160, 171, .44);
+  background: linear-gradient(100deg,rgba(132, 35, 91, .48),rgba(53, 21, 77, .68));
+  box-shadow: inset 0 0 0 1px rgba(255, 206, 150, .08),0 0 16px rgba(220, 55, 132, .12);
+}
+.sidebar .nav-item:hover svg { color: #ffd18a; }
+.sidebar .nav-item-active {
+  color: #fff2df;
+  border-color: rgba(255, 188, 119, .9);
+  background:
+    linear-gradient(100deg,rgba(173, 43, 103, .82),rgba(88, 30, 86, .84)),
+    rgba(36, 13, 55, .92);
+  box-shadow:
+    inset 3px 0 0 #ffc36f,
+    inset 0 0 0 1px rgba(255, 220, 164, .16),
+    0 0 0 1px rgba(255, 105, 151, .2),
+    0 0 18px rgba(232, 56, 131, .22);
+}
+.sidebar .nav-item-active svg { color: #ffdc91; filter: drop-shadow(0 0 6px rgba(255, 190, 112, .42)); }
+.sidebar .nav-hint {
+  margin-left: auto;
+  border: 1px solid rgba(255, 185, 139, .32);
+  border-radius: 3px;
+  color: #e9b7c7;
+  background: rgba(23, 9, 39, .4);
+}
+.sidebar-bottom {
+  position: relative;
+  z-index: 1;
+  padding-top: 13px;
+  border-top: 1px solid rgba(245, 135, 168, .3);
+  background: linear-gradient(180deg,rgba(26, 10, 45, .12),rgba(22, 8, 39, .34));
+}
+.sidebar-bottom > .nav-item { margin-bottom: 10px; }
+.sidebar .account-row {
+  border-top: 1px solid rgba(255, 188, 143, .22);
+  color: #f1d8d6;
+}
+.sidebar .avatar {
+  border: 1px solid rgba(255, 196, 127, .82);
+  border-radius: 4px;
+  color: #ffe1a6;
+  background: linear-gradient(145deg,#8d3d78,#30204f);
+  box-shadow: 0 0 12px rgba(226, 66, 137, .18);
+}
+.sidebar .account-copy strong { color: #ffe8d1; }
+.sidebar .account-copy span { color: #d5afc5; }
+.sidebar .icon-action {
+  border: 1px solid rgba(247, 153, 174, .36);
+  border-radius: 4px;
+  color: #ffd08a;
+  background: rgba(41, 15, 59, .68);
+}
+.sidebar .icon-action:hover {
+  border-color: #ffc16f;
+  color: #fff0d8;
+  background: rgba(121, 36, 91, .78);
+  box-shadow: 0 0 14px rgba(235, 65, 139, .2);
+}
+@media (max-width: 820px) {
+  .sidebar {
+    background:
+      linear-gradient(180deg,rgba(31, 10, 47, .92),rgba(20, 8, 38, .96)),
+      url("/neon-sunset-gladiator-arena.png") 78% center / auto 100% no-repeat,
+      #180b2c;
+  }
+}
