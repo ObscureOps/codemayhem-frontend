@@ -63,13 +63,14 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - [x] Add named Monaco schemes: GitHub Dark/Light, Gruvbox Dark, Nord, Acme, Dracula, Monokai, Solarized Dark, and Visual Studio. Persist theme and font size using the existing PocketBase `users.colorscheme` and `users.fontSize` fields.
 - [x] Remove the explanatory note from Progress and remove the sidebar motivational callout.
 
-## UI redesign — Abyssal Depth
+## UI redesign — The Arena (current direction)
 
-- [x] Created an isolated `ui/krillion-terraria-redesign` branch so the current `main` UI remains the preserved baseline.
-- [x] Added an original pixel-art underwater background asset at `public/abyssal-world.svg`.
-- [x] Added a presentation-only visual layer in `src/abyssal.css`, imported after the existing stylesheet. It restyles the shell, navigation, dashboard, cards, library, workspace frames, editor controls, console, dialogs, settings, login, and Playground with oceanic pixel-arcade styling.
-- [x] Preserved the existing React components, state, PocketBase operations, compiler calls, Monaco integration, and backend contracts. No `Source_backend/` files were changed.
-- [ ] Run CI on the redesign branch and review the rendered result at desktop and mobile sizes before merging to `main`.
+- [x] Reframed the visual identity from underwater pixel-arcade to Roman Colosseum / gladiator arena, keeping the Terraria-like tactile interface details.
+- [x] Added original Colosseum artwork at `public/arena-world.svg` with stone arches, arena floor, sunlight, standards, and torches.
+- [x] Added `src/arena.css` as a presentation-only theme layer, imported after the earlier visual experiment. It applies stone, bronze, oxblood, parchment, and warm torchlight styling across the existing application.
+- [x] Preserved the prior Abyssal experiment in the isolated branch as a fallback; The Arena is the active layer.
+- [x] Left React components, state, PocketBase operations, compiler calls, Monaco integration, and backend contracts untouched. No `Source_backend/` files were changed.
+- [ ] Run CI and review rendered desktop/mobile pages before merging to `main`.
 
 ## Verification
 
