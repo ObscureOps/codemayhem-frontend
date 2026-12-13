@@ -15,9 +15,9 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 ### Confirmed PocketBase collections
 
 - `users` (auth): `name`, `avatar`, `colorscheme`, `fontSize`, email and auth metadata.
-- `problems`: `title`, `description`, `language`, `harness`, `solution`, `boilerplate`, `author`. For the user-facing problem query, request only fields needed for display and editing; do not ask for judge-only `harness` / `solution`.
+- `problems`: `title`, `description`, `language`, `harness`, `solution`, `boilerplate`, `author`. Problem-library queries request display fields only; the problem workspace loads `harness` and `solution` for execution.
 - `attempted`: `author`, `problem`, `solution`; unique per author/problem in the supplied export.
-- `solved`: `author`, `problem`, `solution`; treat as backend-owned progress and display existing records only.
+- `solved`: `author`, `problem`, `solution`; created only after a successful harness comparison and displayed as recorded progress.
 
 ### Confirmed compiler API
 
@@ -49,10 +49,10 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - [x] Google OAuth sign-in through the existing PocketBase `users` auth collection.
 - [x] Dashboard metrics read from PocketBase and compiler metadata.
 - [x] Problem library with search, live compiler-language filters, and backend-recorded solved filtering.
-- [x] Problem workspace with Monaco, file tabs, add-file dialog, standard input, run output, toolchain details, and output copy.
+- [x] Problem workspace with Monaco, file tabs, add-file dialog, run output, toolchain details, and output copy.
 - [x] Dynamic editor language and file naming from the compiler's advertised language/allow-file catalog.
-- [x] Save / restore workspace attempts, including multiple files and stdin.
-- [x] Attempts history and read-only solved-progress views.
+- [x] Save / restore workspace attempts using the existing `attempted.solution` text field.
+- [x] Attempts history and solved-progress views backed by PocketBase.
 - [x] User name, font size, and color-scheme preferences.
 - [x] Keyboard shortcuts: Cmd/Ctrl+P for problem library, Cmd/Ctrl+K for problem search, Cmd/Ctrl+Enter to run, Cmd/Ctrl+S to save.
 - [x] Lazy-load Monaco when opening the coding workspace rather than loading it on the login/dashboard route.
