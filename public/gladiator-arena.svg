@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#252638"/><stop offset=".35" stop-color="#a46a4c"/><stop offset=".68" stop-color="#e09a5d"/><stop offset="1" stop-color="#382b2b"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#ffd28d" stop-opacity=".92"/><stop offset=".55" stop-color="#efad69" stop-opacity=".42"/><stop offset="1" stop-color="#efad69" stop-opacity="0"/></radialGradient>
+ <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#a77a5b"/><stop offset=".55" stop-color="#62483e"/><stop offset="1" stop-color="#302b2d"/></linearGradient>
+ <linearGradient id="cape" x2="1" y2="1"><stop stop-color="#a52f35"/><stop offset=".45" stop-color="#651e2c"/><stop offset="1" stop-color="#241c29"/></linearGradient>
+ <linearGradient id="armor" x2="1" y2="1"><stop stop-color="#b28a5d"/><stop offset=".5" stop-color="#51413a"/><stop offset="1" stop-color="#171b24"/></linearGradient>
+ <pattern id="brick" width="76" height="35" patternUnits="userSpaceOnUse"><path d="M0 0H76M0 17H76M38 0V17M0 17V35M76 17V35" fill="none" stroke="#e1b98b" stroke-opacity=".18" stroke-width="2"/></pattern>
+ <pattern id="grain" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".8" fill="#f8d7a4" opacity=".14"/><circle cx="8" cy="8" r=".7" fill="#130f17" opacity=".18"/></pattern>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<ellipse cx="740" cy="330" rx="570" ry="390" fill="url(#sun)"/>
+<!-- distant hills and ruined city -->
+<path d="M0 520l140-95 110 40 130-120 120 80 120-130 110 90 130-105 120 80 120-110 130 90 140-65 130 90v335H0z" fill="#4b3b3c" opacity=".82"/>
+<g fill="#272633"><path d="M0 510h180v-95h30v95h65v-145h35v145h65v-90h30v90h120v-170h38v170h120v-100h34v100h100v-140h32v140h140v-110h38v110h140v-165h35v165h130v-90h30v90h110v390H0z"/></g>
+<!-- arena tiers -->
+<path d="M260 630V340q520-290 1040 0v290z" fill="url(#stone)" stroke="#c0946c" stroke-width="10"/>
+<path d="M290 620V365q490-255 980 0v255z" fill="#332d31"/>
+<path d="M290 620V365q490-255 980 0v255z" fill="url(#brick)" opacity=".8"/>
+<path d="M270 360q530-285 1060 0" fill="none" stroke="#d1a276" stroke-width="23" opacity=".75"/>
+<path d="M285 455q515-215 1030 0" fill="none" stroke="#bd9168" stroke-width="18"/>
+<g fill="#1b2028" stroke="#bd9168" stroke-width="10">
+ <path d="M330 610V475a54 54 0 0 1 108 0v135zM480 610V445a60 60 0 0 1 120 0v165zM645 610V420a65 65 0 0 1 130 0v190zM825 610V420a65 65 0 0 1 130 0v190zM1000 610V445a60 60 0 0 1 120 0v165zM1160 610V475a54 54 0 0 1 108 0v135z"/>
+ <path d="M480 350V280a44 44 0 0 1 88 0v70zM610 315V240a48 48 0 0 1 96 0v75zM755 295V218a50 50 0 0 1 100 0v77zM905 315V240a48 48 0 0 1 96 0v75zM1040 350V280a44 44 0 0 1 88 0v70z"/>
+</g>
+<!-- distant banners -->
+<g stroke="#d5aa76" stroke-width="5">
+ <path d="M360 140h9v260h-9zM1230 95h9v295h-9z"/>
+ <path d="M369 155l125 28-12 150-113-25z" fill="#7f2636"/>
+ <path d="M1239 110l-120 34 10 160 110-36z" fill="#8c2938"/>
+ <path d="M395 208q28 20 55 0M1174 195q28 20 54 0" fill="none" stroke="#e4bd7c" stroke-width="8"/>
+</g>
+<!-- arena floor -->
+<path d="M0 650q800-115 1600 0v250H0z" fill="#322b2e"/>
+<path d="M0 650q800-115 1600 0" fill="none" stroke="#d3a16d" stroke-width="8" opacity=".65"/>
+<g fill="none" stroke="#b58a61" stroke-width="3" opacity=".3"><path d="M800 650L0 900M800 650l800 250M800 650v250M0 760q800-110 1600 0"/></g>
+<!-- foreground stone ruins left -->
+<path d="M0 720l150-65 80 45 100-30 130 80v150H0z" fill="#211f27" stroke="#876348" stroke-width="9"/>
+<path d="M0 770l130-48 88 44 90-18 115 65" fill="none" stroke="#b48a60" stroke-width="9"/>
+<!-- Gladiator: cloak first -->
+<path d="M340 350q-125 38-180 180-70 125-160 205 145 5 260-45 95-40 170-135l95-110z" fill="url(#cape)" stroke="#b65b48" stroke-width="8"/>
+<path d="M290 385q-125 115-145 245M340 405q-40 115-130 205M390 440q-5 105-95 195" fill="none" stroke="#c16b52" stroke-width="7" opacity=".5"/>
+<path d="M245 470q-95 145-215 215l40 12q125-70 205-198" fill="#a32d39" opacity=".55"/>
+<!-- body silhouette -->
+<path d="M370 320q-58 25-74 92l-22 140q-8 55 37 92l60 40 105-27 52-118-30-147q-31-76-128-72z" fill="url(#armor)" stroke="#bd9669" stroke-width="8"/>
+<!-- shoulder armor -->
+<path d="M330 355q-58-24-91 28l-24 68q42 25 102 1l40-56z" fill="#8a674c" stroke="#d0a06b" stroke-width="8"/>
+<path d="M450 355q57-22 85 31l18 62q-47 30-99 2l-31-49z" fill="#7e5b43" stroke="#c69a67" stroke-width="8"/>
+<!-- helmet and plume -->
+<path d="M320 300q-2-82 74-103 85 8 93 96l-22 65-117 4z" fill="#292b35" stroke="#c59a67" stroke-width="9"/>
+<path d="M335 282q48-58 115-11l-5 42-110 3z" fill="#b88b59"/>
+<path d="M344 211q-26-74 12-123 25 50 42 79 34-74 83-83-23 63-52 119" fill="#a52e39" stroke="#d36d50" stroke-width="7"/>
+<path d="M344 310h126l-20 52h-87z" fill="#171d29" stroke="#c49a69" stroke-width="7"/>
+<path d="M363 329h88M370 345h74" stroke="#d7b17a" stroke-width="5"/>
+<!-- arm and bracer -->
+<path d="M470 410q44 15 67 70l43 128-46 35-72-133-38-65z" fill="url(#armor)" stroke="#b98c5e" stroke-width="8"/>
+<path d="M514 565l55 26 21 48-48 31-44-44z" fill="#9d754d" stroke="#d3a66d" stroke-width="7"/>
+<!-- other arm -->
+<path d="M292 420q-54 45-68 110l-30 95 49 30 71-110 31-83z" fill="#59463c" stroke="#bd9468" stroke-width="8"/>
+<!-- belt and skirt plates -->
+<path d="M307 584l176-26 28 58-188 39z" fill="#382a2b" stroke="#c59b69" stroke-width="8"/>
+<path d="M325 638l60-5-8 114-52 7zM390 632l58-6 14 123-56 7zM454 620l52-7 30 110-48 22z" fill="#5b4639" stroke="#b98d5e" stroke-width="7"/>
+<!-- legs -->
+<path d="M350 725l88-8-20 116-63 15-42-27zM444 720l74-9 35 105-42 34-63-20z" fill="#35343a" stroke="#a9835d" stroke-width="8"/>
+<path d="M313 824l111-20 15 50-130 25zM500 821l90-8 45 44-116 23z" fill="#292832" stroke="#b48b61" stroke-width="8"/>
+<!-- sword -->
+<path d="M560 645l170 202-14 17-188-181z" fill="#b8b6a9" stroke="#4b4241" stroke-width="7"/>
+<path d="M522 612l62 56-22 22-61-55z" fill="#8e5c3b" stroke="#d2a06a" stroke-width="7"/>
+<path d="M503 595l38 33-22 26-40-33z" fill="#d0a56e"/>
+<!-- laurel badge on cape -->
+<g fill="none" stroke="#d9b36f" stroke-width="7"><path d="M280 520q-42-28-35-68M280 520q-10-46 18-68M280 520q-38-4-50-32M280 520q42-28 35-68M280 520q10-46-18-68M280 520q38-4 50-32"/></g>
+<!-- vignette, atmosphere -->
+<rect width="1600" height="900" fill="url(#grain)"/>
+<rect width="1600" height="900" fill="#160f18" opacity=".22"/>
+<path d="M0 0h1600v900H0z" fill="none" stroke="#100d13" stroke-width="80" opacity=".34"/>
+</svg>
