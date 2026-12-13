@@ -27,7 +27,7 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - Response → `{ "toolchain": object, "name": string, "output": string, "status": number }`.
 - Current supplied config includes: `bash`, `c`, `cpp`, `js`, `php`, `python`, `sqlite`.
 - SQLite accepts SQL text through `input` and expects an empty `files` map.
-- The documented service executes code; no verdict / hidden-test / submit endpoint is documented. Never infer Accepted or create a solved record from exit status.
+- The compiler remains an execution service, not a judge endpoint. The frontend follows the backend-provided harness workflow: run reference and submitted code with the same harness, require status 0 from both, then compare returned output before recording solved progress.
 
 ## Work completed in this implementation pass
 
@@ -83,3 +83,11 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - CI run: `49000623380` (success)
 - Backend reference files are preserved under `Source_backend/`; none were edited in this frontend pass.
 - This tracker should be updated after each meaningful implementation / verification pass.
+
+## Harness workflow
+
+- `harness` is executable main/test code; `solution` is the reference implementation; `boilerplate` is the starter shown in the editor.
+- C/C++ use `src/main.c` / `src/solution.c` and `src/main.cpp` / `src/solution.cpp`; Python, JavaScript, PHP, and Bash use paired main/solution files matching the compiler entry points.
+- SQLite is sent as `solution + newline + harness` through the compiler `input` field and an empty `files` object.
+- Language selection comes from the live compiler catalog. The examples cover the seven languages in the checked-in backend configuration.
+- Live backend writes and compiler runs remain unverified until a browser session is performed against the configured services.
