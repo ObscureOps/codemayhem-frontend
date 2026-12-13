@@ -286,3 +286,13 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - Increased secondary interface typography and control sizing with a restrained minimum type scale; Monaco editor font-size remains independently controlled.
 - No new backend endpoints, collections, fields, or behavior. No files under `Source_backend/` changed.
 - CI and browser verification are pending.
+
+
+## Optional eye-comfort display control — 2026-12-13
+
+- Added an Eye comfort slider to Settings, with adjustable screen dimming from the original brightness to a maximum 30% reduction.
+- The dimming is applied as a neutral, screen-wide overlay so the existing neon Colosseum palette, artwork, and theme selections are preserved rather than recolored.
+- The setting updates immediately and persists in the current browser using local storage. It does not add profile fields or require backend changes.
+- The default remains unchanged (off), so users who prefer the original vivid appearance keep it.
+- No PocketBase operations, compiler behavior, routes, collections, endpoints, or Source_backend files changed.
+- CI and browser verification are pending.
