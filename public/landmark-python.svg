@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 320">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#552047"/><stop offset=".58" stop-color="#d64c59"/><stop offset="1" stop-color="#f6a24e"/></linearGradient>
+ <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#d99a69"/><stop offset="1" stop-color="#68465b"/></linearGradient>
+ <pattern id="grain" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M2 4h3v2H2zm10 8h2v2h-2z" fill="#f5c18b" opacity=".18"/></pattern>
+</defs>
+<rect width="900" height="320" fill="url(#sky)"/>
+<path d="M0 88L80 40l70 34 88-56 90 50 90-38 80 47 90-48 90 46 90-45 142 55v70H0z" fill="#57294f" opacity=".58"/>
+<circle cx="680" cy="90" r="54" fill="#ffcf79" opacity=".85"/>
+<path d="M0 225h900v95H0z" fill="#2d203c"/>
+<path d="M0 255h900v65H0z" fill="url(#stone)"/>
+<g><path d="M180 115h540v140H180z" fill="#7e4b60"/><path d="M150 105h600v22H150z" fill="#e4a36c"/><path d="M190 127h520v18H190z" fill="#38263f"/><path d="M215 145v110h22V145zm110 0v110h22V145zm110 0v110h22V145zm110 0v110h22V145zm110 0v110h22V145z" fill="#dba06f"/><path d="M130 255h640v20H130z" fill="#e6ad75"/><path d="M105 275h690v15H105z" fill="#422c49"/><path d="M450 45l26 40h-52z" fill="#f5c47e"/></g>
+<path d="M0 296h900v24H0z" fill="#34233d"/>
+<path d="M0 296h900v24H0z" fill="url(#grain)"/>
+<g fill="#f7c17b" opacity=".8"><path d="M0 282h900v3H0z"/><path d="M0 305h900v2H0z"/></g>
+<rect width="900" height="320" fill="url(#grain)" opacity=".8"/>
+</svg>
