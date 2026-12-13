@@ -266,3 +266,11 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - Language names remain in the existing normal card metadata, outside the image.
 - No backend contracts, PocketBase behavior, or Source_backend files changed.
 - Verification pending: CI and browser review.
+
+## Featured problem landmark artwork refresh (2026-12-13)
+
+- Replaced all seven placeholder-like featured-problem SVGs with individually composed pixel-art scenes.
+- The artwork now uses distinct architectural silhouettes: aqueduct, Colosseum, Pantheon, triumphal arch, Greek Doric temple, Roman Forum ruins, and Roman thermae.
+- Shared palette and lighting tie the illustrations to the neon sunset / Colosseum visual language; each image remains text-free so language metadata stays in the card UI.
+- Frontend-only asset changes. No React behavior, PocketBase integration, compiler calls, or `Source_backend/` files changed.
+- CI and browser rendering have not yet been verified for this refresh.
