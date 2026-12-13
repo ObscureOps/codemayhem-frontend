@@ -1,4 +1,4 @@
-import { compilerPayload, runCompiler } from "./backend";
+import { runCompiler } from "./backend";
 
 export const languageFiles = {
   bash: { harness: "main.sh", solution: "solution.sh", boilerplate: "solution.sh" },
