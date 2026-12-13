@@ -203,14 +203,10 @@ function LoginPage() {
 
         <motion.section className="login-card login-arena-card" initial={{ opacity: 0, y: 18, scale: .985 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: .12 }}>
           <div className="login-arena-card-heading">
-            <span className="login-arena-crest" aria-hidden="true">
-              <svg viewBox="0 0 64 64" role="img">
-                <path d="M12 48Q1 34 9 17M17 48Q8 35 17 24M22 49Q17 39 24 29M52 48Q63 34 55 17M47 48Q56 35 47 24M42 49Q47 39 40 29" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"/>
-                <path d="M18 47Q32 54 46 47" fill="none" stroke="currentColor" strokeWidth="2"/>
-                <path d="M19 34Q15 18 27 10Q42 3 49 20L46 37 39 44H25Z" fill="currentColor" opacity=".95"/>
-                <path d="M24 27Q34 18 46 26L42 32 27 34Z" fill="#2b1d1b"/>
-                <path d="M29 10Q25 2 31 0Q35 7 36 10Q42 2 49 3Q46 11 40 16" fill="none" stroke="#d49a55" strokeWidth="3" strokeLinecap="round"/>
-                <path d="M30 36l13 1-4 7-8-1Z" fill="#d49a55"/>
+            <span className="login-arena-crest brand-mark brand-temple-mark" aria-hidden="true">
+              <svg viewBox="0 0 40 40" role="img">
+                <path d="M5 14 20 5l15 9H5Z M8 16h24 M10 17v13m6-13v13m8-13v13m6-13v13M6 32h28M4 35h32" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square"/>
+                <path d="M3 12Q1 25 10 33M37 12q2 13-7 21M5 20l4-2m-5 8 5-1m26-7-4-2m5 8-5-1" fill="none" stroke="#d7b16f" strokeWidth="1.5"/>
               </svg>
             </span>
             <span>ARENA ACCESS</span>
