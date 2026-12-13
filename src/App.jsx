@@ -164,7 +164,7 @@ function PlaygroundRoute() {
     { to: "/problems/new", label: "Problem Studio", icon: Hammer }
   ];
 
-  return <main className={"public-playground-shell" + (sidebarOpen ? "" : " playground-sidebar-collapsed")} onMouseMove={revealSidebarControl} onFocusCapture={revealSidebarControl}>
+  return <main className={"public-playground-shell" + (sidebarOpen ? "" : " playground-sidebar-collapsed")} onPointerMove={revealSidebarControl} onPointerDown={revealSidebarControl} onFocusCapture={revealSidebarControl}>
     <aside className="sidebar playground-sidebar" aria-label="CodeMayhem navigation">
       <div className="sidebar-brand-row"><Brand /></div>
       <div className="sidebar-caption">WORKSPACE</div>
@@ -174,7 +174,7 @@ function PlaygroundRoute() {
         </NavLink>)}
       </nav>
       <div className="sidebar-bottom">
-        {user ? <><NavLink to="/settings" className={({ isActive }) => "nav-item" + (isActive ? " nav-item-active" : "")}><Settings2 size={17} /><span>Settings</span></NavLink><div className="account-row"><div className="avatar">{user.avatar ? <img src={user.avatar} alt="" /> : <UserRound size={16} />}</div><div className="account-copy"><strong>{user.name || "Developer"}</strong><span>{user.email || "Signed in"}</span></div></div></> : <NavLink to="/login" className="nav-item"><UserRound size={17}/><span>Sign in</span></NavLink>}
+        {user ? <><NavLink to="/settings" className={({ isActive }) => "nav-item" + (isActive ? " nav-item-active" : "")}><Settings2 size={17} /><span>Settings</span></NavLink><div className="account-row"><div className="avatar"><UserRound size={16} /></div><div className="account-copy"><strong>{user.name || "Developer"}</strong><span>{user.email || "Signed in"}</span></div></div></> : <NavLink to="/login" className="nav-item"><UserRound size={17}/><span>Sign in</span></NavLink>}
       </div>
     </aside>
     <button
