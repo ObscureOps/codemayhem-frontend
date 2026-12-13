@@ -37,6 +37,11 @@ const languageColors = {
   php: "lang-php", python: "lang-python", sqlite: "lang-sqlite"
 };
 
+const languageLandmarks = {
+  bash: "landmark-bash", c: "landmark-c", cpp: "landmark-cpp", js: "landmark-js",
+  php: "landmark-php", python: "landmark-python", sqlite: "landmark-sqlite"
+};
+
 export default function App() {
   const [user, setUser] = useState(pb.authStore.record || null);
   const [editorTheme, setEditorThemeState] = useState(() => normalizeEditorTheme(pb.authStore.record?.colorscheme || (() => {
