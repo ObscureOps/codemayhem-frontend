@@ -2274,3 +2274,49 @@ body {
       #180b2c;
   }
 }
+
+
+/* Playground file management and professional UI readability pass */
+.playground-file-operations {
+  display:flex;align-items:stretch;gap:5px;min-height:43px;padding:5px 8px;
+  overflow-x:auto;border-bottom:1px solid rgba(219,173,116,.18);background:rgba(14,10,29,.92);
+}
+.playground-file-item { display:flex;align-items:center;gap:5px;flex:0 0 auto;padding:2px 4px 2px 7px;border:1px solid transparent;border-radius:5px; }
+.playground-file-item.is-active { border-color:rgba(255,173,125,.38);background:rgba(111,40,91,.28); }
+.playground-file-item .file-tab { min-height:32px;padding:0 5px;border:0;background:transparent;font:500 12px "IBM Plex Mono",monospace; }
+.file-item-actions { display:inline-flex;align-items:center;gap:3px; }
+.file-item-actions .icon-action { width:29px;height:29px;min-width:29px;border-radius:4px; }
+.file-item-actions .icon-action:disabled { opacity:.35;cursor:not-allowed; }
+.editor-preferences { gap:10px; }
+.editor-preferences label { font-size:12px; }
+.editor-preferences label>span { font-size:11px; }
+.editor-preferences select { min-height:36px;font-size:13px; }
+.playground-toolbar-actions .button-compact { min-height:38px;font-size:12px; }
+.playground-language-control select { min-height:38px;font-size:13px; }
+.playground-toolchain,.playground-heading-meta { font-size:12px; }
+.playground-file-operations + .monaco-host { border-top:0; }
+
+/* Raise the floor on secondary interface typography without changing editor code size. */
+.app-shell :is(.breadcrumb,.environment-chip,.eyebrow,.micro-label,.sidebar-caption,.panel-overline,.overline,.playground-heading-meta,.playground-language-control label,.playground-toolchain,.editor-subtitle,.stdin-heading small,.run-metadata,.toolchain-details,.contract-note,.field-caption,.settings-section-heading p,.login-card-foot,.login-footer,.service-note,.login-proof small,.problem-card-foot,.solved-tag,.app-footer,.menu-label,.menu-item,.account-copy strong,.account-copy span) {
+  font-size:11px;
+}
+.app-shell :is(.page-intro p,.playground-heading p,.workspace-title-row p,.prompt-content,.problem-card p,.empty-state p,.settings-section-heading p,.field-caption,.dialog-header p,.login-card>p,.login-description) {
+  font-size:14px;
+}
+.app-shell :is(.nav-item,.button,.button-compact,.field-control,.search-box input,.filter-select select,.filter-tabs button,.editor-shell-label strong,.output-topbar>span,.stdin-heading span,.copy-output,.activity-copy strong,.activity-copy small,.settings-section-heading h2,.profile-summary strong,.profile-summary small,.field-label) {
+  font-size:13px;
+}
+.app-shell .file-tab { font-size:12px; }
+.app-shell .language-pill,.app-shell .problem-card-foot,.app-shell .solved-tag { font-size:11px; }
+.app-shell .sidebar-caption { font-size:11px; }
+.app-shell .breadcrumb { font-size:11px; }
+.app-shell .contract-note { font-size:11px; }
+.app-shell .editor-preferences label>span { font-size:11px; }
+.app-shell .environment-chip { font-size:11px; }
+@media(max-width:760px) {
+  .playground-file-operations { min-height:48px; }
+  .playground-file-item .file-tab { font-size:12px; }
+  .editor-preferences { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%; }
+  .editor-preferences label { min-width:0; }
+  .editor-preferences select { width:100%;max-width:none; }
+}
