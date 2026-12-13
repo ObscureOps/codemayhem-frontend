@@ -13,8 +13,8 @@ const examples = {
   },
   cpp: {
     harness: '#include <cassert>\n#include <iostream>\nint add(int a, int b);\nint main() { assert(add(1, 2) == 3); std::cout << "All tests passed\\n"; }',
-    solution: 'int add(int a, int b) { return a + b; }',
-    boilerplate: 'int add(int a, int b) {\n    // Write your solution here.\n    return 0;\n}'
+    solution: 'int add(int a, int b);\nint add(int a, int b) { return a + b; }',
+    boilerplate: 'int add(int a, int b);\nint add(int a, int b) {\n    // Write your solution here.\n    return 0;\n}'
   },
   python: {
     harness: 'from solution import add\nassert add(1, 2) == 3\nprint("All tests passed")',
