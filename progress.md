@@ -150,3 +150,13 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - Restored the real React CodeMayhem header brand so the site logo, not text baked into the artwork, supplies the page branding.
 - Extracted the shared temple-and-laurel mark into `BrandMark` and reused it in the sign-in card; removed the trophy-style emblem and circular badge treatment.
 - Google OAuth action, PocketBase integration, and all backend contracts remain unchanged.
+
+
+## Login page visual integration refinement — 2026-12-13
+
+- Refined the login composition around the existing gladiator artwork: proportional `cover` scaling, improved darkening gradients, and responsive layout sizing.
+- Reworked the existing sign-in card into a translucent volcanic-stone surface with restrained bronze detailing and improved contrast.
+- Restyled the existing Google OAuth button in muted crimson and bronze to harmonize with the artwork.
+- Kept the existing BrandMark, login state, Google OAuth handler, PocketBase integration, and all backend contracts unchanged.
+- No new routes, records, endpoints, or product features were introduced.
+- Visual result still requires local browser review at desktop, tablet, and mobile sizes.
