@@ -65,7 +65,7 @@ export default function Playground({ editorTheme, fontSize, setEditorTheme, setF
     const hasSavedCode = Object.values(workspace.files).some((source) => source.trim().length > 0);
     if (!hasSavedCode && !workspace.input.trim()) workspace.files[initialName] = starterCode(language);
     const nextFiles = { ...workspace.files };
-    if (isSqlite && !nextFiles["query.sql"]) nextFiles["query.sql"] = workspace.input || "";
+    if (isSqlite && !Object.keys(nextFiles).length) nextFiles["query.sql"] = workspace.input || "";
     setFiles(nextFiles);
     setActiveFile(Object.keys(nextFiles)[0] || initialName);
     setStdin(workspace.input);
