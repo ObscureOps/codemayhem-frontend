@@ -891,3 +891,35 @@ body {
   .login-arena-card .login-card-foot { flex-wrap:wrap; }
   .login-arena-footer { align-items:flex-start;gap:8px;flex-direction:column;font-size:9px; }
 }
+
+
+/* Refined login art: let the illustrated champion read as a crafted hero,
+   not a flat mascot; keep the login card's symbol architectural and unboxed. */
+.login-arena-screen {
+  background-position:center center;
+  background-size:cover;
+}
+.login-arena-screen::before {
+  background:
+    linear-gradient(90deg,rgba(18,12,17,.08) 0%,rgba(18,12,17,.02) 27%,rgba(22,14,17,.24) 54%,rgba(17,12,16,.7) 100%),
+    linear-gradient(180deg,rgba(15,11,16,.18),transparent 28%,rgba(16,12,17,.13) 70%,rgba(12,10,14,.52));
+}
+.login-arena-crest {
+  display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;
+  border:0;border-radius:0;color:#e8b66d;background:transparent;
+  box-shadow:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.55));
+}
+.login-arena-crest svg { width:100%;height:100%;overflow:visible; }
+.login-arena-card-heading { gap:14px;margin-bottom:25px; }
+.login-arena-card-heading>span:last-child {
+  color:#dfb879;letter-spacing:2.3px;font-size:10px;
+}
+@media (max-width:900px) {
+  .login-arena-screen { background-position:38% center; }
+  .login-arena-screen::before {
+    background:linear-gradient(90deg,rgba(16,12,17,.28),rgba(16,12,17,.68)),linear-gradient(180deg,rgba(16,12,17,.1),rgba(16,12,17,.58));
+  }
+}
+@media (max-width:600px) {
+  .login-arena-screen { background-position:30% center; }
+}
