@@ -778,7 +778,7 @@ body {
   gap:clamp(35px,5vw,85px);margin:0 auto;align-items:center;
 }
 .login-arena-story {
-  width:min(530px,100%);margin-left:clamp(250px,30vw,470px);
+  width:calc(100% - clamp(250px,30vw,470px));max-width:530px;margin-left:clamp(250px,30vw,470px);
   padding:22px 0 28px;text-shadow:0 2px 8px rgba(0,0,0,.65);
 }
 .login-arena-story .overline {
@@ -862,7 +862,7 @@ body {
 
 @media (max-width:1250px) {
   .login-arena-layout { grid-template-columns:minmax(0,1fr) 390px;gap:28px; }
-  .login-arena-story { margin-left:clamp(185px,23vw,330px);width:min(480px,calc(100% - 185px)); }
+  .login-arena-story { margin-left:clamp(185px,23vw,330px);width:min(480px,calc(100% - clamp(185px,23vw,330px))); }
   .login-arena-story h1 { font-size:clamp(42px,4.6vw,58px); }
 }
 @media (max-width:900px) {
