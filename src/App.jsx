@@ -257,13 +257,13 @@ function AppLayout() {
 
   const navItems = [
     { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
-    { to: "/problems", label: "Problem Library", icon: BookOpen },
+    { to: "/problems", label: "Problem Library", icon: BookOpen, end: true },
     { to: "/playground", label: "Playground", icon: Code2 },
     { to: "/problems/new", label: "Problem Studio", icon: Hammer }
   ];
 
   const title = location.pathname === "/problems/new" ? "Problem Studio" : location.pathname.startsWith("/problems/") ? "Workspace" :
-    ({ "/": "Dashboard", "/problems": "Problem Library", "/playground": "Playground", "/attempts": "My attempts", "/progress": "Progress", "/settings": "Preferences" })[location.pathname] || "Workspace";
+    ({ "/": "Dashboard", "/problems": "Problem Library", "/playground": "Playground", "/attempts": "My attempts", "/progress": "Progress", "/settings": "Settings" })[location.pathname] || "Workspace";
 
   function signOut() {
     logout();
@@ -281,7 +281,7 @@ function AppLayout() {
           </NavLink>)}
         </nav>
         <div className="sidebar-bottom">
-          <NavLink to="/settings" className={({ isActive }) => "nav-item" + (isActive ? " nav-item-active" : "")}><Settings2 size={17} /><span>Preferences</span></NavLink>
+          <NavLink to="/settings" className={({ isActive }) => "nav-item" + (isActive ? " nav-item-active" : "")}><Settings2 size={17} /><span>Settings</span></NavLink>
           <div className="account-row">
             <div className="avatar">{avatar ? <img src={avatar} alt="" /> : <UserRound size={16} />}</div>
             <div className="account-copy"><strong>{user?.name || "Developer"}</strong><span>{user?.email || "Signed in"}</span></div>
@@ -290,7 +290,7 @@ function AppLayout() {
               <DropdownMenu.Portal>
                 <DropdownMenu.Content className="menu-content" align="end" sideOffset={8}>
                   <DropdownMenu.Label className="menu-label">{user?.email}</DropdownMenu.Label>
-                  <DropdownMenu.Item className="menu-item" onSelect={() => navigate("/settings")}><Settings2 size={15} /> Preferences</DropdownMenu.Item>
+                  <DropdownMenu.Item className="menu-item" onSelect={() => navigate("/settings")}><Settings2 size={15} /> Settings</DropdownMenu.Item>
                   <DropdownMenu.Item className="menu-item menu-danger" onSelect={signOut}><LogOut size={15} /> Sign out</DropdownMenu.Item>
                 </DropdownMenu.Content>
               </DropdownMenu.Portal>
