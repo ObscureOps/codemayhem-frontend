@@ -229,3 +229,12 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - Kept the sidebar's existing navigation destinations, responsive drawer behavior, account menu, and sign-out behavior unchanged.
 - Presentation-only CSS. No React logic, PocketBase calls, compiler behavior, backend contract, or `Source_backend/` files changed.
 - Desktop and mobile visual verification remains pending.
+
+
+## Pixel gladiator dashboard artwork — 2026-12-13
+
+- Switched the authenticated app atmosphere, dashboard welcome panel, and sidebar image layer to the new pixel-art gladiator-at-sunset asset at `/pixel-gladiator-at-sunset.png`.
+- Removed the hero image's horizontal mirroring because the new artwork already places the gladiator on the right, preserving the intended text-safe area on the left.
+- Kept the neon plum glass overlays, dashboard layout, navigation, and all application/backend behavior unchanged.
+- Asset placement is pending: copy `Pixel Gladiator at Sunset.png` from the local Downloads folder into `public/pixel-gladiator-at-sunset.png`.
+- Run lint, tests, production build, and review desktop/tablet/mobile rendering after the asset is added.
