@@ -2401,3 +2401,157 @@ body::after {
 @media (prefers-reduced-motion: reduce) {
   body::after { transition: none; }
 }
+
+
+/* Independent Playground shell with the same persistent CodeMayhem navigation. */
+.public-playground-shell {
+  display: flex;
+  align-items: stretch;
+  min-height: 100vh;
+}
+.public-playground-shell .playground-sidebar {
+  position: sticky;
+  top: 0;
+  left: auto;
+  flex: 0 0 264px;
+  width: 264px;
+  height: 100vh;
+  min-height: 100vh;
+  z-index: 30;
+  transition: width .24s ease, flex-basis .24s ease, transform .24s ease;
+}
+.public-playground-main {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+.public-playground-main .public-playground-header {
+  min-height: 66px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 0 28px;
+}
+.public-playground-main .public-playground-content {
+  width: 100%;
+  flex: 1 0 auto;
+}
+.public-playground-main .public-playground-footer {
+  margin-top: auto;
+}
+.playground-sidebar-toggle {
+  position: fixed;
+  z-index: 80;
+  top: 14px;
+  left: 276px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  color: #f4d8b6;
+  background: rgba(28, 18, 32, .94);
+  border: 1px solid rgba(220, 166, 112, .34);
+  border-radius: 5px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-5px);
+  transition: opacity .28s ease, transform .28s ease, left .24s ease, background .2s ease;
+  cursor: pointer;
+  box-shadow: 0 5px 18px rgba(0,0,0,.22);
+}
+.playground-sidebar-toggle.is-visible {
+  opacity: .88;
+  pointer-events: auto;
+  transform: translateX(0);
+}
+.playground-sidebar-toggle:hover {
+  opacity: 1;
+  background: rgba(70, 37, 57, .98);
+}
+.playground-sidebar-toggle:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+  outline: 2px solid #ffd18a;
+  outline-offset: 3px;
+}
+.playground-sidebar-collapsed .playground-sidebar {
+  flex-basis: 76px;
+  width: 76px;
+}
+.playground-sidebar-collapsed .playground-sidebar .brand > span:last-child,
+.playground-sidebar-collapsed .playground-sidebar .sidebar-caption,
+.playground-sidebar-collapsed .playground-sidebar .nav-item span,
+.playground-sidebar-collapsed .playground-sidebar .account-copy {
+  display: none;
+}
+.playground-sidebar-collapsed .playground-sidebar .sidebar-brand-row {
+  justify-content: center;
+  padding-inline: 8px;
+}
+.playground-sidebar-collapsed .playground-sidebar .main-nav {
+  padding-inline: 12px;
+}
+.playground-sidebar-collapsed .playground-sidebar .nav-item {
+  justify-content: center;
+  padding-inline: 0;
+}
+.playground-sidebar-collapsed .playground-sidebar .sidebar-bottom {
+  padding-inline: 12px;
+}
+.playground-sidebar-collapsed .playground-sidebar .account-row {
+  justify-content: center;
+}
+.playground-sidebar-collapsed .playground-sidebar-toggle {
+  left: 88px;
+}
+@media (max-width: 760px) {
+  .public-playground-shell .playground-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 264px;
+    flex-basis: 264px;
+    transform: translateX(-105%);
+    transition: transform .24s ease;
+  }
+  .public-playground-shell:not(.playground-sidebar-collapsed) .playground-sidebar {
+    transform: translateX(0);
+  }
+  .public-playground-shell.playground-sidebar-collapsed .playground-sidebar {
+    width: 264px;
+    flex-basis: 264px;
+  }
+  .public-playground-shell.playground-sidebar-collapsed .playground-sidebar :is(.sidebar-caption,.nav-item span,.account-copy) {
+    display: initial;
+  }
+  .public-playground-shell .playground-sidebar-toggle,
+  .public-playground-shell.playground-sidebar-collapsed .playground-sidebar-toggle {
+    left: 14px;
+  }
+  .public-playground-main .public-playground-header {
+    padding-left: 58px;
+  }
+  .public-playground-shell:not(.playground-sidebar-collapsed)::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: rgba(8, 5, 13, .58);
+  }
+  .public-playground-shell .playground-sidebar {
+    z-index: 40;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .public-playground-shell .playground-sidebar,
+  .playground-sidebar-toggle { transition: none; }
+}
+
+
+.playground-sidebar-collapsed .playground-sidebar .brand {
+  justify-content: center;
+}
+.playground-sidebar-collapsed .playground-sidebar .brand > span:last-child {
+  display: none;
+}

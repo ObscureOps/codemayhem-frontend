@@ -6,6 +6,7 @@ describe("Playground starter snippets", () => {
     "provides a Hello World starter for %s",
     (language) => {
       expect(starterCode(language).toLowerCase()).toContain("hello, world!");
+      if (language === "bash") expect(starterCode(language)).not.toMatch(/^\\s*#!/);
     }
   );
 });

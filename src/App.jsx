@@ -11,7 +11,7 @@ import {
   CheckCircle2, ChevronDown, CircleAlert, Code2, FileCode2,
   LayoutDashboard, LogOut, Menu, MoreHorizontal, Hammer, Trophy,
   Search, Settings2, SlidersHorizontal, Sparkles, Terminal, Eye,
-  UserRound, X
+  UserRound, X, PanelLeftClose, PanelLeftOpen
 } from "lucide-react";
 import {
   avatarUrl, friendlyError, getCompilerInfo, getMyRecords, getProblemList, pb
@@ -144,20 +144,63 @@ export default function App() {
 function PlaygroundRoute() {
   const { user } = useAuth();
   const { theme, editorTheme, fontSize, setEditorTheme, setFontSize } = useTheme();
-  return <main className="public-playground-shell">
-    <header className="public-playground-header">
-      <Brand />
-      <div className="public-playground-header-actions">
-        <span className="public-playground-tag"><span className="connected-dot" /> Independent coding space</span>
-        {user ? <Link className="button button-secondary button-compact" to="/">Back to CodeMayhem <ArrowUpRight size={13} /></Link> : <Link className="button button-primary button-compact" to="/login">Sign in <ArrowRight size={13} /></Link>}
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarControlVisible, setSidebarControlVisible] = useState(true);
+  const [sidebarActivity, setSidebarActivity] = useState(0);
+
+  useEffect(() => {
+    if (!sidebarControlVisible) return undefined;
+    const timeout = window.setTimeout(() => setSidebarControlVisible(false), 2800);
+    return () => window.clearTimeout(timeout);
+  }, [sidebarControlVisible, sidebarActivity]);
+
+  function revealSidebarControl() {
+    setSidebarControlVisible(true);
+    setSidebarActivity((activity) => activity + 1);
+  }
+
+  const navItems = [
+    { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
+    { to: "/problems", label: "Problem Library", icon: BookOpen, end: true },
+    { to: "/playground", label: "Playground", icon: Code2 },
+    { to: "/problems/new", label: "Problem Studio", icon: Hammer }
+  ];
+
+  return <main className={"public-playground-shell" + (sidebarOpen ? "" : " playground-sidebar-collapsed")} onPointerMove={revealSidebarControl} onPointerDown={revealSidebarControl} onFocusCapture={revealSidebarControl}>
+    <aside className="sidebar playground-sidebar" aria-label="CodeMayhem navigation">
+      <div className="sidebar-brand-row"><Brand /></div>
+      <div className="sidebar-caption">WORKSPACE</div>
+      <nav className="main-nav" aria-label="Primary navigation">
+        {navItems.map(({ to, label, icon: Icon, end }) => <NavLink key={to} to={to} end={end} title={!sidebarOpen ? label : undefined} className={({ isActive }) => "nav-item" + (isActive ? " nav-item-active" : "")}>
+          <Icon size={17} strokeWidth={1.8} /><span>{label}</span>
+        </NavLink>)}
+      </nav>
+      <div className="sidebar-bottom">
+        {user ? <><NavLink to="/settings" className={({ isActive }) => "nav-item" + (isActive ? " nav-item-active" : "")}><Settings2 size={17} /><span>Settings</span></NavLink><div className="account-row"><div className="avatar"><UserRound size={16} /></div><div className="account-copy"><strong>{user.name || "Developer"}</strong><span>{user.email || "Signed in"}</span></div></div></> : <NavLink to="/login" className="nav-item"><UserRound size={17}/><span>Sign in</span></NavLink>}
       </div>
-    </header>
-    <div className="public-playground-content">
-      <Suspense fallback={<div className="loading-page"><span className="spinner" /> Opening Playground…</div>}>
-        <Playground user={user} theme={theme} editorTheme={editorTheme} fontSize={fontSize} setEditorTheme={setEditorTheme} setFontSize={setFontSize} />
-      </Suspense>
-    </div>
-    <footer className="public-playground-footer"><span>CODEMAYHEM · PLAYGROUND</span><span>Powered by the existing compiler service</span></footer>
+    </aside>
+    <button
+      className={"playground-sidebar-toggle" + (sidebarControlVisible ? " is-visible" : "")}
+      onClick={() => setSidebarOpen((open) => !open)}
+      onMouseEnter={revealSidebarControl}
+      onFocus={revealSidebarControl}
+      aria-label={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
+      title={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
+    >{sidebarOpen ? <PanelLeftClose size={17} /> : <PanelLeftOpen size={17} />}</button>
+    <section className="public-playground-main">
+      <header className="public-playground-header">
+        <div className="public-playground-header-actions">
+          <span className="public-playground-tag"><span className="connected-dot" /> Independent coding space</span>
+          {user ? <Link className="button button-secondary button-compact" to="/">Back to CodeMayhem <ArrowUpRight size={13} /></Link> : <Link className="button button-primary button-compact" to="/login">Sign in <ArrowRight size={13} /></Link>}
+        </div>
+      </header>
+      <div className="public-playground-content">
+        <Suspense fallback={<div className="loading-page"><span className="spinner" /> Opening Playground…</div>}>
+          <Playground user={user} theme={theme} editorTheme={editorTheme} fontSize={fontSize} setEditorTheme={setEditorTheme} setFontSize={setFontSize} />
+        </Suspense>
+      </div>
+      <footer className="public-playground-footer"><span>CODEMAYHEM · PLAYGROUND</span><span>Powered by the existing compiler service</span></footer>
+    </section>
   </main>;
 }
 

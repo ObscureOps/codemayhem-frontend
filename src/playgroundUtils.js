@@ -1,6 +1,6 @@
 export function starterCode(language) {
   return ({
-    bash: '#!/usr/bin/env bash\necho "Hello, world!"\n',
+    bash: 'echo "Hello, world!"\n',
     c: '#include <stdio.h>\n\nint main(void) {\n    printf("Hello, world!\\n");\n    return 0;\n}\n',
     cpp: '#include <iostream>\n\nint main() {\n    std::cout << "Hello, world!" << std::endl;\n    return 0;\n}\n',
     js: 'console.log("Hello, world!");\n',
