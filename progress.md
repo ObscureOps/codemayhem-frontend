@@ -93,4 +93,4 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - C/C++ use `src/main.c` / `src/solution.c` and `src/main.cpp` / `src/solution.cpp`; Python, JavaScript, PHP, and Bash use paired main/solution files matching the compiler entry points.
 - SQLite is sent as `solution + newline + harness` through the compiler `input` field and an empty `files` object.
 - Language selection comes from the live compiler catalog. The examples cover the seven languages in the checked-in backend configuration.
-- Live backend writes and compiler runs remain unverified until a browser session is performed against the configured services.
+- Core live backend reads/writes and compiler execution were confirmed by the user; newly added editor preference writes and direct-route hosting behavior still require post-deployment verification.
