@@ -241,3 +241,11 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 
 
 - Sidebar artwork crop refined: anchor the sidebar background to the left edge of the new pixel-art image at desktop and mobile widths. This keeps the fire/torch and left-side Colosseum masonry visible instead of the gladiator on the right.
+
+
+## Dashboard lower sections restored — 2026-12-13
+
+- Removed an unintended presentation rule that hid the entire lower dashboard row and its footnote.
+- Restored the existing Recent Activity and Your Next Challenge panels, along with the dashboard closing note. Their existing data queries, links, and empty/loading states were already present in the React dashboard and remain unchanged.
+- No backend or Source_backend changes.
+- Verification pending: lint, tests, production build, and browser review at desktop/tablet/mobile widths.
