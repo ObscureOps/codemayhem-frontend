@@ -1358,3 +1358,130 @@ body {
     background-position:34% center;
   }
 }
+
+
+/* Responsive login composition: stop compressing the desktop columns on
+   tablet-sized windows. The story and OAuth card become a deliberate stack. */
+@media (max-width:1179px) {
+  .login-arena-screen {
+    min-height:100svh;
+    height:auto;
+    overflow-x:hidden;
+    overflow-y:auto;
+    padding:clamp(16px,3vw,28px);
+    background-position:38% center;
+    background-size:cover;
+    background-attachment:scroll;
+  }
+  .login-arena-header {
+    width:100%;
+    max-width:920px;
+    margin:0 auto;
+    gap:16px;
+  }
+  .login-arena-layout {
+    display:grid;
+    width:min(650px,100%);
+    grid-template-columns:minmax(0,1fr);
+    align-items:stretch;
+    gap:clamp(18px,3vh,28px);
+    margin:clamp(18px,3.5vh,34px) auto 24px;
+  }
+  .login-arena-story {
+    width:100%;
+    max-width:570px;
+    margin:0 auto;
+    padding:8px 0 0 clamp(104px,16vw,176px);
+  }
+  .login-arena-story h1 {
+    margin:12px 0;
+    font-size:clamp(36px,5.2vw,54px);
+    line-height:1.02;
+    letter-spacing:-.055em;
+  }
+  .login-arena-story .login-description {
+    max-width:440px;
+    font-size:clamp(13px,1.55vw,15px);
+    line-height:1.55;
+  }
+  .login-arena-card {
+    width:min(420px,100%);
+    max-width:100%;
+    justify-self:center;
+    padding:25px 26px 21px;
+  }
+  .login-arena-card-heading { margin-bottom:17px; }
+  .login-arena-card h2 { font-size:clamp(25px,3vw,30px); }
+  .login-arena-card>p { font-size:14px; }
+  .login-arena-google { min-height:49px; margin-top:19px; }
+  .login-arena-footer {
+    width:100%;
+    max-width:920px;
+    margin:12px auto 0;
+  }
+}
+
+@media (min-width:601px) and (max-width:900px) {
+  .login-arena-screen {
+    background-position:34% center;
+  }
+  .login-arena-layout {
+    width:min(610px,100%);
+    gap:18px;
+    margin-top:18px;
+  }
+  .login-arena-story {
+    padding-left:clamp(92px,14vw,132px);
+  }
+  .login-arena-story h1 { font-size:clamp(35px,5vw,43px); }
+  .login-arena-story .login-description { max-width:390px; }
+  .login-arena-story .login-proof { display:none; }
+  .login-arena-card { width:min(390px,100%); }
+}
+
+@media (max-width:600px) {
+  .login-arena-screen {
+    padding:14px 16px 18px;
+    background-position:32% top;
+  }
+  .login-arena-header {
+    align-items:center;
+    flex-wrap:wrap;
+  }
+  .login-arena-header .service-note {
+    margin-left:auto;
+    font-size:6px;
+    letter-spacing:.045em;
+  }
+  .login-arena-layout {
+    width:100%;
+    gap:18px;
+    margin:22px auto 20px;
+  }
+  .login-arena-story {
+    max-width:480px;
+    padding:0;
+    margin:0 auto;
+  }
+  .login-arena-story h1 {
+    max-width:420px;
+    font-size:clamp(36px,10vw,46px);
+    line-height:1.02;
+  }
+  .login-arena-story .login-description {
+    max-width:390px;
+    font-size:14px;
+  }
+  .login-arena-card {
+    width:100%;
+    padding:23px 20px 19px;
+  }
+  .login-arena-card .login-card-foot {
+    flex-wrap:wrap;
+    justify-content:space-between;
+  }
+  .login-arena-footer {
+    flex-wrap:wrap;
+    justify-content:space-between;
+  }
+}
