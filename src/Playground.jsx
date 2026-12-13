@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
-  ArrowRight, Check, CheckCircle2, CircleAlert, Copy, FileCode2,
+  Check, CheckCircle2, CircleAlert, Copy, FileCode2,
   FilePlus2, Play, Terminal, X
 } from "lucide-react";
 import Editor from "@monaco-editor/react";
@@ -257,10 +257,18 @@ function starterCode(language) {
   })[language] || "";
 }
 
-function isAllowedFilename(fileName, patterns) {
-  if (!fileName || fileName.startsWith("/") || fileName.includes("\\\\") || fileName.split("/").some((part) => !part || part === "." || part === "..")) return false;
+export function isAllowedFilename(fileName, patterns) {
+  if (!fileName || fileName.startsWith('/') || fileName.includes('\\') || fileName.split('/').some((part) => !part || part === '.' || part === '..')) return false;
+  const parts = fileName.split('/');
   return patterns.some((pattern) => {
-    const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, "\\\\$&").replace(/\\*/g, "[^/]+");
-    return new RegExp("^" + escaped + "$").test(fileName);
+    const allowed = pattern.split('/');
+    if (allowed.length !== parts.length) return false;
+    return allowed.every((segment, index) => {
+      const wildcard = segment.indexOf('*');
+      if (wildcard === -1) return segment === parts[index];
+      const prefix = segment.slice(0, wildcard);
+      const suffix = segment.slice(wildcard + 1);
+      return parts[index].startsWith(prefix) && parts[index].endsWith(suffix) && parts[index].length > prefix.length + suffix.length;
+    });
   });
 }
