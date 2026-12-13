@@ -238,3 +238,6 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - Kept the neon plum glass overlays, dashboard layout, navigation, and all application/backend behavior unchanged.
 - Asset placement is pending: copy `Pixel Gladiator at Sunset.png` from the local Downloads folder into `public/pixel-gladiator-at-sunset.png`.
 - Run lint, tests, production build, and review desktop/tablet/mobile rendering after the asset is added.
+
+
+- Sidebar artwork crop refined: anchor the sidebar background to the left edge of the new pixel-art image at desktop and mobile widths. This keeps the fire/torch and left-side Colosseum masonry visible instead of the gladiator on the right.
