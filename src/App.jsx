@@ -203,7 +203,16 @@ function LoginPage() {
 
         <motion.section className="login-card login-arena-card" initial={{ opacity: 0, y: 18, scale: .985 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: .12 }}>
           <div className="login-arena-card-heading">
-            <span className="login-arena-crest"><Trophy size={22} /></span>
+            <span className="login-arena-crest" aria-hidden="true">
+              <svg viewBox="0 0 64 64" role="img">
+                <path d="M12 48Q1 34 9 17M17 48Q8 35 17 24M22 49Q17 39 24 29M52 48Q63 34 55 17M47 48Q56 35 47 24M42 49Q47 39 40 29" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"/>
+                <path d="M18 47Q32 54 46 47" fill="none" stroke="currentColor" strokeWidth="2"/>
+                <path d="M19 34Q15 18 27 10Q42 3 49 20L46 37 39 44H25Z" fill="currentColor" opacity=".95"/>
+                <path d="M24 27Q34 18 46 26L42 32 27 34Z" fill="#2b1d1b"/>
+                <path d="M29 10Q25 2 31 0Q35 7 36 10Q42 2 49 3Q46 11 40 16" fill="none" stroke="#d49a55" strokeWidth="3" strokeLinecap="round"/>
+                <path d="M30 36l13 1-4 7-8-1Z" fill="#d49a55"/>
+              </svg>
+            </span>
             <span>ARENA ACCESS</span>
           </div>
           <h2>Welcome Back</h2>
