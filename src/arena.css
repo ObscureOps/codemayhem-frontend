@@ -2297,22 +2297,22 @@ body {
 .playground-file-operations + .monaco-host { border-top:0; }
 
 /* Raise the floor on secondary interface typography without changing editor code size. */
-.app-shell :is(.breadcrumb,.environment-chip,.eyebrow,.micro-label,.sidebar-caption,.panel-overline,.overline,.playground-heading-meta,.playground-language-control label,.playground-toolchain,.editor-subtitle,.stdin-heading small,.run-metadata,.toolchain-details,.contract-note,.field-caption,.settings-section-heading p,.login-card-foot,.login-footer,.service-note,.login-proof small,.problem-card-foot,.solved-tag,.app-footer,.menu-label,.menu-item,.account-copy strong,.account-copy span) {
+:is(.app-shell,.public-playground-shell) :is(.breadcrumb,.environment-chip,.eyebrow,.micro-label,.sidebar-caption,.panel-overline,.overline,.playground-heading-meta,.playground-language-control label,.playground-toolchain,.editor-subtitle,.stdin-heading small,.run-metadata,.toolchain-details,.contract-note,.field-caption,.settings-section-heading p,.login-card-foot,.login-footer,.service-note,.login-proof small,.problem-card-foot,.solved-tag,.app-footer,.menu-label,.menu-item,.account-copy strong,.account-copy span) {
   font-size:11px;
 }
-.app-shell :is(.page-intro p,.playground-heading p,.workspace-title-row p,.prompt-content,.problem-card p,.empty-state p,.settings-section-heading p,.field-caption,.dialog-header p,.login-card>p,.login-description) {
+:is(.app-shell,.public-playground-shell) :is(.page-intro p,.playground-heading p,.workspace-title-row p,.prompt-content,.problem-card p,.empty-state p,.settings-section-heading p,.field-caption,.dialog-header p,.login-card>p,.login-description) {
   font-size:14px;
 }
-.app-shell :is(.nav-item,.button,.button-compact,.field-control,.search-box input,.filter-select select,.filter-tabs button,.editor-shell-label strong,.output-topbar>span,.stdin-heading span,.copy-output,.activity-copy strong,.activity-copy small,.settings-section-heading h2,.profile-summary strong,.profile-summary small,.field-label) {
+:is(.app-shell,.public-playground-shell) :is(.nav-item,.button,.button-compact,.field-control,.search-box input,.filter-select select,.filter-tabs button,.editor-shell-label strong,.output-topbar>span,.stdin-heading span,.copy-output,.activity-copy strong,.activity-copy small,.settings-section-heading h2,.profile-summary strong,.profile-summary small,.field-label) {
   font-size:13px;
 }
-.app-shell .file-tab { font-size:12px; }
-.app-shell .language-pill,.app-shell .problem-card-foot,.app-shell .solved-tag { font-size:11px; }
-.app-shell .sidebar-caption { font-size:11px; }
-.app-shell .breadcrumb { font-size:11px; }
-.app-shell .contract-note { font-size:11px; }
-.app-shell .editor-preferences label>span { font-size:11px; }
-.app-shell .environment-chip { font-size:11px; }
+:is(.app-shell,.public-playground-shell) .file-tab { font-size:12px; }
+:is(.app-shell,.public-playground-shell) .language-pill,.app-shell .problem-card-foot,.app-shell .solved-tag { font-size:11px; }
+:is(.app-shell,.public-playground-shell) .sidebar-caption { font-size:11px; }
+:is(.app-shell,.public-playground-shell) .breadcrumb { font-size:11px; }
+:is(.app-shell,.public-playground-shell) .contract-note { font-size:11px; }
+:is(.app-shell,.public-playground-shell) .editor-preferences label>span { font-size:11px; }
+:is(.app-shell,.public-playground-shell) .environment-chip { font-size:11px; }
 @media(max-width:760px) {
   .playground-file-operations { min-height:48px; }
   .playground-file-item .file-tab { font-size:12px; }
@@ -2320,3 +2320,7 @@ body {
   .editor-preferences label { min-width:0; }
   .editor-preferences select { width:100%;max-width:none; }
 }
+
+.file-count { align-self:center;margin-left:auto;padding:0 12px;color:#bda9c4;font:11px "IBM Plex Mono",monospace; }
+.public-playground-shell .public-playground-tag,.public-playground-shell .public-playground-footer { font-size:12px; }
+.public-playground-shell .playground-heading-meta { font-size:12px; }
