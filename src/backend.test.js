@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { executionPayload, sourceFiles } from "./problemWorkflow";
 import {
   compilerPayload, decodeWorkspace, defaultFileName, encodeWorkspace
 } from "./backend";
@@ -24,6 +25,36 @@ describe("backend contract helpers", () => {
   it("loads legacy attempts containing a single source string", () => {
     expect(decodeWorkspace("print('hello')", "main.py")).toEqual({
       files: { "main.py": "print('hello')" }, input: ""
+    });
+  });
+});
+
+describe("problem harness execution contract", () => {
+  it("pairs C harness and solution in the compiler source directory", () => {
+    expect(sourceFiles("c", "int main(void) { return add(1, 2) != 3; }", "int add(int a,int b){return a+b;}")).toEqual({
+      "src/main.c": "int main(void) { return add(1, 2) != 3; }",
+      "src/solution.c": "int add(int a,int b){return a+b;}"
+    });
+  });
+
+  it("pairs Python harness and imported solution without stdin", () => {
+    expect(executionPayload("python", "from solution import add", "def add(a,b): return a+b")).toEqual({
+      files: { "main.py": "from solution import add", "solution.py": "def add(a,b): return a+b" },
+      input: ""
+    });
+  });
+
+  it("combines SQLite solution before harness and sends it as input", () => {
+    expect(executionPayload("sqlite", "SELECT * FROM result;", "CREATE TABLE result(value); INSERT INTO result VALUES (42);")).toEqual({
+      files: {},
+      input: "CREATE TABLE result(value); INSERT INTO result VALUES (42);\\nSELECT * FROM result;"
+    });
+  });
+
+  it("sources the Bash solution from the harness", () => {
+    expect(sourceFiles("bash", "echo \"test\"", "add() { echo $(($1 + $2)); }")).toEqual({
+      "main.sh": "source /rodir/solution.sh\\necho \"test\"",
+      "solution.sh": "add() { echo $(($1 + $2)); }"
     });
   });
 });
