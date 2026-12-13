@@ -182,29 +182,34 @@ function LoginPage() {
   }
 
   return (
-    <main className="login-screen">
-      <div className="login-ambient login-ambient-a" />
-      <div className="login-ambient login-ambient-b" />
-      <header className="login-header">
+    <main className="login-screen login-arena-screen">
+      <div className="login-art-shade" />
+      <header className="login-header login-arena-header">
         <Brand />
-        <span className="service-note"><span className="service-pulse" /> A place to think in code</span>
+        <span className="service-note"><span className="service-pulse" /> CODE · COMPETE · CONQUER</span>
       </header>
-      <div className="login-layout">
-        <motion.section className="login-story" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }}>
-          <div className="overline"><span className="overline-mark" /> CODE IS A CRAFT</div>
-          <h1>Make every<br />line <em>count.</em></h1>
-          <p className="login-description">A focused workspace for curious minds. Explore problems, write real programs, and learn from every run.</p>
+
+      <div className="login-layout login-arena-layout">
+        <motion.section className="login-story login-arena-story" initial={{ opacity: 0, x: -18 }} animate={{ opacity: 1, x: 0 }}>
+          <div className="overline"><span className="overline-mark" /> WELCOME TO CODEMAYHEM</div>
+          <h1>Forge Your<br />Coding <em>Legacy.</em></h1>
+          <p className="login-description">Sharpen your skills, solve challenging problems, and rise through the ranks in the ultimate coding arena.</p>
+          <div className="login-laurel-divider" aria-hidden="true"><span>✥</span></div>
           <div className="login-proof">
             <div><span className="proof-icon"><Code2 size={15} /></span><span><b>Thoughtful challenges</b><small>One problem at a time.</small></span></div>
             <div><span className="proof-icon"><Terminal size={15} /></span><span><b>Real execution</b><small>See the compiler's actual output.</small></span></div>
             <div><span className="proof-icon"><Activity size={15} /></span><span><b>Your work, remembered</b><small>Pick up where you left off.</small></span></div>
           </div>
         </motion.section>
-        <motion.section className="login-card" initial={{ opacity: 0, scale: .98, y: 14 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ delay: .1 }}>
-          <div className="login-card-top"><div className="login-symbol"><Code2 size={20} /></div><span className="micro-label">YOUR PRACTICE SPACE</span></div>
-          <h2>Welcome to CodeMayhem.</h2>
-          <p>Sign in to open your personal coding workspace.</p>
-          <button className="google-signin" onClick={startLogin} disabled={busy}>
+
+        <motion.section className="login-card login-arena-card" initial={{ opacity: 0, y: 18, scale: .985 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: .12 }}>
+          <div className="login-arena-card-heading">
+            <span className="login-arena-crest"><Trophy size={22} /></span>
+            <span>ARENA ACCESS</span>
+          </div>
+          <h2>Welcome Back</h2>
+          <p>Continue your journey in the arena.</p>
+          <button className="google-signin login-arena-google" onClick={startLogin} disabled={busy}>
             {busy ? <span className="spinner" /> : <GoogleGlyph />}
             <span>{busy ? "Connecting to Google…" : "Continue with Google"}</span>
             {!busy && <ArrowRight size={16} />}
@@ -213,7 +218,11 @@ function LoginPage() {
           <div className="login-card-foot"><span>SECURE ACCOUNT ACCESS</span><span>Powered by PocketBase OAuth</span></div>
         </motion.section>
       </div>
-      <footer className="login-footer"><span>© {new Date().getFullYear()} CodeMayhem</span><span>Learn by doing. Improve by repeating.</span></footer>
+
+      <footer className="login-footer login-arena-footer">
+        <span><b>✥ CodeMayhem</b><i> — A better way to code.</i></span>
+        <span><b>✥</b> Built for the curious. Made for builders.</span>
+      </footer>
     </main>
   );
 }
@@ -229,8 +238,10 @@ function GoogleGlyph() {
 
 function Brand({ compact = false }) {
   return <Link to="/" className={"brand" + (compact ? " brand-compact" : "")}>
-    <span className="brand-mark"><Code2 size={18} strokeWidth={2.4} /></span>
-    <span>code<span className="brand-accent">mayhem</span></span>
+    <span className="brand-mark brand-temple-mark" aria-hidden="true">
+      <svg viewBox="0 0 40 40" role="img"><path d="M5 14 20 5l15 9H5Z M8 16h24 M10 17v13m6-13v13m8-13v13m6-13v13M6 32h28M4 35h32" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square"/><path d="M3 12Q1 25 10 33M37 12q2 13-7 21M5 20l4-2m-5 8 5-1m26-7-4-2m5 8-5-1" fill="none" stroke="#d7b16f" strokeWidth="1.5"/></svg>
+    </span>
+    <span>Code<span className="brand-accent">Mayhem</span></span>
   </Link>;
 }
 
