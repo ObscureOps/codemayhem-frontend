@@ -374,7 +374,7 @@ function DashboardPage() {
         <div className="arena-section-title"><div><span className="eyebrow">CURATED FOR PRACTICE</span><h2><Trophy size={18} /> Featured Problems</h2></div><Link to="/problems" className="inline-link">View all <ArrowUpRight size={14} /></Link></div>
         {problems.isLoading ? <SkeletonList /> : problems.error ? <InlineError>Could not load problems from PocketBase.</InlineError> : (
           <div className="arena-featured-grid">
-            {problemItems.slice(0, 3).map((problem, index) => <ProblemCard key={problem.id} problem={problem} solved={solvedIds.has(problem.id)} index={index} />)}
+            {problemItems.slice(0, 3).map((problem, index) => <ProblemCard key={problem.id} problem={problem} solved={solvedIds.has(problem.id)} index={index} featured />)}
             {!problemItems.length && <EmptyState icon={BookOpen} title="No problems published yet" text="Published challenges will appear here." />}
           </div>
         )}
@@ -423,8 +423,9 @@ function SectionHeading({ label, title, action }) {
   return <div className="section-heading"><div><span className="eyebrow">{label}</span><h2>{title}</h2></div>{action}</div>;
 }
 
-function ProblemCard({ problem, solved, index }) {
-  return <Link to={"/problems/" + problem.id} className="problem-card">
+function ProblemCard({ problem, solved, index, featured = false }) {
+  return <Link to={"/problems/" + problem.id} className={"problem-card" + (featured ? " arena-problem-card" : "")}>
+    {featured && <div className={"arena-problem-art arena-problem-art-" + index}><span>{languageNames[problem.language] || problem.language || "CODE"}</span></div>}
     <div className="problem-card-top"><span className="problem-number">{String(index + 1).padStart(2, "0")}</span><LanguagePill language={problem.language} />{solved && <span className="solved-tag"><Check size={11} /> Solved</span>}<ArrowUpRight size={16} className="problem-card-arrow" /></div>
     <h3>{problem.title}</h3>
     <p>{(problem.description || "Open this challenge to read its description.").replace(/\s+/g, " ").slice(0, 118)}{problem.description?.length > 118 ? "…" : ""}</p>
