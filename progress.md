@@ -211,3 +211,13 @@ The frontend consumes the backend documented in `Source_backend/`. Backend behav
 - Added a subtle authenticated-shell entrance transition to soften the login-to-dashboard handoff; respects reduced-motion preferences.
 - Presentation-only changes. No React behavior, navigation, PocketBase operations, compiler requests, editor behavior, data fields, or Source_backend files changed.
 - Verification pending: run lint, tests, production build, and inspect dashboard plus key workspace routes at desktop, tablet, and mobile widths.
+
+
+## Neon Colosseum dashboard and dark-only appearance — 2026-12-13
+
+- Reworked the authenticated dashboard to use the existing `public/neon-sunset-gladiator-arena.png` artwork as the shared atmospheric background and mirrored hero artwork, placing the gladiator on the right while keeping dashboard copy readable on the left.
+- Matched the dashboard panels, progress card, featured problem area, and quick actions to the login palette: midnight plum, indigo-black, neon rose, sunset coral, and warm gold.
+- Removed the light/dark toggle from the authenticated shell and public Playground header.
+- Removed light editor palettes from the selectable editor themes. Legacy stored light preferences now normalize to GitHub Dark so existing user profiles remain compatible.
+- Kept the current PocketBase OAuth, problem, attempt, solved, compiler, editor, and navigation behavior unchanged. No new backend endpoints, collections, fields, or features; `Source_backend/` remains untouched.
+- Verification pending: lint, tests, production build, and desktop/tablet/mobile browser review.
