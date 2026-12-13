@@ -11,7 +11,7 @@ import {
   CheckCircle2, ChevronDown, CircleAlert, Code2, FileCode2,
   LayoutDashboard, LogOut, Menu, Moon, MoreHorizontal,
   Search, Settings2, SlidersHorizontal, Sparkles, Sun, Terminal,
-  UserRound, X, Zap
+  UserRound, X
 } from "lucide-react";
 import {
   avatarUrl, friendlyError, getCompilerInfo, getMyRecords, getProblemList, pb
