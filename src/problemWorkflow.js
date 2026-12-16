@@ -14,13 +14,7 @@ export function sourceFiles(language, harness, solution) {
   if (language === "sqlite") return {};
   const names = languageFiles[language];
   if (!names) throw new Error("No harness file convention is defined for " + language + ".");
-  const files = { [names.harness]: harness, [names.solution]: solution };
-  if (language === "bash") {
-    files[names.harness] = harness.includes("/rodir/solution.sh") || harness.includes("solution.sh")
-      ? harness
-      : harness.replace(/^(\s*#![^\n]*\n)?/, "$1source /rodir/solution.sh\n");
-  }
-  return files;
+  return { [names.harness]: harness, [names.solution]: solution };
 }
 
 export function executionPayload(language, harness, solution) {
@@ -31,21 +25,4 @@ export function executionPayload(language, harness, solution) {
 export async function executeReference(language, harness, solution) {
   const payload = executionPayload(language, harness, solution);
   return runCompiler(language, payload.files, payload.input);
-}
-
-export async function compareWithReference(language, harness, reference, submitted) {
-  const [expected, actual] = await Promise.all([
-    executeReference(language, harness, reference),
-    executeReference(language, harness, submitted)
-  ]);
-  const expectedOk = expected.status === 0;
-  const actualOk = actual.status === 0;
-  return {
-    expected,
-    actual,
-    passed: expectedOk && actualOk && expected.output === actual.output,
-    reason: !expectedOk ? "The problem's reference solution failed its harness." :
-      !actualOk ? "Your solution exited with a non-zero status." :
-      expected.output !== actual.output ? "Your output does not match the reference output." : ""
-  };
 }

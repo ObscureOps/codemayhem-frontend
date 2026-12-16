@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useMemo, useEffect, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
@@ -44,8 +44,7 @@ export default function Playground({ editorTheme, fontSize, setEditorTheme, setF
 
   const languageInfo = compiler.data?.[language];
   const isSqlite = language === "sqlite";
-  const allowedFiles = languageInfo?.allowedFiles || [];
-
+  const allowedFiles = useMemo(() => languageInfo?.allowedFiles || [], [languageInfo]);
 
   useEffect(() => {
     if (!compiler.data || language) return;
