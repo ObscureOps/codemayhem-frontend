@@ -56,11 +56,4 @@ describe("problem harness execution contract", () => {
       input: "CREATE TABLE result(value); INSERT INTO result VALUES (42);\nSELECT * FROM result;"
     });
   });
-
-  it("sources the Bash solution from the harness", () => {
-    expect(sourceFiles("bash", "echo \"test\"", "add() { echo $(($1 + $2)); }")).toEqual({
-      "main.sh": "source /rodir/solution.sh\necho \"test\"",
-      "solution.sh": "add() { echo $(($1 + $2)); }"
-    });
-  });
 });

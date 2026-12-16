@@ -32,7 +32,7 @@ const examples = {
     boilerplate: '<?php\nfunction add($a, $b) {\n    // Write your solution here.\n    return 0;\n}'
   },
   bash: {
-    harness: '#!/usr/bin/bash\nsource /rodir/solution.sh\n[[ "$(add 1 2)" == "3" ]] || exit 1\necho "All tests passed"',
+    harness: 'source /rodir/solution.sh\n[[ "$(add 1 2)" == "3" ]] || exit 1\necho "All tests passed"',
     solution: 'add() { echo $(($1 + $2)); }',
     boilerplate: 'add() {\n  # Write your solution here.\n  echo 0\n}'
   },
@@ -86,26 +86,26 @@ export default function ProblemStudio({ user }) {
   });
 
   return <div className="studio-page">
-    <div className="workspace-breadcrumb"><Link to="/problems"><ArrowLeft size={14}/> Problem library</Link><span>/</span><strong>Problem Studio</strong></div>
+    <div className="workspace-breadcrumb"><Link to="/problems"><ArrowLeft size={14} /> Problem library</Link><span>/</span><strong>Problem Studio</strong></div>
     <section className="page-intro"><div><span className="eyebrow">CREATE A CHALLENGE</span><h1>Problem <em>Studio.</em></h1><p>Write the challenge, define its executable harness, and verify the reference solution.</p></div></section>
     {compiler.isLoading ? <p>Loading compiler languages…</p> : compiler.error ? <div className="alert alert-error">{friendlyError(compiler.error)}</div> : <>
       <div className="studio-form-grid">
-        <label className="studio-field">Problem title<input value={title} onChange={e=>setTitle(e.target.value)} placeholder="e.g. Add two numbers"/></label>
-        <label className="studio-field">Language<select value={language} onChange={e=>selectLanguage(e.target.value)}><option value="">Choose a compiler language</option>{available.map(key=><option key={key} value={key}>{names[key] || key}</option>)}</select></label>
+        <label className="studio-field">Problem title<input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Add two numbers" /></label>
+        <label className="studio-field">Language<select value={language} onChange={e => selectLanguage(e.target.value)}><option value="">Choose a compiler language</option>{available.map(key => <option key={key} value={key}>{names[key] || key}</option>)}</select></label>
       </div>
-      <label className="studio-field">Problem description<textarea rows={5} value={description} onChange={e=>setDescription(e.target.value)} placeholder="Explain the task, function signature, constraints, and expected behavior."/></label>
+      <label className="studio-field">Problem description<textarea rows={5} value={description} onChange={e => setDescription(e.target.value)} placeholder="Explain the task, function signature, constraints, and expected behavior." /></label>
       {language && <>
         <div className="studio-editor-grid">
-          <label className="studio-field">Harness · {isSqlite ? "SQL test query" : files?.harness || "main file"}<textarea className="studio-code" spellCheck="false" value={harness} onChange={e=>{setHarness(e.target.value);setValidation(null);}} /></label>
-          <label className="studio-field">Reference solution · {isSqlite ? "SQL solution" : files?.solution || "solution file"}<textarea className="studio-code" spellCheck="false" value={solution} onChange={e=>{setSolution(e.target.value);setValidation(null);}} /></label>
-          <label className="studio-field">User boilerplate · {isSqlite ? "SQL starter" : files?.boilerplate || "starter file"}<textarea className="studio-code" spellCheck="false" value={boilerplate} onChange={e=>setBoilerplate(e.target.value)} /></label>
+          <label className="studio-field">Harness · {isSqlite ? "SQL test query" : files?.harness || "main file"}<textarea className="studio-code" spellCheck="false" value={harness} onChange={e => { setHarness(e.target.value); setValidation(null); }} /></label>
+          <label className="studio-field">Reference solution · {isSqlite ? "SQL solution" : files?.solution || "solution file"}<textarea className="studio-code" spellCheck="false" value={solution} onChange={e => { setSolution(e.target.value); setValidation(null); }} /></label>
+          <label className="studio-field">User boilerplate · {isSqlite ? "SQL starter" : files?.boilerplate || "starter file"}<textarea className="studio-code" spellCheck="false" value={boilerplate} onChange={e => setBoilerplate(e.target.value)} /></label>
         </div>
         <div className="studio-actions">
-          <button className="button button-secondary" onClick={()=>validate.mutate()} disabled={validate.isPending || !harness.trim() || !solution.trim()}><Play size={14}/>{validate.isPending ? "Validating…" : "Validate reference"}</button>
-          <button className="button button-primary" onClick={()=>publish.mutate()} disabled={!validation?.ok || !title.trim() || !description.trim() || publish.isPending}><Save size={14}/>{publish.isPending ? "Publishing…" : "Publish problem"}</button>
+          <button className="button button-secondary" onClick={() => validate.mutate()} disabled={validate.isPending || !harness.trim() || !solution.trim()}><Play size={14} />{validate.isPending ? "Validating…" : "Validate reference"}</button>
+          <button className="button button-primary" onClick={() => publish.mutate()} disabled={!validation?.ok || !title.trim() || !description.trim() || publish.isPending}><Save size={14} />{publish.isPending ? "Publishing…" : "Publish problem"}</button>
         </div>
       </>}
-      {validation && <div className={"alert " + (validation.ok ? "alert-success" : "alert-error")}>{validation.ok ? <CheckCircle2 size={15}/> : <CircleAlert size={15}/>}<span>{validation.error || (validation.ok ? "Reference solution passed. Exit status 0." : "Reference solution failed. Exit status " + validation.result?.status + ".")}<pre>{validation.result?.output}</pre></span></div>}
+      {validation && <div className={"alert " + (validation.ok ? "alert-success" : "alert-error")}>{validation.ok ? <CheckCircle2 size={15} /> : <CircleAlert size={15} />}<span>{validation.error || (validation.ok ? "Reference solution passed. Exit status 0." : "Reference solution failed. Exit status " + validation.result?.status + ".")}<pre>{validation.result?.output}</pre></span></div>}
       {publish.error && <div className="alert alert-error">{friendlyError(publish.error)}</div>}
       <p className="contract-note">The harness is the main calling/test code. Normal languages use separate harness and solution files with empty standard input. SQLite combines the solution followed by the harness and sends it as SQL input.</p>
     </>}

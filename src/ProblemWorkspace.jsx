@@ -6,7 +6,7 @@ import EditorPreferences from "./EditorPreferences";
 import { registerEditorThemes } from "./editorThemes";
 import { ArrowLeft, CheckCircle2, CircleAlert, Play, Save } from "lucide-react";
 import { decodeWorkspace, encodeWorkspace, editorLanguage, friendlyError, getMyAttempt, getCompilerInfo, pb } from "./backend";
-import { compareWithReference, languageFiles } from "./problemWorkflow";
+import { languageFiles } from "./problemWorkflow";
 
 export default function ProblemWorkspace({ user, editorTheme, fontSize, setEditorTheme, setFontSize }) {
   const { id } = useParams();
@@ -39,25 +39,27 @@ export default function ProblemWorkspace({ user, editorTheme, fontSize, setEdito
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["attempt", user.id, id] })
   });
+
   const submit = useMutation({
     mutationFn: async () => {
-      const comparison = await compareWithReference(language, record.harness, record.solution, code);
-      const savedSolution = encodeWorkspace({ [filename]: code }, "");
-      if (attempt.data?.id) await pb.collection("attempted").update(attempt.data.id, { solution: savedSolution });
-      else await pb.collection("attempted").create({ author: user.id, problem: id, solution: savedSolution });
-      if (comparison.passed) {
-        const existing = await pb.collection("solved").getFirstListItem('author = "' + user.id + '" && problem = "' + id + '"').catch(e => e?.status === 404 ? null : Promise.reject(e));
-        if (!existing) await pb.collection("solved").create({ author: user.id, problem: id, solution: savedSolution });
-      }
-      return comparison;
+      setResult(null);
+
+      const workspace = encodeWorkspace({ [filename]: code }, "");
+      if (attempt.data?.id) await pb.collection("attempted").update(attempt.data.id, { solution: workspace });
+      else await pb.collection("attempted").create({ author: user.id, problem: id, solution: workspace });
+
+      const existing = await pb.collection("solved")
+        .getFirstListItem('author = "' + user.id + '" && problem = "' + id + '"')
+        .catch(e => e?.status === 404 ? null : Promise.reject(e));
+
+      // The hook judges both create and update. Send raw code, not the workspace JSON.
+      if (existing) await pb.collection("solved").update(existing.id, { solution: code });
+      else await pb.collection("solved").create({ author: user.id, problem: id, solution: code });
     },
-    onSuccess: async comparison => {
-      setResult(comparison);
-      await qc.invalidateQueries({ queryKey: ["attempt", user.id, id] });
-      await qc.invalidateQueries({ queryKey: ["attempts", user.id] });
-      await qc.invalidateQueries({ queryKey: ["solved", user.id] });
-      await qc.invalidateQueries({ queryKey: ["problems"] });
-    }
+    onSuccess: () => setResult({ passed: true }),
+    onSettled: () => Promise.all([
+      ["attempt", user.id, id], ["attempts", user.id], ["solved", user.id], ["problems"]
+    ].map(queryKey => qc.invalidateQueries({ queryKey })))
   });
 
   if (problem.error) return <div className="alert alert-error">{friendlyError(problem.error)}</div>;
@@ -67,17 +69,17 @@ export default function ProblemWorkspace({ user, editorTheme, fontSize, setEdito
   if (!compiler.data?.[language]) return <div className="alert alert-error">This language is not currently advertised by compilerms.</div>;
 
   return <div className="workspace-page">
-    <div className="workspace-breadcrumb"><Link to="/problems"><ArrowLeft size={14}/> Problem library</Link><span>/</span><strong>{record.title}</strong></div>
+    <div className="workspace-breadcrumb"><Link to="/problems"><ArrowLeft size={14} /> Problem library</Link><span>/</span><strong>{record.title}</strong></div>
     <div className="workspace-title-row"><div><span className="eyebrow">PROBLEM WORKSPACE</span><h1>{record.title}</h1><p>Implement the required behavior, then compare your result with the reference solution.</p></div></div>
     <div className="workspace-layout">
       <aside className="prompt-panel"><div className="panel-heading"><span>Problem brief</span></div><div className="prompt-content">{record.description}</div></aside>
       <section className="editor-column">
         <div className="editor-shell">
-          <div className="editor-shell-toolbar"><strong>{filename}</strong><div className="editor-actions"><EditorPreferences editorTheme={editorTheme} setEditorTheme={setEditorTheme} fontSize={fontSize} setFontSize={setFontSize} /><button className="button button-secondary button-compact" onClick={()=>save.mutate()} disabled={save.isPending}><Save size={13}/> Save attempt</button><button className="button button-primary button-compact" onClick={()=>submit.mutate()} disabled={submit.isPending}><Play size={13}/>{submit.isPending ? "Checking…" : "Run & check"}</button></div></div>
-          <Editor height="460px" path={filename} language={editorLanguage(language)} theme={editorTheme} beforeMount={registerEditorThemes} value={code} onChange={v=>{setCode(v || "");setResult(null);}} options={{automaticLayout:true,minimap:{enabled:false},fontSize:Number(fontSize) || 16,lineHeight:26,padding:{top:18},scrollBeyondLastLine:false}}/>
+          <div className="editor-shell-toolbar"><strong>{filename}</strong><div className="editor-actions"><EditorPreferences editorTheme={editorTheme} setEditorTheme={setEditorTheme} fontSize={fontSize} setFontSize={setFontSize} /><button className="button button-secondary button-compact" onClick={() => save.mutate()} disabled={save.isPending}><Save size={13} /> Save attempt</button><button className="button button-primary button-compact" onClick={() => submit.mutate()} disabled={submit.isPending}><Play size={13} />{submit.isPending ? "Checking…" : "Run & check"}</button></div></div>
+          <Editor height="460px" path={filename} language={editorLanguage(language)} theme={editorTheme} beforeMount={registerEditorThemes} value={code} onChange={v => { setCode(v || ""); setResult(null); }} options={{ automaticLayout: true, minimap: { enabled: false }, fontSize: Number(fontSize) || 16, lineHeight: 26, padding: { top: 18 }, scrollBeyondLastLine: false }} />
         </div>
-        {result && <div className={"alert " + (result.passed ? "alert-success" : "alert-error")}>{result.passed ? <CheckCircle2 size={16}/> : <CircleAlert size={16}/>}<div><strong>{result.passed ? "Problem solved!" : "Not solved yet"}</strong><p>{result.reason || "Your output and exit status match the reference."}</p><details><summary>Reference execution</summary><pre>{result.expected.output || "(No output)"}</pre><small>Exit status: {result.expected.status}</small></details><details><summary>Your execution</summary><pre>{result.actual.output || "(No output)"}</pre><small>Exit status: {result.actual.status}</small></details></div></div>}
-        {(submit.error || save.error) && <div className="alert alert-error">{friendlyError(submit.error || save.error)}</div>}
+        {result && <div className="alert alert-success"><CheckCircle2 size={16} /><strong>Problem solved!</strong></div>}
+        {(submit.error || save.error) && <div className="alert alert-error"><CircleAlert size={16} /><pre style={{ whiteSpace: "pre-wrap" }}>{friendlyError(submit.error || save.error)}</pre></div>}
       </section>
     </div>
   </div>;
